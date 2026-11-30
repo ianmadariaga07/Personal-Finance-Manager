@@ -51,6 +51,7 @@
     <div class="hidden lg:block">
       <h2 class="text-on-surface font-bold tracking-tight" style="font-family: 'Hanken Grotesk', sans-serif; font-size: 32px;">FINANZAS</h2>
     </div>
+      
     <div class="flex items-center gap-4">
       <button class="text-on-surface-variant hover:text-on-surface hover:bg-surface-variant p-2 rounded transition-colors hidden md:block">
         <span class="material-symbols-outlined">notifications</span>
@@ -64,6 +65,11 @@
       <button (click)="isTransactionVisible.set(true);isTransactionEdit.set(null)" class="bg-transparent border border-primary text-primary text-sm px-5 py-2.5 rounded shadow-sm hover:bg-primary/10 transition-all ml-2 flex items-center gap-2">
         <span class="material-symbols-outlined" style="font-size: 18px;">add</span>
         Nueva Transacción
+      </button>
+      <!-- NUEVO: boton exportar excel -->
+      <button (click)="exportExcel()" class="bg-transparent border border-primary text-primary text-sm px-5 py-2.5 rounded shadow-sm hover:bg-primary/10 transition-all ml-2 flex items-center gap-2">
+        <span class="material-symbols-outlined" style="font-size: 18px;">download</span>
+        Exportar Excel
       </button>
     </div>
   </header>

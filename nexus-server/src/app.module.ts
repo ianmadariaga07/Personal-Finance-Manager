@@ -7,6 +7,7 @@ import { TransactionsModule } from './transactions/transactions.module';
 import { SubAccountsModule } from './sub-accounts/sub-accounts.module';
 import { AuthModule } from './auth/auth.module';
 import { MailModule } from './mail/mail.module';
+import { ReportsModule } from './reports/reports.module'; //NUEVO
 
 //valida url de la base de datos al arrancar
 const databaseUrl = process.env.DATABASE_URL;
@@ -33,6 +34,7 @@ if (!databaseUrl) {
     SubAccountsModule,
     AuthModule,
     MailModule,
+    ReportsModule, 
   ],
   controllers: [AppController],
   providers: [AppService],

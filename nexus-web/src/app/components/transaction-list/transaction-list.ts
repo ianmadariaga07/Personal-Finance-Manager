@@ -17,6 +17,7 @@ import { DatePickerModule } from 'primeng/datepicker';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
 import {TransactionModal} from '../transaction-modal/transaction-modal';
+import { ReportService } from '../../services/report'; 
 
 @Component({
   selector: 'app-transaction-list',
@@ -44,6 +45,7 @@ export class TransactionList implements OnInit {
   private messageService = inject(MessageService);
   private subAccountService = inject(SubAccountService);
   private transactionService = inject(TransactionService);
+    private reportService = inject(ReportService); 
   private primeng = inject(PrimeNG);
   protected readonly TransactionType = TransactionType;
 
@@ -125,6 +127,20 @@ export class TransactionList implements OnInit {
     })
   }
 
-  //esta linea era para que el HTML pudiera ver mi interfaz
-  //protected readonly TransactionService = TransactionService;
+  public exportExcel() {
+    this.reportService.downloadExcel().subscribe({
+      next: (file: Blob) => {
+        const url = window.URL.createObjectURL(file);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'reporte-finanzas.xlsx';
+        link.click();
+        window.URL.revokeObjectURL(url);
+        this.messageService.add({ severity: 'success', summary: 'Reporte generado', detail: 'Status: descargado' });
+      },
+      error: () => {
+        this.messageService.add({ severity: 'error', summary: 'Fallo en la operacion', detail: 'Desc: No se pudo generar el reporte' });
+      }
+    });
+  }
 }
