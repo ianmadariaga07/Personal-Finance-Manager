@@ -19,12 +19,12 @@ export const routes: Routes = [
   },
   {
     path: '',
-    redirectTo: 'login',
-    pathMatch: 'full',
+    loadComponent: () =>
+      import('./components/landing-page/landing-page').then((m) => m.LandingPage),
   },
-  {
+  { 
     //rutas inexistentes
     path: '**',
-    redirectTo: 'login',
+    redirectTo: '',
   },
 ];
