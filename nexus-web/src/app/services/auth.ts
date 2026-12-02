@@ -12,6 +12,19 @@ export interface LoginResponse {
   };
 }
 
+export interface RegisterPayload {
+  name: string;
+  lastName: string;
+  nickname?: string;
+  email: string;
+  password: string;
+}
+
+export interface RegisterResponse {
+  id: string;
+  email: string;
+}
+
 @Injectable({
   //esto hace que el servicio sea Singleton
   //Singleton era hacer una instancia para toda la app
@@ -55,4 +68,9 @@ export class AuthService {
       email,
     });
   }
+
+  register(payload: RegisterPayload) {
+    return this.http.post<RegisterResponse>(`${this.apiUrl}/register`, payload);
+  }
+
 }

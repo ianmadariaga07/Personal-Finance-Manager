@@ -1,0 +1,192 @@
+<div class="relative flex flex-col items-center justify-center min-h-screen w-full px-4 py-10">
+  <div class="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden">
+    <div class="w-150 h-150 bg-primary-container rounded-full blur-[120px] opacity-20"></div>
+  </div>
+
+  <!-- Header Logo -->
+  <a routerLink="/" class="mb-8 z-10 flex flex-col items-center text-center group">
+    <div class="flex items-center justify-center w-12 h-12 bg-primary text-on-surface font-headline-lg font-bold rounded mb-4 shadow-[0_0_20px_rgba(255,0,77,0.4)]">
+      K
+    </div>
+    <h1 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tighter glitch-effect" data-text="KyriesRoom">
+      KyriesRoom
+    </h1>
+    <p class="font-label-sm text-label-sm text-on-surface-variant tracking-widest uppercase mt-1">
+      Gestión Patrimonial
+    </p>
+  </a>
+
+  <!-- Register Form -->
+  <form
+    [formGroup]="registerForm"
+    (ngSubmit)="onSubmit()"
+    class="bg-surface border border-outline-variant p-8 rounded-xl max-w-md w-full shadow-2xl z-10 relative overflow-hidden">
+    <div class="absolute top-0 left-0 w-full h-px bg-linear-to-r from-transparent via-cyan-400/60 to-transparent"></div>
+    <div class="absolute top-0 right-0 w-8 h-8 border-t border-r border-cyan-400/30"></div>
+    <div class="absolute bottom-0 left-0 w-8 h-8 border-b border-l border-cyan-400/30"></div>
+
+    <h2 class="font-headline-md text-headline-md font-bold mb-6 text-center font-mono-tech tracking-wider text-cyan-400">
+      ALTA_USUARIO
+    </h2>
+
+    <div class="space-y-4">
+      <!-- Nombre y Apellido -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="group">
+          <label for="reg-name" class="block font-label-md text-label-md text-on-surface-variant mb-1.5 font-mono-tech uppercase tracking-wide group-focus-within:text-cyan-400 transition-colors">
+            NOMBRE *
+          </label>
+          <input
+            formControlName="name"
+            id="reg-name"
+            type="text"
+            maxlength="20"
+            placeholder="Ian"
+            class="w-full bg-background border border-outline-variant py-2.5 px-3.5 text-on-surface font-mono-tech focus:border-cyan-400 outline-none rounded placeholder:text-on-surface-variant/30" />
+          @if (registerForm.controls.name.touched && registerForm.controls.name.invalid) {
+            <p class="mt-1 text-xs text-primary font-mono-tech">Requerido (máx. 20).</p>
+          }
+        </div>
+
+        <div class="group">
+          <label for="reg-lastName" class="block font-label-md text-label-md text-on-surface-variant mb-1.5 font-mono-tech uppercase tracking-wide group-focus-within:text-cyan-400 transition-colors">
+            APELLIDO *
+          </label>
+          <input
+            formControlName="lastName"
+            id="reg-lastName"
+            type="text"
+            maxlength="40"
+            placeholder="Madariaga"
+            class="w-full bg-background border border-outline-variant py-2.5 px-3.5 text-on-surface font-mono-tech focus:border-cyan-400 outline-none rounded placeholder:text-on-surface-variant/30" />
+          @if (registerForm.controls.lastName.touched && registerForm.controls.lastName.invalid) {
+            <p class="mt-1 text-xs text-primary font-mono-tech">Requerido (máx. 40).</p>
+          }
+        </div>
+      </div>
+
+      <!-- Nickname (Opcional) -->
+      <div class="group">
+        <label for="reg-nickname" class="block font-label-md text-label-md text-on-surface-variant mb-1.5 font-mono-tech uppercase tracking-wide group-focus-within:text-cyan-400 transition-colors">
+          ALIAS / NICKNAME (OPCIONAL)
+        </label>
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-cyan-400 transition-colors text-lg">badge</span>
+          <input
+            formControlName="nickname"
+            id="reg-nickname"
+            type="text"
+            maxlength="50"
+            placeholder="kyrie"
+            class="w-full bg-background border border-outline-variant py-2.5 pl-10 pr-4 text-on-surface font-mono-tech focus:border-cyan-400 outline-none rounded placeholder:text-on-surface-variant/30" />
+        </div>
+      </div>
+
+      <!-- Email -->
+      <div class="group">
+        <label for="reg-email" class="block font-label-md text-label-md text-on-surface-variant mb-1.5 font-mono-tech uppercase tracking-wide group-focus-within:text-cyan-400 transition-colors">
+          CORREO_ELECTRONICO *
+        </label>
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-cyan-400 transition-colors text-lg">alternate_email</span>
+          <input
+            formControlName="email"
+            id="reg-email"
+            type="email"
+            maxlength="100"
+            placeholder="tu@correo.com"
+            class="w-full bg-background border border-outline-variant py-2.5 pl-10 pr-4 text-on-surface font-mono-tech focus:border-cyan-400 outline-none rounded placeholder:text-on-surface-variant/30" />
+        </div>
+        @if (registerForm.controls.email.touched && registerForm.controls.email.invalid) {
+          <p class="mt-1 text-xs text-primary font-mono-tech">Ingresa un correo válido.</p>
+        }
+      </div>
+
+      <!-- Password -->
+      <div class="group">
+        <label for="reg-password" class="block font-label-md text-label-md text-on-surface-variant mb-1.5 font-mono-tech uppercase tracking-wide group-focus-within:text-cyan-400 transition-colors">
+          CLAVE_ACCESO (MÍN. 6) *
+        </label>
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-cyan-400 transition-colors text-lg">lock</span>
+          <input
+            formControlName="password"
+            id="reg-password"
+            [type]="isPasswordVisible() ? 'text' : 'password'"
+            maxlength="50"
+            placeholder="*********"
+            class="w-full bg-background border border-outline-variant py-2.5 pl-10 pr-10 text-on-surface font-mono-tech focus:border-cyan-400 outline-none rounded placeholder:text-on-surface-variant/30 tracking-widest" />
+          <button type="button" (click)="togglePassword()" class="cursor-pointer">
+            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-cyan-400 transition-colors text-lg">
+              {{ isPasswordVisible() ? 'visibility_off' : 'visibility' }}
+            </span>
+          </button>
+        </div>
+        @if (registerForm.controls.password.touched && registerForm.controls.password.invalid) {
+          <p class="mt-1 text-xs text-primary font-mono-tech">Mínimo 6 caracteres.</p>
+        }
+      </div>
+
+      <!-- Confirm Password -->
+      <div class="group">
+        <label for="reg-confirm" class="block font-label-md text-label-md text-on-surface-variant mb-1.5 font-mono-tech uppercase tracking-wide group-focus-within:text-cyan-400 transition-colors">
+          CONFIRMAR_CLAVE *
+        </label>
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-cyan-400 transition-colors text-lg">verified_user</span>
+          <input
+            formControlName="confirmPassword"
+            id="reg-confirm"
+            [type]="isConfirmVisible() ? 'text' : 'password'"
+            maxlength="50"
+            placeholder="*********"
+            class="w-full bg-background border border-outline-variant py-2.5 pl-10 pr-10 text-on-surface font-mono-tech focus:border-cyan-400 outline-none rounded placeholder:text-on-surface-variant/30 tracking-widest" />
+          <button type="button" (click)="toggleConfirm()" class="cursor-pointer">
+            <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-cyan-400 transition-colors text-lg">
+              {{ isConfirmVisible() ? 'visibility_off' : 'visibility' }}
+            </span>
+          </button>
+        </div>
+        @if (registerForm.controls.confirmPassword.touched && registerForm.hasError('passwordMismatch')) {
+          <p class="mt-1 text-xs text-primary font-mono-tech">Las contraseñas no coinciden.</p>
+        }
+      </div>
+    </div>
+
+    @if (serverError()) {
+      <div class="mt-5 border border-primary/50 bg-primary/10 rounded p-3 text-xs text-on-surface font-mono-tech">
+        {{ serverError() }}
+      </div>
+    }
+
+    <button
+      type="submit"
+      [disabled]="registerForm.invalid || isLoading()"
+      class="w-full mt-7 py-4 border border-cyan-400 text-cyan-400 font-mono-tech font-bold hover:bg-cyan-400/15 transition-all duration-300 disabled:opacity-50 disabled:border-outline-variant disabled:text-on-surface-variant rounded tracking-widest uppercase cursor-pointer">
+      @if (isLoading()) {
+        <span class="flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined animate-spin text-sm">progress_activity</span>
+          REGISTRANDO...
+        </span>
+      } @else {
+        <span class="flex items-center justify-center gap-2">
+          CREAR_CUENTA
+          <span class="material-symbols-outlined text-sm">person_add</span>
+        </span>
+      }
+    </button>
+
+    <div class="mt-6 text-center">
+      <a
+        routerLink="/login"
+        class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors font-mono-tech border-b border-transparent hover:border-primary pb-0.5">
+        ¿YA_TIENES_CUENTA? // INICIAR_SESION
+      </a>
+    </div>
+  </form>
+
+  <!-- Footer -->
+  <div class="mt-10 z-10 text-center font-mono-tech font-label-sm text-label-sm text-on-surface-variant/50 tracking-widest">
+    <p>SYSTEM TERMINAL v1.0.4 <span class="text-primary/70 mx-2">//</span> SECURE CONNECTION <span class="text-primary/70 mx-2">//</span> KYRIESROOM</p>
+  </div>
+</div>

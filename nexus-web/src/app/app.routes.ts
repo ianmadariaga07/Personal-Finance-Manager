@@ -9,6 +9,11 @@ export const routes: Routes = [
       import('./components/login/login').then((m) => m.Login),
   },
   {
+    path: 'register',
+    loadComponent: () =>
+      import('./components/register/register').then((m) => m.Register),
+  },
+  {
     path: 'transactions',
     //proteccion de la ruta y lazy loading de transacciones
     canActivate: [authGuard],
@@ -22,7 +27,7 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./components/landing-page/landing-page').then((m) => m.LandingPage),
   },
-  { 
+  {
     //rutas inexistentes
     path: '**',
     redirectTo: '',
