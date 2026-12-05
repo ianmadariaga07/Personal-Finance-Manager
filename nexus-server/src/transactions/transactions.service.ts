@@ -50,10 +50,18 @@ export class TransactionsService {
       if (!owner) {
         throw new NotFoundException('Usuario no encontrado');
       }
+      const cardRepo = manager.getRepository(Card);
+      const debitCard = await cardRepo.findOne({
+        where: { user: { id: userId }, category: CardCategory.DEBIT },
+      });
+      const creditCard = await cardRepo.findOne({
+        where: { user: { id: userId }, category: CardCategory.CREDIT },
+      });
+
       const created = subRepo.create({
         name: 'Cuenta Principal',
-        realBalance: 0,
-        creditCardDebt: 0,
+        realBalance: debitCard ? round2(Number(debitCard.balance)) : 0,
+        creditCardDebt: creditCard ? round2(Number(creditCard.usedBalance)) : 0,
         user: owner,
       });
       const saved = await subRepo.save(created);
@@ -63,10 +71,9 @@ export class TransactionsService {
 
     if (preferredSubAccountId) {
       const found = all.find((s) => s.id === preferredSubAccountId);
-      if (!found) {
-        throw new NotFoundException('No se ha encontrado la subcuenta');
+      if (found) {
+        return { primary: found, all };
       }
-      return { primary: found, all };
     }
 
     return { primary: all[0], all };
@@ -287,11 +294,11 @@ export class TransactionsService {
       };
     });
 
-    // NOTIFICACION POR CORREO (un fallo de red/SMTP nunca bloquea ni revierte la transacción)
-    try {
-      const owner = result.owner;
-      if (owner?.email) {
-        await this.mailService.sendTransactionAlert({
+    // NOTIFICACION POR CORREO EN SEGUNDO PLANO (sin await para responder de inmediato)
+    const owner = result.owner;
+    if (owner?.email) {
+      void this.mailService
+        .sendTransactionAlert({
           to: owner.email,
           recipientName: owner.name || owner.email,
           amount,
@@ -301,13 +308,13 @@ export class TransactionsService {
           subAccountName: result.accountLabel,
           transactionDate: result.transaction.transactionDate ?? new Date(),
           isCreditCard: result.transaction.isCreditCard,
+        })
+        .catch((error: unknown) => {
+          this.logger.error(
+            `No se pudo enviar la alerta de movimiento de la transacción ${result.transaction.id}`,
+            error instanceof Error ? error.stack : String(error),
+          );
         });
-      }
-    } catch (error) {
-      this.logger.error(
-        `No se pudo enviar la alerta de movimiento de la transacción ${result.transaction.id}`,
-        error instanceof Error ? error.stack : String(error),
-      );
     }
 
     return result.transaction;

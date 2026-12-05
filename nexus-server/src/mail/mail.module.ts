@@ -22,6 +22,9 @@ import { resolveSmtpConfig } from './mail.config';
                 port: config.port,
                 secure: config.secure,
                 auth: config.auth,
+                connectionTimeout: config.connectionTimeout,
+                greetingTimeout: config.greetingTimeout,
+                socketTimeout: config.socketTimeout,
               };
 
         return {

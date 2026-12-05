@@ -21,7 +21,16 @@ export interface SmtpConfig {
   secure: boolean;
   auth?: { user: string; pass: string };
   from: string;
+  connectionTimeout: number;
+  greetingTimeout: number;
+  socketTimeout: number;
 }
+
+const SMTP_TIMEOUTS = {
+  connectionTimeout: 5000,
+  greetingTimeout: 5000,
+  socketTimeout: 8000,
+} as const;
 
 // Valores típicos de plantilla que NO deben considerarse credenciales reales.
 const PLACEHOLDER_PATTERN =
@@ -63,6 +72,7 @@ export async function resolveSmtpConfig(): Promise<SmtpConfig> {
       secure,
       auth: { user: user!.trim(), pass: pass!.trim() },
       from,
+      ...SMTP_TIMEOUTS,
     };
     return cachedConfig;
   }
@@ -78,6 +88,7 @@ export async function resolveSmtpConfig(): Promise<SmtpConfig> {
       secure: false,
       auth: { user: account.user, pass: account.pass },
       from,
+      ...SMTP_TIMEOUTS,
     };
     return cachedConfig;
   } catch (error) {
@@ -94,6 +105,7 @@ export async function resolveSmtpConfig(): Promise<SmtpConfig> {
       port: 0,
       secure: false,
       from,
+      ...SMTP_TIMEOUTS,
     };
     return cachedConfig;
   }

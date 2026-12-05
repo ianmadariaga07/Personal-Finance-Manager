@@ -16,7 +16,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { DatePicker } from 'primeng/datepicker';
 import { Dialog } from 'primeng/dialog';
 import { MessageService } from 'primeng/api';
-import { Observable } from 'rxjs';
+import { Observable, TimeoutError, finalize, timeout } from 'rxjs';
 import {
   Transaction,
   TransactionType,
@@ -581,23 +581,38 @@ export class TransactionModal implements OnInit, OnChanges {
       );
     }
 
-    requestTX.subscribe({
-      next: () => {
-        this.isSubmitting.set(false);
-        this.isVisibleChange.emit(false);
-        this.transactionSaved.emit(true);
-        this.resetWizard();
-        this.messageService.add({
-          severity: 'success',
-          summary: 'Transacción Completada',
-          detail: 'Movimiento registrado y saldos actualizados en tiempo real.',
-        });
-      },
-      error: (err: HttpErrorResponse) => {
-        this.isSubmitting.set(false);
-        this.showBackendError('Fallo en la transacción', err);
-      },
-    });
+    requestTX
+      .pipe(
+        timeout(15000),
+        finalize(() => this.isSubmitting.set(false)),
+      )
+      .subscribe({
+        next: () => {
+          this.isVisibleChange.emit(false);
+          this.transactionSaved.emit(true);
+          this.resetWizard();
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Transacción Completada',
+            detail: 'Movimiento registrado y saldos actualizados en tiempo real.',
+          });
+        },
+        error: (err: unknown) => {
+          if (err instanceof TimeoutError) {
+            this.messageService.add({
+              severity: 'error',
+              summary: 'Tiempo de espera agotado',
+              detail:
+                'El servidor tardó demasiado en responder (más de 15 segundos). Verifica el estado de tu operación.',
+            });
+            return;
+          }
+          this.showBackendError(
+            'Fallo en la transacción',
+            err as HttpErrorResponse,
+          );
+        },
+      });
   }
 
   private showBackendError(summary: string, err: HttpErrorResponse) {
