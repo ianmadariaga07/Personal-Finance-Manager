@@ -1,0 +1,503 @@
+<div class="space-y-8">
+  <!-- Header de Tarjetas -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div>
+      <div class="flex items-center gap-2 text-primary mb-1">
+        <span class="material-symbols-outlined text-base">credit_card</span>
+        <span class="text-xs font-mono-tech uppercase tracking-widest">Kyro // Centro de Tarjetas</span>
+      </div>
+      <h2 class="text-2xl md:text-3xl font-bold text-on-surface tracking-tight" style="font-family: 'Hanken Grotesk', sans-serif;">
+        Tus Tarjetas
+      </h2>
+      <p class="text-sm text-on-surface-variant mt-1">
+        Administra tu tarjeta de débito, tu línea de crédito Kyro y tus tarjetas virtuales de seguridad.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      (click)="openNewCardModal('credit')"
+      class="px-5 py-2.5 rounded-xl bg-primary text-on-primary text-sm font-bold shadow-lg hover:opacity-90 transition-all inline-flex items-center gap-2 cursor-pointer self-start md:self-auto">
+      <span class="material-symbols-outlined text-lg">add_card</span>
+      + Nueva Tarjeta
+    </button>
+  </div>
+
+  <!-- Fila principal: Débito + Crédito -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- TARJETA DE DÉBITO (Blanco con detalles en rojo) -->
+    @if (debitCard(); as debit) {
+      <div
+        (click)="openDetails(debit)"
+        class="rounded-2xl p-6 bg-gradient-to-br from-white via-rose-50 to-red-50 text-zinc-900 border-2 border-red-200 hover:border-red-500 shadow-lg hover:shadow-xl transition-all cursor-pointer relative overflow-hidden flex flex-col justify-between min-h-60 group">
+        <div class="absolute top-0 right-0 w-48 h-48 bg-red-500/10 rounded-full blur-3xl -mr-14 -mt-14 pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 w-full h-1.5 bg-gradient-to-r from-[#dc2626] via-[#ff004d] to-[#dc2626]"></div>
+
+        <div class="flex items-start justify-between relative z-10">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-600/10 text-red-600 text-[11px] font-bold uppercase tracking-wider border border-red-200">
+              <span class="material-symbols-outlined text-xs">account_balance</span>
+              Tarjeta de Débito
+            </span>
+            <h3 class="text-2xl font-bold text-zinc-900 mt-2" style="font-family: 'Hanken Grotesk', sans-serif;">
+              {{ debit.productName }}
+            </h3>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#dc2626] to-[#ff004d] text-white flex items-center justify-center font-extrabold text-lg shadow-md">
+            K
+          </div>
+        </div>
+
+        <div class="my-4 relative z-10">
+          <p class="text-xs uppercase tracking-wider text-zinc-500 font-semibold">Saldo en Cuenta de ahorro</p>
+          <p class="text-3xl md:text-4xl font-bold text-zinc-900 mt-0.5" style="font-family: 'Hanken Grotesk', sans-serif;">
+            {{ debit.balance | currency:'MXN' }}
+          </p>
+          <p class="font-mono-tech text-sm text-zinc-600 tracking-widest mt-3">
+            {{ formatMaskedNumber(debit.cardNumber) }}
+          </p>
+        </div>
+
+        <div class="flex items-center justify-between text-xs pt-3 border-t border-red-200/80 relative z-10">
+          <div>
+            <p class="text-zinc-500 text-[10px] uppercase">Titular</p>
+            <p class="font-bold text-zinc-900 uppercase">{{ debit.holderName }}</p>
+          </div>
+          <div class="text-right flex items-center gap-3">
+            <div>
+              <p class="text-zinc-500 text-[10px] uppercase">Vence</p>
+              <p class="font-mono-tech font-bold text-zinc-900">{{ debit.expirationDate }}</p>
+            </div>
+            <span class="text-red-600 font-bold inline-flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
+              Detalles
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- TARJETA DE CRÉDITO KYRO (Color dinámico según nivel) -->
+    @if (creditCard(); as credit) {
+      @let style = getCreditTierStyle(credit);
+      <div
+        (click)="openDetails(credit)"
+        class="rounded-2xl p-6 border-2 shadow-xl hover:scale-[1.01] transition-all cursor-pointer relative overflow-hidden flex flex-col justify-between min-h-60 group"
+        [ngClass]="style.gradientClass + ' ' + style.textClass">
+        @if (credit.tier === 'KyroBlack') {
+          <div class="absolute -top-16 -right-16 w-64 h-64 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent"></div>
+        } @else {
+          <div class="absolute -top-12 -right-12 w-52 h-52 bg-white/15 rounded-full blur-3xl pointer-events-none"></div>
+        }
+
+        <div class="flex items-start justify-between relative z-10">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider" [ngClass]="style.badgeClass">
+              <span class="material-symbols-outlined text-xs">credit_score</span>
+              Tarjeta de Crédito
+            </span>
+            <h3 class="text-2xl font-bold mt-2" style="font-family: 'Hanken Grotesk', sans-serif;">
+              {{ credit.productName }}
+            </h3>
+          </div>
+          <button
+            type="button"
+            (click)="$event.stopPropagation(); openNewCardModal('credit')"
+            class="px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider cursor-pointer transition-opacity hover:opacity-80"
+            [ngClass]="style.badgeClass">
+            Cambiar Nivel
+          </button>
+        </div>
+
+        <div class="my-4 space-y-3 relative z-10">
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <p class="text-[11px] uppercase tracking-wider font-semibold" [ngClass]="style.mutedTextClass">Saldo utilizado</p>
+              <p class="text-2xl md:text-3xl font-bold mt-0.5" style="font-family: 'Hanken Grotesk', sans-serif;">
+                {{ credit.usedBalance | currency:'MXN' }}
+              </p>
+            </div>
+            <div class="text-right">
+              <p class="text-[11px] uppercase tracking-wider font-semibold" [ngClass]="style.mutedTextClass">Disponible</p>
+              <p class="text-2xl md:text-3xl font-bold mt-0.5" style="font-family: 'Hanken Grotesk', sans-serif;">
+                {{ credit.availableCredit | currency:'MXN' }}
+              </p>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px] font-semibold" [ngClass]="style.mutedTextClass">
+              <span>Línea asignada: {{ credit.creditLimit | currency:'MXN' }}</span>
+              <span>{{ getCreditUsagePercent(credit) }}% usado</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-black/25 overflow-hidden">
+              <div class="h-full rounded-full bg-current transition-all duration-500" [style.width.%]="getCreditUsagePercent(credit)"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-xs pt-3 border-t border-current/20 relative z-10">
+          <p class="font-mono-tech tracking-widest">{{ formatMaskedNumber(credit.cardNumber) }}</p>
+          <span class="font-bold inline-flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
+            Detalles y límite
+            <span class="material-symbols-outlined text-sm">arrow_forward</span>
+          </span>
+        </div>
+      </div>
+    } @else {
+      <div class="rounded-2xl p-8 border-2 border-dashed border-outline-variant bg-surface flex flex-col items-center justify-center text-center gap-4 min-h-60">
+        <div class="w-14 h-14 rounded-2xl bg-primary-container text-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-3xl">credit_card</span>
+        </div>
+        <div>
+          <h3 class="text-xl font-bold text-on-surface">Aún no tienes Tarjeta de Crédito Kyro</h3>
+          <p class="text-sm text-on-surface-variant mt-1 max-w-md">
+            Elige entre <strong>KyroRed</strong>, <strong>KyroGold</strong>, <strong>KyroPlatinium</strong> o <strong>KyroBlack</strong> y personaliza tu límite hasta $500,000 MXN.
+          </p>
+        </div>
+        <button
+          type="button"
+          (click)="openNewCardModal('credit')"
+          class="px-6 py-2.5 rounded-xl bg-primary text-on-primary text-xs font-bold uppercase tracking-widest hover:opacity-90 transition-all cursor-pointer">
+          Tramitar Tarjeta de Crédito
+        </button>
+      </div>
+    }
+  </div>
+
+  <!-- SECCIÓN TARJETAS VIRTUALES (Negro con detalles verdes) -->
+  <section class="space-y-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="material-symbols-outlined text-emerald-400">shield</span>
+        <h3 class="text-xl font-bold text-on-surface" style="font-family: 'Hanken Grotesk', sans-serif;">
+          Tarjetas Virtuales ({{ virtualCards().length }})
+        </h3>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/40">
+          Resguardado: {{ summary().totalVirtualBalance | currency:'MXN' }}
+        </span>
+      </div>
+      <button
+        type="button"
+        (click)="openNewCardModal('virtual')"
+        class="px-4 py-2 rounded-lg border border-emerald-500 text-emerald-400 text-xs font-bold uppercase tracking-wider hover:bg-emerald-500/10 transition-all inline-flex items-center gap-1.5 cursor-pointer self-start sm:self-auto">
+        <span class="material-symbols-outlined text-base">add</span>
+        Nueva Virtual
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+      @for (vcard of virtualCards(); track vcard.id) {
+        <div
+          (click)="openDetails(vcard)"
+          class="rounded-2xl p-6 bg-gradient-to-br from-[#050806] via-[#0c1410] to-[#040705] text-white border border-emerald-500/45 hover:border-emerald-400 shadow-[0_10px_28px_rgba(0,0,0,0.45)] transition-all cursor-pointer relative overflow-hidden flex flex-col justify-between gap-5 group">
+          <div class="absolute top-0 right-0 w-36 h-36 bg-emerald-500/15 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none"></div>
+          <div class="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-600 via-emerald-400 to-green-500"></div>
+
+          <div class="flex items-start justify-between gap-2 relative z-10">
+            <div class="min-w-0">
+              <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-emerald-400">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                Tarjeta Virtual
+              </span>
+              <h4 class="text-lg font-bold text-white truncate mt-1" style="font-family: 'Hanken Grotesk', sans-serif;">
+                {{ vcard.productName }}
+              </h4>
+            </div>
+            <button
+              type="button"
+              (click)="requestDeleteVirtual(vcard, $event)"
+              title="Eliminar tarjeta virtual"
+              class="p-2 rounded-lg bg-white/5 border border-emerald-500/30 text-zinc-300 hover:text-red-400 hover:border-red-400/60 transition-colors cursor-pointer shrink-0">
+              <span class="material-symbols-outlined text-base">delete</span>
+            </button>
+          </div>
+
+          <div class="relative z-10">
+            <p class="text-[11px] uppercase tracking-wider text-zinc-400">Saldo disponible</p>
+            <p class="text-3xl font-bold text-emerald-400 mt-0.5" style="font-family: 'Hanken Grotesk', sans-serif;">
+              {{ vcard.balance | currency:'MXN' }}
+            </p>
+            <p class="font-mono-tech text-xs text-zinc-300 tracking-widest mt-2">
+              {{ formatMaskedNumber(vcard.cardNumber) }}
+            </p>
+          </div>
+
+          <div class="flex items-center justify-between text-xs pt-3 border-t border-emerald-500/20 relative z-10">
+            <span class="font-mono-tech text-zinc-400">Vence {{ vcard.expirationDate }}</span>
+            <span class="text-emerald-400 font-bold inline-flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
+              Ver datos
+              <span class="material-symbols-outlined text-sm">chevron_right</span>
+            </span>
+          </div>
+        </div>
+      } @empty {
+        <div class="col-span-full rounded-2xl border border-dashed border-emerald-500/40 bg-surface p-10 text-center space-y-3">
+          <span class="material-symbols-outlined text-4xl text-emerald-400">credit_card_off</span>
+          <p class="font-bold text-on-surface">No tienes tarjetas virtuales activas</p>
+          <p class="text-sm text-on-surface-variant max-w-md mx-auto">
+            Crea tarjetas virtuales personalizadas para compras en línea y fondea exactamente el monto que necesites desde tu cuenta de débito.
+          </p>
+          <button
+            type="button"
+            (click)="openNewCardModal('virtual')"
+            class="px-5 py-2.5 rounded-xl border border-emerald-500 text-emerald-400 text-xs font-bold uppercase tracking-wider hover:bg-emerald-500/10 transition-colors cursor-pointer">
+            Crear primera Tarjeta Virtual
+          </button>
+        </div>
+      }
+    </div>
+  </section>
+</div>
+
+<!-- MODAL: + NUEVA TARJETA (CRÉDITO O VIRTUAL) -->
+<p-dialog
+  [(visible)]="newCardModalVisible"
+  [modal]="true"
+  [draggable]="false"
+  [showHeader]="false"
+  [style]="{ width: '100%', maxWidth: '680px' }"
+  styleClass="bg-surface border border-outline-variant shadow-2xl rounded-2xl overflow-hidden p-0 m-4">
+  <div class="bg-background p-6 md:p-8 space-y-6">
+    <div class="flex items-center justify-between border-b border-outline-variant pb-4">
+      <div>
+        <span class="text-xs font-mono-tech uppercase tracking-widest text-primary">Kyro // Alta de Producto</span>
+        <h3 class="text-2xl font-bold text-on-surface mt-0.5" style="font-family: 'Hanken Grotesk', sans-serif;">
+          Nueva Tarjeta
+        </h3>
+      </div>
+      <button type="button" (click)="newCardModalVisible.set(false)" class="w-9 h-9 rounded-full hover:bg-surface-variant flex items-center justify-center text-on-surface-variant hover:text-on-surface cursor-pointer">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <!-- Selector de tipo: Crédito vs Virtual -->
+    <div class="grid grid-cols-2 gap-2.5 bg-surface p-1.5 rounded-xl border border-outline-variant">
+      <button
+        type="button"
+        (click)="newCardTab.set('credit')"
+        class="py-2.5 px-4 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
+        [ngClass]="newCardTab() === 'credit'
+          ? 'bg-primary-container text-primary border border-primary/40'
+          : 'text-on-surface-variant hover:text-on-surface'">
+        <span class="material-symbols-outlined text-lg">credit_score</span>
+        Tarjeta de Crédito
+      </button>
+      <button
+        type="button"
+        (click)="newCardTab.set('virtual')"
+        class="py-2.5 px-4 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
+        [ngClass]="newCardTab() === 'virtual'
+          ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/40'
+          : 'text-on-surface-variant hover:text-on-surface'">
+        <span class="material-symbols-outlined text-lg">shield</span>
+        Tarjeta Virtual
+      </button>
+    </div>
+
+    <!-- OPCIÓN 1: TARJETA DE CRÉDITO -->
+    @if (newCardTab() === 'credit') {
+      <div class="space-y-5">
+        <div>
+          <label class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold block mb-2.5">
+            Selecciona el nivel de tu Tarjeta Kyro
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            @for (opt of creditTierOptions; track opt.tier) {
+              <button
+                type="button"
+                (click)="chooseCreditTier(opt.tier)"
+                class="p-4 rounded-xl border-2 text-left transition-all cursor-pointer relative overflow-hidden"
+                [ngClass]="opt.gradientClass + ' ' + opt.textClass + (selectedCreditTier() === opt.tier ? ' ring-2 ring-primary ring-offset-2 ring-offset-background scale-[1.01]' : ' opacity-80 hover:opacity-100')">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-base">{{ opt.label }}</span>
+                  @if (selectedCreditTier() === opt.tier) {
+                    <span class="material-symbols-outlined filled text-lg">check_circle</span>
+                  }
+                </div>
+                <p class="text-xs font-bold mt-1">Hasta {{ opt.maxLimit | currency:'MXN' }}</p>
+                <p class="text-[11px] mt-1 opacity-80">{{ opt.tagline }}</p>
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Ajuste de límite inicial -->
+        <div class="rounded-xl bg-surface border border-outline-variant p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold">
+              Límite de crédito deseado
+            </label>
+            <span class="text-lg font-bold text-primary">
+              {{ requestedCreditLimit() | currency:'MXN' }}
+            </span>
+          </div>
+
+          <input
+            type="range"
+            [min]="getMinCreditLimit()"
+            [max]="getSelectedTierMax()"
+            step="500"
+            [ngModel]="requestedCreditLimit()"
+            (ngModelChange)="onCreditLimitChange($event)"
+            class="w-full accent-[#FF004D] cursor-pointer" />
+
+          <div class="flex justify-between text-[11px] text-on-surface-variant">
+            <span>Mín: {{ getMinCreditLimit() | currency:'MXN' }}</span>
+            <span>Máx {{ selectedCreditTier() }}: {{ getSelectedTierMax() | currency:'MXN' }}</span>
+          </div>
+
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface font-bold">$</span>
+            <input
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              appCurrencyFormat
+              placeholder="15,000"
+              [ngModel]="requestedCreditLimit()"
+              (ngModelChange)="onCreditLimitChange($event)"
+              class="w-full bg-surface-bright border border-outline-variant focus:border-primary outline-none rounded-lg text-sm text-on-surface pl-8 pr-4 py-2.5" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-2 border-t border-outline-variant">
+          <button type="button" (click)="newCardModalVisible.set(false)" class="px-5 py-2.5 rounded-lg border border-outline-variant text-on-surface-variant text-xs font-bold uppercase tracking-wider hover:text-on-surface cursor-pointer">
+            Cancelar
+          </button>
+          <button
+            type="button"
+            (click)="submitCreditCard()"
+            [disabled]="isSubmitting()"
+            class="px-6 py-2.5 rounded-lg bg-primary text-on-primary text-xs font-bold uppercase tracking-widest hover:opacity-90 transition-all cursor-pointer disabled:opacity-50">
+            {{ isSubmitting() ? 'Procesando...' : (creditCard() ? 'Actualizar Tarjeta' : 'Tramitar ' + selectedCreditTier()) }}
+          </button>
+        </div>
+      </div>
+    }
+
+    <!-- OPCIÓN 2: TARJETA VIRTUAL -->
+    @if (newCardTab() === 'virtual') {
+      <form [formGroup]="virtualForm" (ngSubmit)="submitVirtualCard()" class="space-y-5">
+        <div class="p-4 rounded-xl bg-surface border border-emerald-500/30 flex items-center justify-between">
+          <div>
+            <p class="text-xs text-on-surface-variant">Disponible en Cuenta de ahorro (Débito)</p>
+            <p class="text-xl font-bold text-emerald-400">{{ summary().debitBalance | currency:'MXN' }}</p>
+          </div>
+          <span class="material-symbols-outlined text-emerald-400 text-2xl">account_balance_wallet</span>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold block">
+            Nombre personalizado de la Tarjeta Virtual *
+          </label>
+          <input
+            formControlName="productName"
+            type="text"
+            maxlength="80"
+            placeholder="Ej: Compras Amazon, Streaming, Viajes..."
+            class="w-full bg-surface-bright border border-outline-variant focus:border-emerald-400 outline-none rounded-lg text-sm text-on-surface px-4 py-2.5" />
+          @if (virtualForm.controls.productName.touched && virtualForm.controls.productName.invalid) {
+            <p class="text-xs text-primary">Ingresa un nombre para identificar la tarjeta virtual.</p>
+          }
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold">
+              Monto inicial desde Débito (MXN)
+            </label>
+            <button
+              type="button"
+              (click)="fillMaxVirtualAmount()"
+              class="text-xs text-emerald-400 font-bold hover:underline cursor-pointer">
+              Usar todo disponible
+            </button>
+          </div>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface font-bold text-lg">$</span>
+            <input
+              formControlName="initialAmount"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              appCurrencyFormat
+              placeholder="0.00"
+              class="w-full bg-surface-bright border border-outline-variant focus:border-emerald-400 outline-none rounded-lg text-lg text-on-surface pl-9 pr-4 py-2.5" />
+          </div>
+          <p class="text-[11px] text-on-surface-variant">
+            Si eliminas esta tarjeta después, todo su saldo disponible regresará automáticamente a tu cuenta de débito.
+          </p>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-2 border-t border-outline-variant">
+          <button type="button" (click)="newCardModalVisible.set(false)" class="px-5 py-2.5 rounded-lg border border-outline-variant text-on-surface-variant text-xs font-bold uppercase tracking-wider hover:text-on-surface cursor-pointer">
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            [disabled]="isSubmitting()"
+            class="px-6 py-2.5 rounded-lg bg-emerald-500 text-black text-xs font-bold uppercase tracking-widest hover:bg-emerald-400 transition-all cursor-pointer disabled:opacity-50">
+            {{ isSubmitting() ? 'Creando...' : 'Crear Tarjeta Virtual' }}
+          </button>
+        </div>
+      </form>
+    }
+  </div>
+</p-dialog>
+
+<!-- MODAL: CONFIRMAR ELIMINACIÓN DE TARJETA VIRTUAL -->
+<p-dialog
+  [(visible)]="deleteVirtualModalVisible"
+  [modal]="true"
+  [draggable]="false"
+  [showHeader]="false"
+  [style]="{ width: '100%', maxWidth: '480px' }"
+  styleClass="bg-surface border border-outline-variant shadow-2xl rounded-2xl overflow-hidden p-0 m-4">
+  @if (virtualCardToDelete(); as vc) {
+    <div class="bg-background p-6 md:p-8 space-y-5">
+      <div class="flex items-start gap-3 border-b border-outline-variant pb-4">
+        <div class="w-11 h-11 rounded-xl bg-primary-container text-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined">delete_forever</span>
+        </div>
+        <div>
+          <span class="text-xs font-mono-tech uppercase tracking-widest text-primary">Eliminar Tarjeta Virtual</span>
+          <h3 class="text-xl font-bold text-on-surface mt-0.5">¿Eliminar "{{ vc.productName }}"?</h3>
+        </div>
+      </div>
+
+      <p class="text-sm text-on-surface-variant leading-relaxed">
+        @if (vc.balance > 0) {
+          El saldo disponible de <strong class="text-emerald-400">{{ vc.balance | currency:'MXN' }}</strong> en esta tarjeta virtual
+          <strong>regresará automáticamente a tu Cuenta de ahorro (Débito)</strong> al confirmar la eliminación.
+        } @else {
+          Esta tarjeta virtual no tiene saldo pendiente y será desactivada de forma permanente.
+        }
+      </p>
+
+      <div class="flex justify-end gap-3 pt-2 border-t border-outline-variant">
+        <button
+          type="button"
+          (click)="deleteVirtualModalVisible.set(false); virtualCardToDelete.set(null)"
+          class="px-5 py-2.5 rounded-lg border border-outline-variant text-on-surface-variant text-xs font-bold uppercase tracking-wider hover:text-on-surface cursor-pointer">
+          Cancelar
+        </button>
+        <button
+          type="button"
+          (click)="confirmDeleteVirtual()"
+          [disabled]="isSubmitting()"
+          class="px-5 py-2.5 rounded-lg bg-primary text-on-primary text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-all cursor-pointer disabled:opacity-50">
+          {{ isSubmitting() ? 'Eliminando...' : 'Confirmar Eliminación' }}
+        </button>
+      </div>
+    </div>
+  }
+</p-dialog>
+
+<!-- MODAL REUTILIZABLE DE DETALLES DE TARJETA -->
+<app-card-details-modal
+  [(isVisible)]="detailsModalVisible"
+  [card]="selectedCard()"
+  (cardUpdated)="onCardDetailsUpdated($event)">
+</app-card-details-modal>

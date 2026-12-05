@@ -1,12 +1,10 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { ReactiveFormsModule} from '@angular/forms';
 import { DialogModule } from 'primeng/dialog';
-
 
 @Component({
   selector: 'app-confirm-delete-transaction',
   standalone: true,
-  imports: [DialogModule, ReactiveFormsModule],
+  imports: [DialogModule],
   templateUrl: './confirm-delete-transaction.html',
   styleUrl: './confirm-delete-transaction.css',
 })

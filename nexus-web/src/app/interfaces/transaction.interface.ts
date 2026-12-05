@@ -8,6 +8,10 @@ export interface Transaction{
   isCreditCard: boolean;
   concept: string;
   description?: string;
+  cardId?: string | null;
+  cardLabel?: string | null;
+  destinationAccount?: string | null;
+  destinationLabel?: string | null;
   createdAt?: string;
   updatedAt?: string;
   deletedAt?: string;

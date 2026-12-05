@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  /* Colores de Stitch */
+  /* Tokens semánticos dinámicos (resueltos desde :root / :root.light) */
   --color-background: #09090b;
   --color-surface: #121214;
   --color-surface-variant: #1e1e24;
@@ -19,7 +19,7 @@
   --color-outline: #3f3f46;
   --color-outline-variant: #27272a;
 
-  /* Espaciados de Stitch */
+  /* Espaciados */
   --spacing-margin-desktop: 2.5rem;
   --spacing-stack-lg: 2rem;
   --spacing-gutter: 1.5rem;
@@ -29,12 +29,57 @@
   --spacing-margin-mobile: 1rem;
 }
 
+:root,
+:root.dark {
+  color-scheme: dark;
+  --color-background: #09090b;
+  --color-surface: #121214;
+  --color-surface-variant: #1e1e24;
+  --color-surface-bright: #18181b;
+  --color-primary: #FF004D;
+  --color-on-primary: #ffffff;
+  --color-primary-container: rgba(255, 0, 77, 0.15);
+  --color-on-primary-container: #FF004D;
+  --color-secondary: #00FFFF;
+  --color-on-secondary: #000000;
+  --color-secondary-container: rgba(0, 255, 255, 0.15);
+  --color-on-secondary-container: #00FFFF;
+  --color-on-surface: #fafafa;
+  --color-on-surface-variant: #a1a1aa;
+  --color-outline: #3f3f46;
+  --color-outline-variant: #27272a;
+  --kyro-dot-color: rgba(161, 161, 170, 0.35);
+  --kyro-grid-dot: rgba(255, 255, 255, 0.15);
+}
+
+:root.light {
+  color-scheme: light;
+  --color-background: #f4f5f9;
+  --color-surface: #ffffff;
+  --color-surface-variant: #edf0f7;
+  --color-surface-bright: #f8fafc;
+  --color-primary: #d90446;
+  --color-on-primary: #ffffff;
+  --color-primary-container: rgba(217, 4, 70, 0.10);
+  --color-on-primary-container: #b8033b;
+  --color-secondary: #0284c7;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: rgba(2, 132, 199, 0.12);
+  --color-on-secondary-container: #0369a1;
+  --color-on-surface: #111827;
+  --color-on-surface-variant: #52525b;
+  --color-outline: #cbd5e1;
+  --color-outline-variant: #dde3ee;
+  --kyro-dot-color: rgba(100, 116, 139, 0.22);
+  --kyro-grid-dot: rgba(15, 23, 42, 0.08);
+}
+
 @layer base {
   body {
-    @apply bg-background text-on-surface min-h-screen;
+    @apply bg-background text-on-surface min-h-screen transition-colors duration-200;
     font-family: 'Inter', sans-serif;
-    /* El fondo de puntitos */
-    background-image: radial-gradient(rgba(161, 161, 170, 0.5) 1.5px, transparent 1.5px);
+    /* El fondo de puntitos adaptable al tema */
+    background-image: radial-gradient(var(--kyro-dot-color) 1.5px, transparent 1.5px);
     background-size: 24px 24px;
   }
 
@@ -48,7 +93,7 @@
 
   /* Grid Pattern */
   .bg-grid-pattern {
-    background-image: radial-gradient(rgba(255, 255, 255, 0.15) 1px, transparent 1px);
+    background-image: radial-gradient(var(--kyro-grid-dot) 1px, transparent 1px);
     background-size: 24px 24px;
   }
 
@@ -58,4 +103,40 @@
   }
 }
 
+/* Adaptación de PrimeNG a tokens de Kyro en modo claro y oscuro */
+.p-datatable-table,
+.p-datatable-tbody > tr,
+.p-paginator {
+  background-color: transparent !important;
+  color: var(--color-on-surface) !important;
+}
 
+.p-paginator {
+  border-top: 1px solid var(--color-outline-variant) !important;
+  padding: 0.75rem 1rem !important;
+}
+
+.p-paginator .p-paginator-page,
+.p-paginator .p-paginator-prev,
+.p-paginator .p-paginator-next,
+.p-paginator .p-paginator-first,
+.p-paginator .p-paginator-last,
+.p-paginator .p-paginator-current {
+  color: var(--color-on-surface-variant) !important;
+}
+
+.p-paginator .p-paginator-page.p-paginator-page-selected {
+  background-color: var(--color-primary-container) !important;
+  color: var(--color-primary) !important;
+}
+
+.p-dialog {
+  background-color: var(--color-surface) !important;
+  color: var(--color-on-surface) !important;
+  border-color: var(--color-outline-variant) !important;
+}
+
+.p-dialog .p-dialog-content {
+  padding: 0 !important;
+  background-color: transparent !important;
+}

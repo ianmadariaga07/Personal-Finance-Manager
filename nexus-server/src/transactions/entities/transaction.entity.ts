@@ -35,6 +35,18 @@ export class Transaction {
   @Column('text', { nullable: true })
   description: string;
 
+  @Column({ type: 'uuid', nullable: true })
+  cardId: string | null;
+
+  @Column({ type: 'varchar', length: 80, nullable: true })
+  cardLabel: string | null;
+
+  @Column({ type: 'varchar', length: 40, nullable: true })
+  destinationAccount: string | null;
+
+  @Column({ type: 'varchar', length: 120, nullable: true })
+  destinationLabel: string | null;
+
   @CreateDateColumn()
   createdAt: Date;
   @UpdateDateColumn()

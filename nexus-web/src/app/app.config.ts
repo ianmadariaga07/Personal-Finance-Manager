@@ -11,7 +11,6 @@ import {MessageService} from 'primeng/api';
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideHttpClient(),
     provideHttpClient(withInterceptors([authInterceptor])),
     provideBrowserGlobalErrorListeners(),
     MessageService,
@@ -22,7 +21,7 @@ export const appConfig: ApplicationConfig = {
         preset: Aura,
         options: {
           prefix: 'p',
-          darkModeSelector: 'system',
+          darkModeSelector: '.dark',
           cssLayer: {
             name: 'primeng',
             order: 'tailwind-base, primeng, tailwind-utilities'

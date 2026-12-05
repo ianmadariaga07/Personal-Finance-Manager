@@ -8,6 +8,9 @@ import { SubAccountsModule } from './sub-accounts/sub-accounts.module';
 import { AuthModule } from './auth/auth.module';
 import { MailModule } from './mail/mail.module';
 import { ReportsModule } from './reports/reports.module'; //NUEVO
+import { KyroBoxesModule } from './kyro-boxes/kyro-boxes.module';
+import { CardsModule } from './cards/cards.module';
+import { ContactsModule } from './contacts/contacts.module';
 
 //valida url de la base de datos al arrancar
 const databaseUrl = process.env.DATABASE_URL;
@@ -34,7 +37,10 @@ if (!databaseUrl) {
     SubAccountsModule,
     AuthModule,
     MailModule,
-    ReportsModule, 
+    ReportsModule,
+    KyroBoxesModule,
+    CardsModule,
+    ContactsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

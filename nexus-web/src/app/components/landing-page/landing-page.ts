@@ -5,28 +5,18 @@ import {
   HostListener,
   OnDestroy,
   ViewChild,
-  signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { KyroLogo } from '../kyro-logo/kyro-logo';
 
 @Component({
   selector: 'app-landing-page',
-  imports: [RouterLink],
+  imports: [RouterLink, KyroLogo],
   templateUrl: './landing-page.html',
   styleUrl: './landing-page.css',
 })
 export class LandingPage implements AfterViewInit, OnDestroy {
   @ViewChild('meshCanvas') meshCanvas!: ElementRef<HTMLCanvasElement>;
-
-  registerNoticeOpen = signal(false);
-
-  openRegisterNotice() {
-    this.registerNoticeOpen.set(true);
-  }
-
-  closeRegisterNotice() {
-    this.registerNoticeOpen.set(false);
-  }
 
   private ctx!: CanvasRenderingContext2D;
   private animationFrameId = 0;

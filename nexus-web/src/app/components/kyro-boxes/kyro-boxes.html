@@ -1,0 +1,667 @@
+<div class="space-y-8">
+  <!-- Hero / Resumen superior -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div>
+      <div class="flex items-center gap-2 text-primary mb-1">
+        <span class="material-symbols-outlined text-base">savings</span>
+        <span class="text-xs font-mono-tech uppercase tracking-widest">Kyro // Inversiones Inteligentes</span>
+      </div>
+      <h2 class="text-2xl md:text-3xl font-bold text-on-surface tracking-tight" style="font-family: 'Hanken Grotesk', sans-serif;">
+        KyroBoxes
+      </h2>
+      <p class="text-sm text-on-surface-variant mt-1">
+        Haz crecer tu dinero con rendimientos diarios y potencia tus tasas congelando a plazo fijo.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <button
+        type="button"
+        (click)="openCreateModal()"
+        [disabled]="summary().normalBoxCount >= MAX_NORMAL_BOXES"
+        class="px-5 py-2.5 rounded-xl bg-transparent border border-primary text-primary text-sm font-bold hover:bg-primary/10 transition-all flex items-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+        <span class="material-symbols-outlined text-lg">add_box</span>
+        Crear una Box ({{ summary().normalBoxCount }}/{{ MAX_NORMAL_BOXES }})
+      </button>
+    </div>
+  </div>
+
+  <!-- Encabezado superior destacado: Total ganado en Boxes -->
+  <div class="rounded-2xl bg-surface border border-emerald-500/35 px-6 py-5 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative overflow-hidden">
+    <div class="absolute right-0 top-0 w-44 h-44 bg-emerald-500/10 rounded-full blur-3xl -mr-12 -mt-12 pointer-events-none"></div>
+    <div class="flex items-center gap-3.5 relative z-10">
+      <div class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center shrink-0" style="color: #10b981;">
+        <span class="material-symbols-outlined text-2xl">payments</span>
+      </div>
+      <div>
+        <p class="text-xs font-mono-tech uppercase tracking-widest text-on-surface-variant">Rendimientos acumulados</p>
+        <p class="text-xl md:text-2xl font-bold text-on-surface mt-0.5" style="font-family: 'Hanken Grotesk', sans-serif;">
+          Total ganado en Boxes:
+          <span class="text-emerald-400 font-extrabold" style="color: #10b981;">${{ summary().totalAccruedYield | number:'1.2-2' }}</span>
+        </p>
+      </div>
+    </div>
+    <span class="text-xs text-on-surface-variant relative z-10">
+      Suma de ganancias acumuladas por tiempo transcurrido en todas tus cajas
+    </span>
+  </div>
+
+  <!-- Tarjetas KPI de Inversiones -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+    <div class="bg-surface-variant rounded-xl border border-outline-variant p-6 relative overflow-hidden">
+      <div class="absolute right-0 top-0 w-32 h-32 bg-[#820AD1]/15 rounded-full blur-3xl -mr-10 -mt-10 pointer-events-none"></div>
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-sm text-on-surface-variant">Total en KyroBoxes</span>
+        <span class="material-symbols-outlined text-primary">account_balance</span>
+      </div>
+      <h3 class="text-3xl md:text-4xl font-bold text-on-surface" style="font-family: 'Hanken Grotesk', sans-serif;">
+        {{ summary().totalInvested | currency:'MXN' }}
+      </h3>
+      <p class="text-xs text-on-surface-variant mt-2">Capital invertido generando rendimiento</p>
+    </div>
+
+    <div class="bg-surface-variant rounded-xl border border-outline-variant p-6 relative overflow-hidden">
+      <div class="absolute left-0 bottom-0 w-32 h-32 bg-secondary/15 rounded-full blur-3xl -ml-10 -mb-10 pointer-events-none"></div>
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-sm text-on-surface-variant">Rendimiento Anual Estimado</span>
+        <span class="material-symbols-outlined text-secondary">trending_up</span>
+      </div>
+      <h3 class="text-3xl md:text-4xl font-bold text-secondary" style="font-family: 'Hanken Grotesk', sans-serif;">
+        +{{ summary().totalEstimatedAnnualYield | currency:'MXN' }}
+      </h3>
+      <p class="text-xs text-on-surface-variant mt-2">Proyección a 12 meses según tasas activas</p>
+    </div>
+
+    <div class="bg-surface-variant rounded-xl border border-outline-variant p-6 flex flex-col justify-between">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-sm text-on-surface-variant">Capacidad de Cajas</span>
+        <span class="material-symbols-outlined text-on-surface-variant">inventory_2</span>
+      </div>
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-on-surface-variant">BoxTurbo (15% - 17%)</span>
+          <span class="font-bold" [ngClass]="summary().hasTurboBox ? 'text-secondary' : 'text-on-surface'">
+            {{ summary().hasTurboBox ? '1 / 1 Activa' : 'Disponible' }}
+          </span>
+        </div>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-on-surface-variant">Boxes Normales (7% - 9%)</span>
+          <span class="font-bold text-on-surface">{{ summary().normalBoxCount }} / {{ MAX_NORMAL_BOXES }}</span>
+        </div>
+      </div>
+      <p class="text-xs text-on-surface-variant mt-3">Congela por 3, 6 o 12 meses para subir hasta +2.0%</p>
+    </div>
+  </div>
+
+  <!-- SECCIÓN BOXTURBO -->
+  <section class="space-y-4">
+    <div class="flex items-center gap-2">
+      <span class="material-symbols-outlined text-primary">bolt</span>
+      <h3 class="text-lg font-bold text-on-surface" style="font-family: 'Hanken Grotesk', sans-serif;">BoxTurbo</h3>
+      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-primary-container text-primary border border-primary/30">
+        HASTA 17.0% ANUAL
+      </span>
+    </div>
+
+    @if (turboBox(); as turbo) {
+      <div class="rounded-2xl p-[1px] bg-gradient-to-r from-[#820AD1] via-[#D4145A] to-[#FF004D] shadow-xl">
+        <div class="bg-surface rounded-2xl p-6 md:p-7 flex flex-col gap-6 relative overflow-hidden">
+          <div class="absolute right-[-5%] top-[-15%] w-72 h-72 bg-[#820AD1]/15 rounded-full blur-[90px] pointer-events-none"></div>
+
+          <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 relative z-10">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#820AD1] to-[#FF004D] text-white flex items-center justify-center shadow-md">
+                  <span class="material-symbols-outlined">bolt</span>
+                </span>
+                <div>
+                  <h4 class="text-xl font-bold text-on-surface">{{ turbo.name }}</h4>
+                  <p class="text-xs text-on-surface-variant">Límite de inversión: $25,000.00 MXN</p>
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-secondary-container text-secondary border border-secondary/30">
+                  {{ turbo.annualRate | number:'1.1-1' }}% anual
+                </span>
+                @if (turbo.isFrozen) {
+                  <span class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-500 border border-amber-500/30 inline-flex items-center gap-1">
+                    <span class="material-symbols-outlined text-sm">ac_unit</span>
+                    Congelada {{ turbo.freezeMonths }}m · Hasta {{ turbo.frozenUntil | date:'mediumDate' }}
+                  </span>
+                } @else {
+                  <span class="px-3 py-1 rounded-full text-xs font-medium bg-surface-variant text-on-surface-variant border border-outline-variant">
+                    Disponibilidad 24/7
+                  </span>
+                }
+              </div>
+            </div>
+
+            <div class="text-left md:text-right">
+              <p class="text-xs text-on-surface-variant uppercase tracking-wider">Saldo Actual</p>
+              <p class="text-3xl md:text-4xl font-bold text-on-surface" style="font-family: 'Hanken Grotesk', sans-serif;">
+                {{ turbo.balance | currency:'MXN' }}
+              </p>
+              <p class="text-xs font-bold mt-1 text-emerald-400" style="color: #10b981;">
+                Ganancia acumulada ({{ turbo.daysElapsed }} días): +${{ turbo.accruedYield | number:'1.2-2' }}
+              </p>
+              <p class="text-xs text-secondary font-medium mt-0.5">
+                +{{ turbo.estimatedAnnualYield | currency:'MXN' }} / año estimado
+                @if (turbo.isFrozen) {
+                  · +{{ turbo.estimatedPeriodYield | currency:'MXN' }} al vencer plazo
+                }
+              </p>
+            </div>
+          </div>
+
+          <!-- Barra de límite $25,000 -->
+          <div class="space-y-2 relative z-10">
+            <div class="flex justify-between text-xs">
+              <span class="text-on-surface-variant">Uso de límite BoxTurbo ({{ getTurboProgressPercent(turbo) }}%)</span>
+              <span class="text-on-surface font-semibold">
+                Cupo disponible: {{ getRemainingTurboCap(turbo) | currency:'MXN' }}
+              </span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-surface-variant overflow-hidden border border-outline-variant">
+              <div
+                class="h-full rounded-full bg-gradient-to-r from-[#820AD1] via-[#D4145A] to-[#FF004D] transition-all duration-500"
+                [style.width.%]="getTurboProgressPercent(turbo)">
+              </div>
+            </div>
+          </div>
+
+          <!-- Botones de acción -->
+          <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-outline-variant relative z-10">
+            <button
+              type="button"
+              (click)="openMoveModal(turbo, 'deposit')"
+              [disabled]="getRemainingTurboCap(turbo) <= 0"
+              class="px-4 py-2 rounded-lg bg-primary text-on-primary text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-all inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+              <span class="material-symbols-outlined text-sm">add</span>
+              Depositar
+            </button>
+            <button
+              type="button"
+              (click)="openMoveModal(turbo, 'withdraw')"
+              [disabled]="turbo.balance <= 0"
+              class="px-4 py-2 rounded-lg border border-outline-variant text-on-surface text-xs font-bold uppercase tracking-wider hover:border-primary hover:text-primary transition-all inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+              <span class="material-symbols-outlined text-sm">south_west</span>
+              Retirar
+            </button>
+            @if (!turbo.isFrozen) {
+              <button
+                type="button"
+                (click)="openFreezeModal(turbo)"
+                [disabled]="turbo.balance <= 0"
+                class="px-4 py-2 rounded-lg border border-secondary/60 text-secondary text-xs font-bold uppercase tracking-wider hover:bg-secondary/10 transition-all inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                <span class="material-symbols-outlined text-sm">ac_unit</span>
+                Congelar (+0.5% a +2%)
+              </button>
+            }
+            <span class="ml-auto text-[11px] text-on-surface-variant inline-flex items-center gap-1">
+              <span class="material-symbols-outlined text-sm">lock</span>
+              Activa por defecto · Nombre fijo
+            </span>
+          </div>
+        </div>
+      </div>
+    } @else {
+      <div class="rounded-2xl border border-outline-variant bg-surface p-6 text-sm text-on-surface-variant">
+        Cargando tu BoxTurbo...
+      </div>
+    }
+  </section>
+
+  <!-- SECCIÓN BOXES NORMALES -->
+  <section class="space-y-4">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-secondary">inventory_2</span>
+        <h3 class="text-lg font-bold text-on-surface" style="font-family: 'Hanken Grotesk', sans-serif;">
+          Tus Boxes ({{ normalBoxes().length }}/{{ MAX_NORMAL_BOXES }})
+        </h3>
+        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-secondary-container text-secondary border border-secondary/30">
+          7.0% A 9.0% ANUAL · SIN LÍMITE
+        </span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+      @for (box of normalBoxes(); track box.id) {
+        <div class="bg-surface rounded-2xl border border-outline-variant hover:border-primary/50 p-6 flex flex-col justify-between gap-5 transition-all shadow-sm">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h4 class="font-bold text-lg text-on-surface leading-tight">{{ box.name }}</h4>
+                <p class="text-xs text-on-surface-variant mt-0.5">Sin límite de inversión</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-secondary-container text-secondary border border-secondary/30 shrink-0">
+                {{ box.annualRate | number:'1.1-1' }}% anual
+              </span>
+            </div>
+
+            <div>
+              <p class="text-3xl font-bold text-on-surface" style="font-family: 'Hanken Grotesk', sans-serif;">
+                {{ box.balance | currency:'MXN' }}
+              </p>
+              <p class="text-xs font-bold mt-1 text-emerald-400" style="color: #10b981;">
+                Ganancia acumulada ({{ box.daysElapsed }} días): +${{ box.accruedYield | number:'1.2-2' }}
+              </p>
+              <p class="text-xs text-secondary mt-0.5">
+                +{{ box.estimatedAnnualYield | currency:'MXN' }} anual estimado
+              </p>
+            </div>
+
+            @if (box.isFrozen) {
+              <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-500 flex items-center gap-2">
+                <span class="material-symbols-outlined text-base">ac_unit</span>
+                <div>
+                  <p class="font-bold">Congelada {{ box.freezeMonths }} meses ({{ box.daysRemaining }} días restantes)</p>
+                  <p class="opacity-85">Desbloqueo: {{ box.frozenUntil | date:'mediumDate' }}</p>
+                </div>
+              </div>
+            } @else {
+              <div class="p-2.5 rounded-xl bg-surface-variant border border-outline-variant text-xs text-on-surface-variant flex items-center gap-2">
+                <span class="material-symbols-outlined text-sm text-secondary">lock_open</span>
+                <span>Disponible 24/7 · Puedes congelar para subir tasa</span>
+              </div>
+            }
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-3 border-t border-outline-variant">
+            <button
+              type="button"
+              (click)="openMoveModal(box, 'deposit')"
+              class="flex-1 py-2 px-3 rounded-lg bg-primary text-on-primary text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-all inline-flex items-center justify-center gap-1 cursor-pointer">
+              <span class="material-symbols-outlined text-sm">add</span>
+              Depositar
+            </button>
+            <button
+              type="button"
+              (click)="openMoveModal(box, 'withdraw')"
+              [disabled]="box.balance <= 0"
+              class="flex-1 py-2 px-3 rounded-lg border border-outline-variant text-on-surface text-xs font-bold uppercase tracking-wider hover:border-primary hover:text-primary transition-all inline-flex items-center justify-center gap-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+              <span class="material-symbols-outlined text-sm">south_west</span>
+              Retirar
+            </button>
+            @if (!box.isFrozen) {
+              <button
+                type="button"
+                (click)="openFreezeModal(box)"
+                [disabled]="box.balance <= 0"
+                title="Congelar a plazo fijo"
+                class="py-2 px-3 rounded-lg border border-secondary/60 text-secondary text-xs font-bold hover:bg-secondary/10 transition-all inline-flex items-center justify-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                <span class="material-symbols-outlined text-sm">ac_unit</span>
+              </button>
+            }
+            @if (box.balance <= 0) {
+              <button
+                type="button"
+                (click)="deleteEmptyBox(box)"
+                title="Eliminar caja vacía"
+                class="py-2 px-3 rounded-lg border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-all inline-flex items-center justify-center cursor-pointer">
+                <span class="material-symbols-outlined text-sm">delete</span>
+              </button>
+            }
+          </div>
+        </div>
+      } @empty {
+        <div class="col-span-full text-center py-12 px-6 rounded-2xl border border-dashed border-outline-variant bg-surface">
+          <span class="material-symbols-outlined text-4xl text-on-surface-variant mb-2">savings</span>
+          <p class="font-bold text-on-surface">Aún no tienes Boxes normales creadas</p>
+          <p class="text-sm text-on-surface-variant mt-1 mb-5">
+            Crea hasta {{ MAX_NORMAL_BOXES }} cajas personalizadas (ej. "Fondo de Emergencia", "Viaje", "Auto") con 7% anual base.
+          </p>
+          <button
+            type="button"
+            (click)="openCreateModal()"
+            class="px-5 py-2.5 rounded-xl border border-primary text-primary text-xs font-bold uppercase tracking-wider hover:bg-primary/10 transition-all cursor-pointer">
+            Crear mi primera Box
+          </button>
+        </div>
+      }
+    </div>
+  </section>
+</div>
+
+<!-- MODAL 1: CREAR KYROBOX -->
+<p-dialog
+  [(visible)]="createModalVisible"
+  [modal]="true"
+  [draggable]="false"
+  [showHeader]="false"
+  [style]="{ width: '100%', maxWidth: '640px' }"
+  styleClass="bg-surface border border-outline-variant shadow-2xl rounded-2xl overflow-hidden p-0 m-4">
+  <div class="bg-background p-6 md:p-8 space-y-6">
+    <div class="flex items-center justify-between border-b border-outline-variant pb-4">
+      <div>
+        <span class="text-xs font-mono-tech uppercase tracking-widest text-primary">
+          {{ createBoxType() === 'TURBO' ? 'BoxTurbo // 15% Base' : 'Nueva KyroBox // 7% Base' }}
+        </span>
+        <h3 class="text-2xl font-bold text-on-surface mt-0.5" style="font-family: 'Hanken Grotesk', sans-serif;">
+          {{ createBoxType() === 'TURBO' ? 'Activar BoxTurbo' : 'Crear una Box' }}
+        </h3>
+      </div>
+      <button type="button" (click)="createModalVisible.set(false)" class="w-9 h-9 rounded-full hover:bg-surface-variant flex items-center justify-center text-on-surface-variant hover:text-on-surface cursor-pointer">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <form [formGroup]="createForm" (ngSubmit)="submitCreateBox()" class="space-y-5">
+      <div class="space-y-1.5">
+        <label class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold block">Nombre de la Box</label>
+        <input
+          formControlName="name"
+          type="text"
+          maxlength="60"
+          [placeholder]="createBoxType() === 'TURBO' ? 'BoxTurbo' : 'Ej: Fondo de Emergencia, Vacaciones...'"
+          class="w-full bg-surface-bright border border-outline-variant focus:border-primary outline-none rounded-lg text-sm text-on-surface px-4 py-2.5" />
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="space-y-1.5">
+          <label class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold block">
+            Depósito Inicial (Opcional)
+          </label>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface font-bold">$</span>
+            <input
+              formControlName="initialAmount"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              appCurrencyFormat
+              placeholder="0.00"
+              class="w-full bg-surface-bright border border-outline-variant focus:border-primary outline-none rounded-lg text-sm text-on-surface pl-8 pr-4 py-2.5" />
+          </div>
+          @if (createBoxType() === 'TURBO') {
+            <p class="text-[11px] text-on-surface-variant">Máximo permitido en BoxTurbo: $25,000.00 MXN</p>
+          }
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold block">
+            Subcuenta de Origen
+          </label>
+          <select
+            formControlName="subAccountId"
+            class="w-full bg-surface-bright border border-outline-variant focus:border-primary outline-none rounded-lg text-sm text-on-surface px-3.5 py-2.5">
+            <option value="">Selecciona una subcuenta...</option>
+            @for (sub of subAccounts; track sub.id) {
+              <option [value]="sub.id">{{ sub.name }} ({{ sub.realBalance | currency:'MXN' }})</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <!-- Plazo de congelamiento -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold">Congelamiento (Opcional)</label>
+          <span class="text-xs font-bold text-secondary">
+            Tasa resultante: {{ getPreviewRate(createBoxType(), createForm.controls.freezeMonths.value) | number:'1.1-1' }}% anual
+          </span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          @for (opt of freezeOptions; track opt.months) {
+            <button
+              type="button"
+              (click)="selectCreateFreeze(opt.months)"
+              class="p-3 rounded-xl border text-left transition-all cursor-pointer"
+              [ngClass]="createForm.controls.freezeMonths.value === opt.months
+                ? 'border-primary bg-primary-container text-on-surface ring-1 ring-primary'
+                : 'border-outline-variant bg-surface text-on-surface-variant hover:border-outline'">
+              <p class="font-bold text-sm text-on-surface">{{ opt.label }}</p>
+              <p class="text-[11px] font-semibold text-secondary mt-0.5">
+                {{ getPreviewRate(createBoxType(), opt.months) | number:'1.1-1' }}% anual
+              </p>
+              <p class="text-[10px] opacity-80 mt-0.5">{{ opt.desc }}</p>
+            </button>
+          }
+        </div>
+        @if (createForm.controls.freezeMonths.value > 0) {
+          <p class="text-[11px] text-amber-500 flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-sm">info</span>
+            Retirar antes del vencimiento del plazo congelado aplica una penalización del 10%.
+          </p>
+        }
+      </div>
+
+      <div class="flex justify-end gap-3 pt-4 border-t border-outline-variant">
+        <button type="button" (click)="createModalVisible.set(false)" class="px-5 py-2.5 rounded-lg border border-outline-variant text-on-surface-variant text-xs font-bold uppercase tracking-wider hover:text-on-surface cursor-pointer">
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          [disabled]="isSubmitting()"
+          class="px-6 py-2.5 rounded-lg bg-primary text-on-primary text-xs font-bold uppercase tracking-widest hover:opacity-90 transition-all cursor-pointer disabled:opacity-50">
+          {{ isSubmitting() ? 'Creando...' : 'Crear KyroBox' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</p-dialog>
+
+<!-- MODAL 2: DEPOSITAR / RETIRAR -->
+<p-dialog
+  [(visible)]="moveModalVisible"
+  [modal]="true"
+  [draggable]="false"
+  [showHeader]="false"
+  [style]="{ width: '100%', maxWidth: '520px' }"
+  styleClass="bg-surface border border-outline-variant shadow-2xl rounded-2xl overflow-hidden p-0 m-4">
+  @if (selectedBox(); as box) {
+    <div class="bg-background p-6 md:p-8 space-y-6">
+      <div class="flex items-center justify-between border-b border-outline-variant pb-4">
+        <div>
+          <span class="text-xs font-mono-tech uppercase tracking-widest text-primary">
+            {{ moveMode() === 'deposit' ? 'Transferencia // Depósito' : 'Transferencia // Retiro' }}
+          </span>
+          <h3 class="text-2xl font-bold text-on-surface mt-0.5" style="font-family: 'Hanken Grotesk', sans-serif;">
+            {{ moveMode() === 'deposit' ? 'Depositar en ' + box.name : 'Retirar de ' + box.name }}
+          </h3>
+        </div>
+        <button type="button" (click)="moveModalVisible.set(false)" class="w-9 h-9 rounded-full hover:bg-surface-variant flex items-center justify-center text-on-surface-variant hover:text-on-surface cursor-pointer">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div class="p-4 rounded-xl bg-surface border border-outline-variant flex items-center justify-between">
+        <div>
+          <p class="text-xs text-on-surface-variant">Saldo actual en {{ box.name }}</p>
+          <p class="text-xl font-bold text-on-surface">{{ box.balance | currency:'MXN' }}</p>
+        </div>
+        <div class="text-right">
+          <p class="text-xs text-on-surface-variant">Tasa activa</p>
+          <p class="text-sm font-bold text-secondary">{{ box.annualRate | number:'1.1-1' }}% anual</p>
+        </div>
+      </div>
+
+      @if (moveMode() === 'withdraw' && box.isFrozen) {
+        <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/40 text-xs text-amber-500 flex items-start gap-2.5">
+          <span class="material-symbols-outlined text-base shrink-0 mt-0.5">warning</span>
+          <span>
+            Esta caja está congelada hasta <strong>{{ box.frozenUntil | date:'mediumDate' }}</strong>. Si retiras hoy, se aplicará una <strong>penalización del 10%</strong> sobre el monto retirado.
+          </span>
+        </div>
+      }
+
+      <form [formGroup]="moveForm" (ngSubmit)="submitMoveFunds()" class="space-y-4">
+        <div class="space-y-1.5">
+          <label class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold block">
+            {{ moveMode() === 'deposit' ? 'Subcuenta de Origen' : 'Subcuenta Destino' }}
+          </label>
+          <select
+            formControlName="subAccountId"
+            class="w-full bg-surface-bright border border-outline-variant focus:border-primary outline-none rounded-lg text-sm text-on-surface px-3.5 py-2.5">
+            <option value="">Selecciona una subcuenta...</option>
+            @for (sub of subAccounts; track sub.id) {
+              <option [value]="sub.id">{{ sub.name }} — Disponible: {{ sub.realBalance | currency:'MXN' }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold">Monto (MXN)</label>
+            <button type="button" (click)="fillMaxMoveAmount()" class="text-xs text-primary font-bold hover:underline cursor-pointer">
+              Usar máximo
+            </button>
+          </div>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface font-bold text-lg">$</span>
+            <input
+              formControlName="amount"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              appCurrencyFormat
+              placeholder="0.00"
+              class="w-full bg-surface-bright border border-outline-variant focus:border-primary outline-none rounded-lg text-lg text-on-surface pl-9 pr-4 py-2.5" />
+          </div>
+          @if (moveMode() === 'deposit' && box.type === 'TURBO') {
+            <p class="text-[11px] text-on-surface-variant">
+              Cupo restante en BoxTurbo: {{ getRemainingTurboCap(box) | currency:'MXN' }}
+            </p>
+          }
+        </div>
+
+        <div class="flex justify-end gap-3 pt-4 border-t border-outline-variant">
+          <button type="button" (click)="moveModalVisible.set(false)" class="px-5 py-2.5 rounded-lg border border-outline-variant text-on-surface-variant text-xs font-bold uppercase tracking-wider hover:text-on-surface cursor-pointer">
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            [disabled]="isSubmitting()"
+            class="px-6 py-2.5 rounded-lg bg-primary text-on-primary text-xs font-bold uppercase tracking-widest hover:opacity-90 transition-all cursor-pointer disabled:opacity-50">
+            {{ isSubmitting() ? 'Procesando...' : (moveMode() === 'deposit' ? 'Confirmar Depósito' : 'Continuar Retiro') }}
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+</p-dialog>
+
+<!-- MODAL 3: ADVERTENCIA DE PENALIZACIÓN POR RETIRO ANTICIPADO (10%) -->
+<p-dialog
+  [(visible)]="penaltyWarningVisible"
+  [modal]="true"
+  [draggable]="false"
+  [showHeader]="false"
+  [style]="{ width: '100%', maxWidth: '500px' }"
+  styleClass="bg-surface border border-amber-500/50 shadow-2xl rounded-2xl overflow-hidden p-0 m-4">
+  @if (pendingWithdraw(); as pw) {
+    <div class="bg-background p-6 md:p-8 space-y-6">
+      <div class="flex items-start gap-3 border-b border-outline-variant pb-4">
+        <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-500 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-2xl">warning</span>
+        </div>
+        <div>
+          <span class="text-xs font-mono-tech uppercase tracking-widest text-amber-500">Retiro Anticipado // Penalización 10%</span>
+          <h3 class="text-xl font-bold text-on-surface mt-0.5">Confirmar retiro antes de plazo</h3>
+        </div>
+      </div>
+
+      <p class="text-sm text-on-surface-variant leading-relaxed">
+        <strong>{{ pw.box.name }}</strong> está congelada hasta el <strong>{{ pw.box.frozenUntil | date:'mediumDate' }}</strong>.
+        Al retirar de forma anticipada se descontará una penalización automática del <strong>10%</strong>:
+      </p>
+
+      <div class="rounded-xl bg-surface border border-outline-variant p-4 space-y-2.5 text-sm">
+        <div class="flex justify-between">
+          <span class="text-on-surface-variant">Monto solicitado de la caja</span>
+          <span class="font-bold text-on-surface">{{ pw.requestedAmount | currency:'MXN' }}</span>
+        </div>
+        <div class="flex justify-between text-primary">
+          <span>Penalización por retiro anticipado (10%)</span>
+          <span class="font-bold">-{{ pw.penaltyAmount | currency:'MXN' }}</span>
+        </div>
+        <div class="border-t border-outline-variant pt-2.5 flex justify-between text-base">
+          <span class="font-bold text-on-surface">Monto neto a recibir en {{ pw.subAccountName }}</span>
+          <span class="font-bold text-secondary">{{ pw.netAmount | currency:'MXN' }}</span>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-3 pt-2">
+        <button
+          type="button"
+          (click)="penaltyWarningVisible.set(false); pendingWithdraw.set(null)"
+          class="px-5 py-2.5 rounded-lg border border-outline-variant text-on-surface-variant text-xs font-bold uppercase tracking-wider hover:text-on-surface cursor-pointer">
+          Cancelar
+        </button>
+        <button
+          type="button"
+          (click)="confirmEarlyWithdrawal()"
+          [disabled]="isSubmitting()"
+          class="px-5 py-2.5 rounded-lg bg-amber-500 text-black text-xs font-bold uppercase tracking-wider hover:bg-amber-400 transition-all cursor-pointer disabled:opacity-50">
+          {{ isSubmitting() ? 'Retirando...' : 'Confirmar con 10% penalización' }}
+        </button>
+      </div>
+    </div>
+  }
+</p-dialog>
+
+<!-- MODAL 4: CONGELAR CAJA EXISTENTE -->
+<p-dialog
+  [(visible)]="freezeModalVisible"
+  [modal]="true"
+  [draggable]="false"
+  [showHeader]="false"
+  [style]="{ width: '100%', maxWidth: '540px' }"
+  styleClass="bg-surface border border-outline-variant shadow-2xl rounded-2xl overflow-hidden p-0 m-4">
+  @if (selectedBox(); as box) {
+    <div class="bg-background p-6 md:p-8 space-y-6">
+      <div class="flex items-center justify-between border-b border-outline-variant pb-4">
+        <div>
+          <span class="text-xs font-mono-tech uppercase tracking-widest text-secondary">Plazo Fijo // Bono de Tasa</span>
+          <h3 class="text-2xl font-bold text-on-surface mt-0.5" style="font-family: 'Hanken Grotesk', sans-serif;">
+            Congelar {{ box.name }}
+          </h3>
+        </div>
+        <button type="button" (click)="freezeModalVisible.set(false)" class="w-9 h-9 rounded-full hover:bg-surface-variant flex items-center justify-center text-on-surface-variant hover:text-on-surface cursor-pointer">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <p class="text-sm text-on-surface-variant">
+        Elige el plazo para aumentar el rendimiento anual de tus <strong>{{ box.balance | currency:'MXN' }}</strong>.
+      </p>
+
+      <div class="grid grid-cols-3 gap-3">
+        @for (opt of lockOnlyOptions; track opt.months) {
+          <button
+            type="button"
+            (click)="selectedFreezeMonths.set(opt.months)"
+            class="p-4 rounded-xl border text-left transition-all cursor-pointer"
+            [ngClass]="selectedFreezeMonths() === opt.months
+              ? 'border-secondary bg-secondary-container text-on-surface ring-1 ring-secondary'
+              : 'border-outline-variant bg-surface text-on-surface-variant hover:border-outline'">
+            <p class="font-bold text-base text-on-surface">{{ opt.label }}</p>
+            <p class="text-sm font-bold text-secondary mt-1">
+              {{ getPreviewRate(box.type, opt.months) | number:'1.1-1' }}% anual
+            </p>
+            <p class="text-[11px] mt-0.5">+{{ opt.bonus | number:'1.1-1' }}% extra</p>
+            <p class="text-[11px] text-on-surface font-semibold mt-2">
+              +{{ getProjectedPeriodYield(box, opt.months) | currency:'MXN' }}
+            </p>
+          </button>
+        }
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-500 flex items-start gap-2">
+        <span class="material-symbols-outlined text-base shrink-0">info</span>
+        <span>Podrás retirar dinero antes del vencimiento si lo necesitas, con una penalización automática del 10% sobre el monto retirado.</span>
+      </div>
+
+      <div class="flex justify-end gap-3 pt-2 border-t border-outline-variant">
+        <button type="button" (click)="freezeModalVisible.set(false)" class="px-5 py-2.5 rounded-lg border border-outline-variant text-on-surface-variant text-xs font-bold uppercase tracking-wider hover:text-on-surface cursor-pointer">
+          Cancelar
+        </button>
+        <button
+          type="button"
+          (click)="confirmFreezeBox()"
+          [disabled]="isSubmitting()"
+          class="px-6 py-2.5 rounded-lg bg-secondary text-on-secondary text-xs font-bold uppercase tracking-widest hover:opacity-90 transition-all cursor-pointer disabled:opacity-50">
+          {{ isSubmitting() ? 'Congelando...' : 'Congelar por ' + selectedFreezeMonths() + ' meses' }}
+        </button>
+      </div>
+    </div>
+  }
+</p-dialog>

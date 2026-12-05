@@ -1,0 +1,208 @@
+<p-dialog
+  [(visible)]="isVisible"
+  (onHide)="closeModal()"
+  [modal]="true"
+  [draggable]="false"
+  [showHeader]="false"
+  [style]="{ width: '100%', maxWidth: '620px' }"
+  styleClass="bg-surface border border-outline-variant shadow-2xl rounded-2xl overflow-hidden p-0 m-4">
+
+  @if (card) {
+    <div class="bg-background p-6 md:p-8 space-y-6">
+      <!-- Header -->
+      <div class="flex items-center justify-between border-b border-outline-variant pb-4">
+        <div>
+          <span class="text-xs font-mono-tech uppercase tracking-widest text-primary">
+            Kyro // Detalles de Tarjeta
+          </span>
+          <h3 class="text-2xl font-bold text-on-surface mt-0.5" style="font-family: 'Hanken Grotesk', sans-serif;">
+            {{ card.productName }}
+          </h3>
+        </div>
+        <button
+          type="button"
+          (click)="closeModal()"
+          class="w-9 h-9 rounded-full hover:bg-surface-variant flex items-center justify-center text-on-surface-variant hover:text-on-surface cursor-pointer">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <!-- Miniatura Visual de la Tarjeta -->
+      <div
+        class="rounded-2xl p-6 border relative overflow-hidden flex flex-col justify-between min-h-48"
+        [ngClass]="cardSurfaceClasses">
+        @if (card.category === 'DEBIT') {
+          <div class="absolute top-0 right-0 w-44 h-44 bg-red-500/15 rounded-full blur-2xl -mr-14 -mt-14 pointer-events-none"></div>
+          <div class="absolute bottom-0 left-0 w-full h-1.5 bg-gradient-to-r from-[#dc2626] via-[#ff004d] to-[#dc2626]"></div>
+        } @else if (card.category === 'VIRTUAL') {
+          <div class="absolute top-0 right-0 w-44 h-44 bg-emerald-500/20 rounded-full blur-2xl -mr-12 -mt-12 pointer-events-none"></div>
+          <div class="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500 via-green-400 to-emerald-600"></div>
+        } @else if (card.tier === 'KyroBlack') {
+          <div class="absolute -top-12 -right-12 w-56 h-56 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent"></div>
+        }
+
+        <div class="flex items-start justify-between relative z-10">
+          <div>
+            <p class="text-[11px] uppercase tracking-widest font-semibold opacity-75">
+              {{ card.productType }}
+            </p>
+            <p class="text-xl font-bold tracking-tight mt-0.5" style="font-family: 'Hanken Grotesk', sans-serif;">
+              {{ card.productName }}
+            </p>
+          </div>
+          <span
+            class="px-3 py-1 rounded-full text-[11px] font-bold tracking-wider uppercase"
+            [ngClass]="card.category === 'DEBIT'
+              ? 'bg-red-600 text-white'
+              : card.category === 'VIRTUAL'
+                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/50'
+                : 'bg-black/25 text-current border border-current/25'">
+            KYRO
+          </span>
+        </div>
+
+        <div class="my-5 relative z-10">
+          <p class="font-mono-tech text-lg md:text-xl tracking-widest font-semibold">
+            {{ formattedNumber }}
+          </p>
+        </div>
+
+        <div class="flex items-end justify-between relative z-10 text-xs">
+          <div>
+            <p class="opacity-70 text-[10px] uppercase tracking-wider">Titular</p>
+            <p class="font-bold uppercase tracking-wide mt-0.5">{{ card.holderName }}</p>
+          </div>
+          <div class="text-right">
+            <p class="opacity-70 text-[10px] uppercase tracking-wider">Vencimiento</p>
+            <p class="font-mono-tech font-bold mt-0.5">{{ card.expirationDate }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ficha de Datos Completos -->
+      <div class="rounded-xl bg-surface border border-outline-variant divide-y divide-outline-variant text-sm">
+        <div class="flex items-center justify-between px-4 py-3">
+          <span class="text-on-surface-variant">Tipo de producto</span>
+          <span class="font-bold text-on-surface">{{ card.productType }}</span>
+        </div>
+        <div class="flex items-center justify-between px-4 py-3">
+          <span class="text-on-surface-variant">Producto</span>
+          <span class="font-bold text-on-surface">{{ card.productName }}</span>
+        </div>
+        <div class="flex items-center justify-between px-4 py-3 gap-3">
+          <span class="text-on-surface-variant shrink-0">Número de tarjeta</span>
+          <div class="flex items-center gap-2">
+            <span class="font-mono-tech font-bold text-on-surface">{{ formattedNumber }}</span>
+            <button
+              type="button"
+              (click)="toggleNumberVisibility()"
+              title="Mostrar u ocultar número"
+              class="p-1.5 rounded-lg hover:bg-surface-variant text-on-surface-variant hover:text-primary transition-colors cursor-pointer">
+              <span class="material-symbols-outlined text-base">{{ showFullNumber() ? 'visibility_off' : 'visibility' }}</span>
+            </button>
+            <button
+              type="button"
+              (click)="copyText(card.cardNumber, 'Número de tarjeta')"
+              title="Copiar número de tarjeta"
+              class="p-1.5 rounded-lg hover:bg-surface-variant text-on-surface-variant hover:text-primary transition-colors cursor-pointer">
+              <span class="material-symbols-outlined text-base">content_copy</span>
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between px-4 py-3 gap-3">
+          <span class="text-on-surface-variant shrink-0">Cuenta CLABE</span>
+          <div class="flex items-center gap-2">
+            <span class="font-mono-tech font-bold text-on-surface">{{ card.clabe }}</span>
+            <button
+              type="button"
+              (click)="copyText(card.clabe, 'Cuenta CLABE')"
+              title="Copiar CLABE"
+              class="p-1.5 rounded-lg hover:bg-surface-variant text-on-surface-variant hover:text-primary transition-colors cursor-pointer">
+              <span class="material-symbols-outlined text-base">content_copy</span>
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between px-4 py-3">
+          <span class="text-on-surface-variant">Fecha de vencimiento</span>
+          <span class="font-mono-tech font-bold text-on-surface">{{ card.expirationDate }}</span>
+        </div>
+        <div class="flex items-center justify-between px-4 py-3">
+          <span class="text-on-surface-variant">Titular</span>
+          <span class="font-bold text-on-surface">{{ card.holderName }}</span>
+        </div>
+      </div>
+
+      <!-- Ajuste de Límite de Crédito (solo Tarjeta de Crédito) -->
+      @if (card.category === 'CREDIT') {
+        <div class="rounded-xl bg-surface border border-outline-variant p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h4 class="font-bold text-sm text-on-surface">Ajustar límite de crédito</h4>
+              <p class="text-xs text-on-surface-variant">
+                Tope máximo de {{ card.tier }}: {{ maxEditableLimit | currency:'MXN' }}
+              </p>
+            </div>
+            <span class="text-sm font-bold text-primary">
+              {{ editableLimit() | currency:'MXN' }}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-xs bg-surface-variant/60 rounded-lg p-3">
+            <div>
+              <p class="text-on-surface-variant">Saldo utilizado</p>
+              <p class="font-bold text-primary mt-0.5">{{ card.usedBalance | currency:'MXN' }}</p>
+            </div>
+            <div class="text-right">
+              <p class="text-on-surface-variant">Disponible con nuevo límite</p>
+              <p class="font-bold text-secondary mt-0.5">
+                {{ (editableLimit() - card.usedBalance > 0 ? editableLimit() - card.usedBalance : 0) | currency:'MXN' }}
+              </p>
+            </div>
+          </div>
+
+          <input
+            type="range"
+            [min]="minEditableLimit"
+            [max]="maxEditableLimit"
+            step="500"
+            [ngModel]="editableLimit()"
+            (ngModelChange)="onLimitInputChange($event)"
+            class="w-full accent-[#FF004D] cursor-pointer" />
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div class="relative flex-1">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface font-bold">$</span>
+              <input
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                appCurrencyFormat
+                placeholder="0.00"
+                [ngModel]="editableLimit()"
+                (ngModelChange)="onLimitInputChange($event)"
+                class="w-full bg-surface-bright border border-outline-variant focus:border-primary outline-none rounded-lg text-sm text-on-surface pl-8 pr-4 py-2.5" />
+            </div>
+            <button
+              type="button"
+              (click)="saveCreditLimit()"
+              [disabled]="isSavingLimit()"
+              class="px-5 py-2.5 rounded-lg bg-primary text-on-primary text-xs font-bold uppercase tracking-widest hover:opacity-90 transition-all cursor-pointer disabled:opacity-50">
+              {{ isSavingLimit() ? 'Guardando...' : 'Guardar Límite' }}
+            </button>
+          </div>
+        </div>
+      }
+
+      <!-- Footer -->
+      <div class="flex justify-end pt-2 border-t border-outline-variant">
+        <button
+          type="button"
+          (click)="closeModal()"
+          class="px-6 py-2 rounded-lg border border-outline-variant text-on-surface-variant text-xs font-bold uppercase tracking-wider hover:text-on-surface hover:border-outline transition-colors cursor-pointer">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  }
+</p-dialog>

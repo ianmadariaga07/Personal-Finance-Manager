@@ -16,21 +16,44 @@ export class CreateTransactionDto {
   @IsNumber()
   @IsPositive()
   amount: number;
+
   @IsEnum(TransactionType)
   type: TransactionType;
+
   @IsOptional()
   @IsBoolean()
-  isCreditCard: boolean;
+  isCreditCard?: boolean;
+
   @IsString()
   @IsNotEmpty()
   @MaxLength(64)
   concept: string;
+
   @IsOptional()
-  description: string;
+  @IsString()
+  description?: string;
+
   @IsDateString()
   @IsOptional()
-  transactionDate: string;
+  transactionDate?: string;
+
+  @IsOptional()
   @IsUUID()
   @IsString()
-  subAccountId: string;
+  subAccountId?: string;
+
+  @IsOptional()
+  @IsUUID()
+  @IsString()
+  cardId?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  destinationAccount?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  destinationLabel?: string;
 }

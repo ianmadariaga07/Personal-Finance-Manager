@@ -6,10 +6,15 @@
 /out-tsc
 /bazel-out
 
-# Node
+# Node & Environment
 /node_modules
-npm-debug.log
-yarn-error.log
+.env
+.env.*
+!.env.example
+*.log
+npm-debug.log*
+yarn-error.log*
+/.angular/
 
 # IDEs and editors
 .idea/

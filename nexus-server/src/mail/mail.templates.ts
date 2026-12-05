@@ -1,5 +1,5 @@
 /**
- * Plantillas HTML institucionales de KYRIESROOM — Gestión Patrimonial.
+ * Plantillas HTML institucionales de Kyro — Gestión Patrimonial.
  *
  * Todo el CSS es inline y la maquetación usa tablas para maximizar la
  * compatibilidad con clientes de correo (Gmail, Outlook, Apple Mail, etc.).
@@ -159,7 +159,7 @@ function renderLayout(input: LayoutInput): string {
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="dark" />
   <meta name="supported-color-schemes" content="dark" />
-  <title>KYRIESROOM — Gestión Patrimonial</title>
+  <title>Kyro — Gestión Patrimonial</title>
 </head>
 <body style="margin: 0; padding: 0; width: 100%; background-color: ${COLORS.background};">
   <!-- Preheader oculto -->
@@ -185,13 +185,13 @@ function renderLayout(input: LayoutInput): string {
               <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">
                 <tr>
                   <td width="46" valign="middle">
-                    <div style="width: 46px; height: 46px; background-color: ${COLORS.primary}; border-radius: 8px; color: #08080C; font-family: ${FONT_SANS}; font-size: 23px; font-weight: 700; text-align: center; line-height: 46px;">
+                    <div style="width: 46px; height: 46px; background: linear-gradient(135deg, #820AD1 0%, #D4145A 55%, #FF004D 100%); background-color: #820AD1; border-radius: 13px; color: #FFFFFF; font-family: ${FONT_SANS}; font-size: 24px; font-weight: 800; text-align: center; line-height: 46px;">
                       K
                     </div>
                   </td>
                   <td valign="middle" style="padding-left: 14px;">
-                    <div style="font-family: ${FONT_SANS}; font-size: 21px; font-weight: 700; letter-spacing: 4px; color: ${COLORS.text};">
-                      KYRIESROOM
+                    <div style="font-family: ${FONT_SANS}; font-size: 22px; font-weight: 800; letter-spacing: 2px; color: ${COLORS.text};">
+                      Kyro
                     </div>
                     <div style="font-family: ${FONT_SANS}; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: ${COLORS.muted}; padding-top: 3px;">
                       Gestión Patrimonial
@@ -229,10 +229,10 @@ function renderLayout(input: LayoutInput): string {
                 )}
               </p>
               <p style="margin: 14px 0 0 0; font-family: ${FONT_MONO}; font-size: 10px; letter-spacing: 1px; color: ${COLORS.muted};">
-                SYSTEM TERMINAL v1.0.4 &nbsp;//&nbsp; SECURE CONNECTION &nbsp;//&nbsp; KYRIESROOM
+                SYSTEM TERMINAL v1.0.4 &nbsp;//&nbsp; SECURE CONNECTION &nbsp;//&nbsp; KYRO
               </p>
               <p style="margin: 8px 0 0 0; font-family: ${FONT_SANS}; font-size: 10px; color: #5C5C6B;">
-                © ${year} KYRIESROOM — Gestión Patrimonial. Todos los derechos reservados.
+                © ${year} Kyro — Gestión Patrimonial. Todos los derechos reservados.
               </p>
             </td>
           </tr>
@@ -261,17 +261,17 @@ export function buildPasswordResetEmail(
     </p>`;
 
   const html = renderLayout({
-    preheader: `Restablece tu acceso a KYRIESROOM. El código caduca en ${expires} minutos.`,
+    preheader: `Restablece tu acceso a Kyro. El código caduca en ${expires} minutos.`,
     eyebrow: 'Seguridad // Recuperación de acceso',
     title: 'Restablece tu conexión',
-    intro: `Hola ${input.recipientName || 'usuario'}, recibimos una solicitud para restablecer la contraseña de tu cuenta KYRIESROOM.`,
+    intro: `Hola ${input.recipientName || 'usuario'}, recibimos una solicitud para restablecer la contraseña de tu cuenta Kyro.`,
     content,
     footerNote:
-      'Por seguridad, KYRIESROOM nunca te pedirá tu contraseña por correo. Si no reconoces esta solicitud, contacta al administrador.',
+      'Por seguridad, Kyro nunca te pedirá tu contraseña por correo. Si no reconoces esta solicitud, contacta al administrador.',
   });
 
   const text = [
-    'KYRIESROOM — Gestión Patrimonial',
+    'Kyro — Gestión Patrimonial',
     'RECUPERACIÓN DE ACCESO',
     '',
     `Hola ${input.recipientName || 'usuario'},`,
@@ -283,10 +283,10 @@ export function buildPasswordResetEmail(
     `El código caduca en ${expires} minutos.`,
     'Si no solicitaste este cambio, ignora este mensaje.',
     '',
-    'SYSTEM TERMINAL v1.0.4 // SECURE CONNECTION // KYRIESROOM',
+    'SYSTEM TERMINAL v1.0.4 // SECURE CONNECTION // KYRO',
   ].join('\n');
 
-  return { subject: 'Restablece tu acceso — KYRIESROOM', html, text };
+  return { subject: 'Restablece tu acceso — Kyro', html, text };
 }
 
 export function buildTransactionAlertEmail(
@@ -335,14 +335,14 @@ export function buildTransactionAlertEmail(
     preheader: `${info.label} por ${amountLabel} en ${input.subAccountName}.`,
     eyebrow: 'Alerta // Movimiento financiero',
     title: 'Nuevo movimiento registrado',
-    intro: `Hola ${input.recipientName || 'usuario'}, se registró un movimiento en tu cuenta KYRIESROOM.`,
+    intro: `Hola ${input.recipientName || 'usuario'}, se registró un movimiento en tu cuenta Kyro.`,
     content,
     footerNote:
       'Notificación automática de seguridad patrimonial. No respondas a este correo; fue generado por el sistema.',
   });
 
   const text = [
-    'KYRIESROOM — Gestión Patrimonial',
+    'Kyro — Gestión Patrimonial',
     'ALERTA DE MOVIMIENTO FINANCIERO',
     '',
     `Hola ${input.recipientName || 'usuario'},`,
@@ -360,11 +360,11 @@ export function buildTransactionAlertEmail(
       ? [`Descripción: ${input.description.trim()}`]
       : []),
     '',
-    'SYSTEM TERMINAL v1.0.4 // SECURE CONNECTION // KYRIESROOM',
+    'SYSTEM TERMINAL v1.0.4 // SECURE CONNECTION // KYRO',
   ].join('\n');
 
   return {
-    subject: `Alerta de movimiento: ${info.label} ${amountLabel} — KYRIESROOM`,
+    subject: `Alerta de movimiento: ${info.label} ${amountLabel} — Kyro`,
     html,
     text,
   };

@@ -1,13 +1,14 @@
 import { Component, inject, signal} from '@angular/core';
 import {FormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
 import {AuthService} from '../../services/auth';
-import {Router} from '@angular/router';
+import {Router, RouterLink} from '@angular/router';
 import {CommonModule} from '@angular/common';
 import {MessageService} from 'primeng/api';
+import {KyroLogo} from '../kyro-logo/kyro-logo';
 
 @Component({
   selector: 'app-login',
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, KyroLogo],
   providers: [],
   templateUrl: './login.html',
   styleUrl: './login.css',
@@ -34,9 +35,8 @@ export class Login {
     email: ['', [Validators.required, Validators.email, Validators.maxLength(100)]],
   });
 
-  public visiblePassword(){
-    //this.isPasswordVisible = !this.isPasswordVisible;
-    this.isPasswordVisible.update( valor => !valor);
+  public visiblePassword() {
+    this.isPasswordVisible.update((valor) => !valor);
   }
 
   public openForgotPassword() {

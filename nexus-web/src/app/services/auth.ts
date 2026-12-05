@@ -1,15 +1,13 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { tap } from 'rxjs/operators';
-import {environment} from '../../environments/environment';
-import {authGuard} from '../guards/auth-guard';
+import { environment } from '../../environments/environment';
+import { User } from '../interfaces/user.interface';
 
 export interface LoginResponse {
   message: string;
-  user: {
-    id: number;
-    email: string;
-  };
+  userId?: string;
+  user?: User;
 }
 
 export interface RegisterPayload {
@@ -37,20 +35,17 @@ export class AuthService {
   private http = inject(HttpClient);
   private apiUrl = `${environment.apiUrl}/auth`;
 
-  //ESTADO GLOBAL:Usamos Signals para que cualquier componente puede leer esto al instante
-  currentUser = signal<any | null>(null);
+  currentUser = signal<User | null>(null);
   isLoggedIn = signal<boolean>(false);
 
-  //aqui enviamos las credenciales al backend
   login(credentials: { email: string; password: string }) {
-    //el interceptorHTTP se encarga de mandar la cookie, pero en el login es donde el backend
-    //nos la entrega por primera vez
     return this.http.post<LoginResponse>(`${this.apiUrl}/login`, credentials)
       .pipe(
-        //tap nos permite ejecutar codigo secundario sin alterar la respuesta principal
         tap((response) => {
           this.isLoggedIn.set(true);
-          this.currentUser.set(response.user);
+          if (response.user) {
+            this.currentUser.set(response.user);
+          }
         })
       );
   }

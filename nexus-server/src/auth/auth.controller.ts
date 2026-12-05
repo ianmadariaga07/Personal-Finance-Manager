@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   ForbiddenException,
+  Logger,
   Post,
   Res,
 } from '@nestjs/common';
@@ -13,6 +14,8 @@ import { CreateUserDto } from '../users/dto/create-user.dto';
 
 @Controller('auth')
 export class AuthController {
+  private readonly logger = new Logger('AuthController');
+
   constructor(private readonly authService: AuthService) {}
 
   //cookies segun el entorno de ejecucion (local o en produccion)
@@ -66,17 +69,15 @@ export class AuthController {
   }
 
   @Post('forgot-password')
-  async forgotPassword(
-    @Body() forgotPasswordDto: ForgotPasswordDto,
-    //passthrough
-    @Res({ passthrough: true }) res: express.Response,
-  ) {
-    //ahora se usa el token que regresa el servicio antes no pasaba nada 
-    const token = await this.authService.forgotPassword(forgotPasswordDto.email);
+  async forgotPassword(@Body() forgotPasswordDto: ForgotPasswordDto) {
+    const token = await this.authService.forgotPassword(
+      forgotPasswordDto.email,
+    );
 
-    // por ahora el token solo se imprime en la terminal del backend, nunca en la respuesta
-    if (token) {
-      console.log(`Token de recuperacion para ${forgotPasswordDto.email}: ${token}`);
+    if (token && process.env.NODE_ENV !== 'production') {
+      this.logger.debug(
+        `Solicitud de recuperación generada para ${forgotPasswordDto.email}`,
+      );
     }
 
     return {

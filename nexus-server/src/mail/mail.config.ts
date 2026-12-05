@@ -1,4 +1,7 @@
 import * as nodemailer from 'nodemailer';
+import { Logger } from '@nestjs/common';
+
+const mailConfigLogger = new Logger('MailConfig');
 
 /**
  * Resuelve la configuración SMTP a partir de las variables de entorno.
@@ -18,7 +21,16 @@ export interface SmtpConfig {
   secure: boolean;
   auth?: { user: string; pass: string };
   from: string;
+  connectionTimeout: number;
+  greetingTimeout: number;
+  socketTimeout: number;
 }
+
+const SMTP_TIMEOUTS = {
+  connectionTimeout: 5000,
+  greetingTimeout: 5000,
+  socketTimeout: 8000,
+} as const;
 
 // Valores típicos de plantilla que NO deben considerarse credenciales reales.
 const PLACEHOLDER_PATTERN =
@@ -38,7 +50,7 @@ export async function resolveSmtpConfig(): Promise<SmtpConfig> {
 
   const from =
     process.env.SMTP_FROM?.trim() ||
-    'KYRIESROOM Gestión Patrimonial <no-reply@kyriesroom.local>';
+    'Kyro Gestión Patrimonial <no-reply@kyro.local>';
 
   const host = process.env.SMTP_HOST?.trim() || 'smtp.ethereal.email';
   const port = Number(process.env.SMTP_PORT ?? 587);
@@ -60,6 +72,7 @@ export async function resolveSmtpConfig(): Promise<SmtpConfig> {
       secure,
       auth: { user: user!.trim(), pass: pass!.trim() },
       from,
+      ...SMTP_TIMEOUTS,
     };
     return cachedConfig;
   }
@@ -75,14 +88,15 @@ export async function resolveSmtpConfig(): Promise<SmtpConfig> {
       secure: false,
       auth: { user: account.user, pass: account.pass },
       from,
+      ...SMTP_TIMEOUTS,
     };
     return cachedConfig;
   } catch (error) {
     // Último recurso: transporte local en memoria, no requiere red.
-    // eslint-disable-next-line no-console
-    console.warn(
-      '[MailConfig] No se pudo crear la cuenta Ethereal, usando transporte de streaming local:',
-      error instanceof Error ? error.message : String(error),
+    mailConfigLogger.warn(
+      `No se pudo crear la cuenta Ethereal, usando transporte de streaming local: ${
+        error instanceof Error ? error.message : String(error)
+      }`,
     );
     cachedConfig = {
       mode: 'stream',
@@ -91,6 +105,7 @@ export async function resolveSmtpConfig(): Promise<SmtpConfig> {
       port: 0,
       secure: false,
       from,
+      ...SMTP_TIMEOUTS,
     };
     return cachedConfig;
   }

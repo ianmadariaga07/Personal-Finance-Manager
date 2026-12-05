@@ -12,11 +12,9 @@
     <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
       <!-- Marca izquierda -->
       <a routerLink="/" class="flex items-center gap-3 group">
-        <div class="flex items-center justify-center w-8 h-8 bg-primary text-on-surface font-headline-sm font-bold rounded shadow-[0_0_15px_rgba(255,0,77,0.4)]">
-          K
-        </div>
-        <span class="font-headline-sm font-bold tracking-tighter text-on-surface group-hover:text-primary transition-colors">
-          KyriesRoom
+        <app-kyro-logo size="sm" class="group-hover:scale-105 transition-transform" />
+        <span class="font-headline-sm font-bold tracking-tight text-xl text-on-surface group-hover:text-primary transition-colors" style="font-family: 'Hanken Grotesk', sans-serif;">
+          Kyro
         </span>
       </a>
 
@@ -52,8 +50,8 @@
             </span>
           </div>
 
-          <h1 class="font-headline-lg text-4xl md:text-6xl font-bold text-on-surface tracking-tighter glitch-effect" data-text="KyriesRoom">
-            KyriesRoom
+          <h1 class="font-headline-lg text-4xl md:text-6xl font-bold text-on-surface tracking-tighter glitch-effect" data-text="Kyro">
+            Kyro
           </h1>
 
           <p class="text-base md:text-lg text-on-surface-variant leading-relaxed max-w-xl">
@@ -77,10 +75,8 @@
             <div class="absolute top-0 right-0 w-8 h-8 border-t border-r border-primary/40"></div>
             <div class="absolute bottom-0 left-0 w-8 h-8 border-b border-l border-primary/40"></div>
 
-            <div class="flex items-center justify-center w-24 h-24 bg-primary text-on-surface text-5xl font-headline-lg font-bold rounded-xl mb-6 shadow-[0_0_40px_rgba(255,0,77,0.5)]">
-              K
-            </div>
-            <span class="font-mono-tech text-xs text-primary tracking-widest uppercase">CORE_BANKING_ENGINE</span>
+            <app-kyro-logo size="xl" class="mb-6" />
+            <span class="font-mono-tech text-xs text-primary tracking-widest uppercase">KYRO_BANKING_ENGINE</span>
             <span class="font-mono-tech text-xs text-on-surface-variant mt-1">STATUS: OPERATIONAL</span>
           </div>
         </div>
@@ -167,7 +163,7 @@
           <div class="md:col-span-6 bg-surface/90 backdrop-blur-sm border border-outline-variant hover:border-cyan-400/50 rounded-xl p-6 min-h-48 flex items-center justify-center overflow-x-auto transition-colors">
             <pre class="font-mono-tech text-xs leading-none text-cyan-400 select-none mx-auto">
       .-------------------------------------------.
-     /  <span class="text-primary">[K] KYRIES_BANK</span>                ((•))   /
+     /  <span class="text-primary">[K] KYRO_BANK</span>                  ((•))   /
     /   +-----+                                 /
    /    | ::: |   4092  ****  ****  8810       /
   /     +-----+                               /
@@ -261,7 +257,7 @@
   <footer class="relative z-10 border-t border-outline-variant py-8 px-6">
     <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
       <p class="font-mono-tech text-xs text-on-surface-variant/60 tracking-widest text-center sm:text-left">
-        SYSTEM TERMINAL v1.0.4 <span class="text-primary/70 mx-2">//</span> SECURE CONNECTION <span class="text-primary/70 mx-2">//</span> KYRIESROOM
+        SYSTEM TERMINAL v1.0.4 <span class="text-primary/70 mx-2">//</span> SECURE CONNECTION <span class="text-primary/70 mx-2">//</span> KYRO
       </p>
      <div class="flex items-center gap-4 text-xs font-mono-tech">
         <button
@@ -277,38 +273,4 @@
       </div>
     </div>
   </footer>
-
-  <!-- Modal informativo para "Crear Cuenta" -->
-  @if (registerNoticeOpen()) {
-    <div class="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/75 backdrop-blur-sm" (click)="closeRegisterNotice()">
-      <div class="relative w-full max-w-md bg-surface border border-outline-variant rounded-xl p-8 shadow-2xl" (click)="$event.stopPropagation()">
-        <div class="absolute top-0 left-0 w-full h-px bg-linear-to-r from-transparent via-cyan-400/60 to-transparent"></div>
-        <div class="flex items-start justify-between mb-4">
-          <div>
-            <p class="font-mono-tech text-xs text-on-surface-variant uppercase tracking-widest">Acceso // Registro</p>
-            <h3 class="font-mono-tech text-lg font-bold text-cyan-400 mt-1">REGISTRO_CONTROLADO</h3>
-          </div>
-          <button type="button" (click)="closeRegisterNotice()" class="text-on-surface-variant hover:text-cyan-400 transition-colors">
-            <span class="material-symbols-outlined">close</span>
-          </button>
-        </div>
-        <p class="text-sm text-on-surface-variant leading-relaxed mb-6">
-          El alta de nuevas cuentas se encuentra actualmente gestionada por administración. Si ya dispones de credenciales asignadas, accede directamente a la terminal.
-        </p>
-        <div class="flex gap-3">
-          <button
-            type="button"
-            (click)="closeRegisterNotice()"
-            class="flex-1 py-3 border border-outline-variant text-on-surface-variant font-mono-tech text-xs font-bold rounded uppercase tracking-widest hover:border-cyan-400 hover:text-cyan-400 transition-colors cursor-pointer">
-            Cerrar
-          </button>
-          <a
-            routerLink="/login"
-            class="flex-1 py-3 border border-primary text-primary font-mono-tech text-xs font-bold rounded uppercase tracking-widest text-center hover:bg-primary-container/30 transition-colors">
-            Ir a Login
-          </a>
-        </div>
-      </div>
-    </div>
-  }
 </div>

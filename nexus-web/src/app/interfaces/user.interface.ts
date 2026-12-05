@@ -5,11 +5,12 @@ export interface User{
   id?: string;
   name:string;
   lastName:string;
-  nickname:string;
+  nickname?:string;
   email: string;
+  avatarUrl?: string | null;
   password?: string;
   isActive?: boolean;
-  roles: string[];
+  roles?: string[];
   createdAt?: string;
   updatedAt?: string;
   deletedAt?: string;

@@ -1,13 +1,18 @@
 import {
   Injectable,
   BadRequestException,
+  ConflictException,
   InternalServerErrorException,
   Logger,
+  NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { UpdateCredentialsDto } from './dto/update-credentials.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 import { User } from './entities/user.entity';
 import * as argon2 from 'argon2';
 
@@ -20,6 +25,142 @@ export class UsersService {
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
   ) {}
+
+  private toSafeProfile(user: User) {
+    return {
+      id: user.id,
+      name: user.name,
+      lastName: user.lastName,
+      nickname: user.nickname ?? '',
+      email: user.email,
+      avatarUrl: user.avatarUrl ?? null,
+      isActive: user.isActive,
+      roles: user.roles,
+      createdAt: user.createdAt,
+    };
+  }
+
+  async getMe(userId: string) {
+    const user = await this.userRepository.findOneBy({ id: userId });
+    if (!user) {
+      throw new NotFoundException('Usuario no encontrado');
+    }
+    return this.toSafeProfile(user);
+  }
+
+  async updateCredentials(userId: string, dto: UpdateCredentialsDto) {
+    const user = await this.userRepository.findOne({
+      where: { id: userId },
+      select: [
+        'id',
+        'name',
+        'lastName',
+        'nickname',
+        'email',
+        'avatarUrl',
+        'password',
+        'isActive',
+        'roles',
+        'createdAt',
+      ],
+    });
+
+    if (!user) {
+      throw new NotFoundException('Usuario no encontrado');
+    }
+
+    const isPasswordValid = await argon2.verify(
+      user.password,
+      dto.currentPassword,
+    );
+    if (!isPasswordValid) {
+      throw new UnauthorizedException('La contraseña actual es incorrecta');
+    }
+
+    const normalizedEmail = dto.email?.trim().toLowerCase();
+    const hasEmailChange =
+      Boolean(normalizedEmail) && normalizedEmail !== user.email.toLowerCase();
+    const hasPasswordChange = Boolean(dto.newPassword?.trim());
+
+    if (!hasEmailChange && !hasPasswordChange) {
+      throw new BadRequestException(
+        'Indica un correo nuevo o una contraseña nueva para actualizar',
+      );
+    }
+
+    if (hasEmailChange && normalizedEmail) {
+      const existing = await this.userRepository.findOne({
+        where: { email: normalizedEmail },
+      });
+      if (existing && existing.id !== user.id) {
+        throw new ConflictException(
+          'Ese correo electrónico ya está registrado en otra cuenta',
+        );
+      }
+      user.email = normalizedEmail;
+    }
+
+    if (hasPasswordChange && dto.newPassword) {
+      user.password = await argon2.hash(dto.newPassword);
+    }
+
+    const saved = await this.userRepository.save(user);
+    return {
+      message: 'Credenciales actualizadas correctamente',
+      user: this.toSafeProfile(saved),
+    };
+  }
+
+  async updateProfile(userId: string, dto: UpdateProfileDto) {
+    const user = await this.userRepository.findOneBy({ id: userId });
+    if (!user) {
+      throw new NotFoundException('Usuario no encontrado');
+    }
+
+    if (dto.name !== undefined) {
+      const trimmed = dto.name.trim();
+      if (!trimmed) {
+        throw new BadRequestException('El nombre no puede estar vacío');
+      }
+      user.name = trimmed;
+    }
+
+    if (dto.lastName !== undefined) {
+      const trimmed = dto.lastName.trim();
+      if (!trimmed) {
+        throw new BadRequestException('El apellido no puede estar vacío');
+      }
+      user.lastName = trimmed;
+    }
+
+    if (dto.nickname !== undefined) {
+      user.nickname = dto.nickname ? dto.nickname.trim() : '';
+    }
+
+    if (dto.avatarUrl !== undefined) {
+      if (dto.avatarUrl === null || dto.avatarUrl.trim() === '') {
+        user.avatarUrl = null;
+      } else {
+        const value = dto.avatarUrl.trim();
+        const isAllowed =
+          value.startsWith('data:image/') ||
+          value.startsWith('https://') ||
+          value.startsWith('http://');
+        if (!isAllowed) {
+          throw new BadRequestException(
+            'La imagen de perfil debe ser una imagen válida o una URL http(s)',
+          );
+        }
+        user.avatarUrl = value;
+      }
+    }
+
+    const saved = await this.userRepository.save(user);
+    return {
+      message: 'Perfil actualizado correctamente',
+      user: this.toSafeProfile(saved),
+    };
+  }
 
   //METODO CREATE
   async create(createUserDto: CreateUserDto) {
