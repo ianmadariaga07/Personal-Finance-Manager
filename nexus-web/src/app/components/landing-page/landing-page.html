@@ -1,0 +1,276 @@
+<div class="relative min-h-screen w-full bg-background text-on-surface overflow-x-hidden flex flex-col">
+  <!-- Resplandor ambiental de fondo -->
+  <div class="fixed inset-0 pointer-events-none flex items-center justify-center overflow-hidden z-0">
+    <div class="w-150 h-150 bg-primary-container rounded-full blur-[140px] opacity-20"></div>
+  </div>
+
+  <!-- Malla 3D Ondulada en Cian (Fija con efecto parallax al hacer scroll) -->
+  <canvas #meshCanvas class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-75"></canvas>
+
+  <!-- 1. BARRA SUPERIOR (NAVBAR) -->
+  <header class="sticky top-0 z-40 w-full bg-background/80 backdrop-blur-md border-b border-outline-variant">
+    <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+      <!-- Marca izquierda -->
+      <a routerLink="/" class="flex items-center gap-3 group">
+        <app-kyro-logo size="sm" class="group-hover:scale-105 transition-transform" />
+        <span class="font-headline-sm font-bold tracking-tight text-xl text-on-surface group-hover:text-primary transition-colors" style="font-family: 'Hanken Grotesk', sans-serif;">
+          Kyro
+        </span>
+      </a>
+
+      <!-- Botones derecha -->
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          routerLink="/register"
+          class="px-4 py-2 text-xs font-mono-tech uppercase tracking-wider text-on-surface-variant border border-outline-variant rounded transition-all duration-300 cursor-pointer hover:text-cyan-400 hover:border-cyan-400 hover:bg-cyan-400/10 hover:shadow-[0_0_20px_rgba(34,211,238,0.4)]">
+          Crear Cuenta
+        </button>
+        <a
+          routerLink="/login"
+          class="px-4 py-2 text-xs font-mono-tech font-bold uppercase tracking-wider text-primary border border-primary bg-primary/10 hover:bg-primary-container/30 rounded transition-all">
+          Iniciar Sesión
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10 flex-1">
+    <!-- 2. HERO SECTION (Primera pantalla) -->
+    <section class="relative max-w-6xl mx-auto px-6 py-20 md:py-28 min-h-[calc(100vh-4rem)] flex items-center">
+
+
+      <div class="relative z-10 w-full grid grid-cols-1 md:grid-cols-12 gap-12 items-center">
+        <!-- Columna Izquierda: Textos y CTA -->
+        <div class="md:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded border border-primary/40 bg-primary/10">
+            <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+            <span class="font-mono-tech text-xs text-primary tracking-widest uppercase">
+              GESTIÓN PATRIMONIAL INTELIGENTE
+            </span>
+          </div>
+
+          <h1 class="font-headline-lg text-4xl md:text-6xl font-bold text-on-surface tracking-tighter glitch-effect" data-text="Kyro">
+            Kyro
+          </h1>
+
+          <p class="text-base md:text-lg text-on-surface-variant leading-relaxed max-w-xl">
+            Control real de tu dinero, eliminación de la ilusión de liquidez en tarjetas de crédito y administración inteligente por apartados.
+          </p>
+
+          <div class="pt-4 flex flex-wrap items-center gap-4">
+            <a
+              routerLink="/login"
+              class="px-8 py-4 border border-primary text-primary font-mono-tech font-bold hover:bg-primary-container/30 transition-all duration-300 rounded tracking-widest uppercase inline-flex items-center gap-3 shadow-[0_0_25px_rgba(255,0,77,0.2)] group">
+              <span>EXPLORAR_SISTEMA</span>
+              <span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Logo central del sistema -->
+        <div class="md:col-span-5 flex justify-center">
+          <div class="relative bg-surface border border-outline-variant p-10 rounded-2xl shadow-2xl flex flex-col items-center text-center max-w-xs w-full">
+            <div class="absolute top-0 left-0 w-full h-px bg-linear-to-r from-transparent via-primary/60 to-transparent"></div>
+            <div class="absolute top-0 right-0 w-8 h-8 border-t border-r border-primary/40"></div>
+            <div class="absolute bottom-0 left-0 w-8 h-8 border-b border-l border-primary/40"></div>
+
+            <app-kyro-logo size="xl" class="mb-6" />
+            <span class="font-mono-tech text-xs text-primary tracking-widest uppercase">KYRO_BANKING_ENGINE</span>
+            <span class="font-mono-tech text-xs text-on-surface-variant mt-1">STATUS: OPERATIONAL</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PROPUESTA DE VALOR: ¿Cómo protege tu dinero? -->
+    <section class="max-w-6xl mx-auto px-6 py-20 border-t border-outline-variant/60">
+      <div class="text-center max-w-2xl mx-auto mb-14">
+        <p class="font-mono-tech text-xs text-primary tracking-widest uppercase mb-2">// ARQUITECTURA_FINANCIERA</p>
+        <h2 class="font-headline-md text-2xl md:text-4xl font-bold text-on-surface tracking-tight">
+          ¿Cómo protege tu dinero?
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Tarjeta 1 -->
+        <article class="bg-surface border border-outline-variant hover:border-primary/60 p-7 rounded-xl relative overflow-hidden transition-colors">
+          <div class="absolute top-0 left-0 w-full h-px bg-linear-to-r from-transparent via-primary/40 to-transparent"></div>
+          <div class="w-10 h-10 rounded bg-primary/10 border border-primary/30 flex items-center justify-center text-primary mb-5">
+            <span class="material-symbols-outlined">account_balance_wallet</span>
+          </div>
+          <h3 class="font-mono-tech font-bold text-lg text-on-surface mb-3">
+            Liquidez Real vs Total App
+          </h3>
+          <p class="text-sm text-on-surface-variant leading-relaxed">
+            Separa tu dinero líquido libre de deudas de tu patrimonio global. Cuando pagas con tarjeta de crédito, el sistema aparta el monto automáticamente para que nunca gastes dinero comprometido.
+          </p>
+        </article>
+
+        <!-- Tarjeta 2 -->
+        <article class="bg-surface border border-outline-variant hover:border-primary/60 p-7 rounded-xl relative overflow-hidden transition-colors">
+          <div class="absolute top-0 left-0 w-full h-px bg-linear-to-r from-transparent via-primary/40 to-transparent"></div>
+          <div class="w-10 h-10 rounded bg-primary/10 border border-primary/30 flex items-center justify-center text-primary mb-5">
+            <span class="material-symbols-outlined">workspaces</span>
+          </div>
+          <h3 class="font-mono-tech font-bold text-lg text-on-surface mb-3">
+            Sistemas de Subcuentas
+          </h3>
+          <p class="text-sm text-on-surface-variant leading-relaxed">
+            Organiza tu capital mediante apartados específicos para metas, servicios o fondos de emergencia sin mezclar tus saldos disponibles del día a día.
+          </p>
+        </article>
+
+        <!-- Tarjeta 3 -->
+        <article class="bg-surface border border-outline-variant hover:border-primary/60 p-7 rounded-xl relative overflow-hidden transition-colors">
+          <div class="absolute top-0 left-0 w-full h-px bg-linear-to-r from-transparent via-primary/40 to-transparent"></div>
+          <div class="w-10 h-10 rounded bg-primary/10 border border-primary/30 flex items-center justify-center text-primary mb-5">
+            <span class="material-symbols-outlined">receipt_long</span>
+          </div>
+          <h3 class="font-mono-tech font-bold text-lg text-on-surface mb-3">
+            Auditoría de Movimientos
+          </h3>
+          <p class="text-sm text-on-surface-variant leading-relaxed">
+            Historial detallado de ingresos, egresos y transferencias entre cuentas en tiempo real, con exportación de reportes para un control patrimonial transparente.
+          </p>
+        </article>
+      </div>
+    </section>
+
+<!-- 4. FLUJO EN 3 PASOS + ESPACIOS ASCII -->
+    <section class="max-w-6xl mx-auto px-6 py-20 border-t border-outline-variant/60">
+      <div class="text-center max-w-2xl mx-auto mb-16">
+        <p class="font-mono-tech text-xs text-primary tracking-widest uppercase mb-2">// PROTOCOLO_DE_USO</p>
+        <h2 class="font-headline-md text-2xl md:text-4xl font-bold text-on-surface tracking-tight">
+          ¡Únete a nuestra comunidad!
+        </h2>
+      </div>
+
+      <div class="space-y-16">
+        <!-- Paso 01 -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+          <div class="md:col-span-6 space-y-3">
+            <span class="font-mono-tech text-xs text-primary tracking-widest">STEP_01</span>
+            <h3 class="font-mono-tech text-xl md:text-2xl font-bold text-on-surface">
+              01. Configura tus cuentas
+            </h3>
+            <p class="text-sm md:text-base text-on-surface-variant leading-relaxed">
+              Registra tus cuentas de débito, efectivo y líneas de crédito en un entorno centralizado para conocer tu punto de partida patrimonial exacto.
+            </p>
+          </div>
+          <!-- Recuadro ASCII 01: Dibujo de Tarjeta Bancaria -->
+          <!-- Recuadro ASCII 01: Dibujo de Tarjeta Bancaria -->
+          <div class="md:col-span-6 bg-surface/90 backdrop-blur-sm border border-outline-variant hover:border-cyan-400/50 rounded-xl p-6 min-h-48 flex items-center justify-center overflow-x-auto transition-colors">
+            <pre class="font-mono-tech text-xs leading-none text-cyan-400 select-none mx-auto">
+      .-------------------------------------------.
+     /  <span class="text-primary">[K] KYRO_BANK</span>                  ((•))   /
+    /   +-----+                                 /
+   /    | ::: |   4092  ****  ****  8810       /
+  /     +-----+                               /
+ /      VALID THRU: 12/29     <span class="text-on-surface">[TERMINAL_OK]</span>  /
+'-------------------------------------------'
+            </pre>
+          </div>
+        </div>
+
+        <!-- Paso 02 (Alternado) -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+          <!-- Recuadro ASCII 02: Dibujo de Bóveda / Alcancía -->
+         <!-- Recuadro ASCII 02: Dibujo de Bóveda / Alcancía -->
+          <div class="md:col-span-6 order-2 md:order-1 bg-surface/90 backdrop-blur-sm border border-outline-variant hover:border-primary/50 rounded-xl p-6 min-h-48 flex items-center justify-center overflow-x-auto transition-colors">
+            <pre class="font-mono-tech text-xs leading-none text-on-surface select-none mx-auto">
+             <span class="text-cyan-400">($)</span>
+              |
+           .--v--.
+          / <span class="text-primary">[===]</span> \
+     .--.'---------'.--.
+    /   |  <span class="text-primary">VAULT_02</span> |   \
+   |  O |   <span class="text-cyan-400">[ $ ]</span>   |    |
+    \   |___________|   /
+     '--'\         /'--'
+          '-------'
+            </pre>
+          </div>
+          <div class="md:col-span-6 order-1 md:order-2 space-y-3">
+            <span class="font-mono-tech text-xs text-primary tracking-widest">STEP_02</span>
+            <h3 class="font-mono-tech text-xl md:text-2xl font-bold text-on-surface">
+              02. Crea tus apartados
+            </h3>
+            <p class="text-sm md:text-base text-on-surface-variant leading-relaxed">
+              Asigna etiquetas y subcuentas a cada peso que ingresa para blindar tus compromisos fijos y objetivos de ahorro.
+            </p>
+          </div>
+        </div>
+
+        <!-- Paso 03 -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+          <div class="md:col-span-6 space-y-3">
+            <span class="font-mono-tech text-xs text-primary tracking-widest">STEP_03</span>
+            <h3 class="font-mono-tech text-xl md:text-2xl font-bold text-on-surface">
+              03. Controla tu corte sin descapitalizarte
+            </h3>
+            <p class="text-sm md:text-base text-on-surface-variant leading-relaxed">
+              Monitorea tu liquidez real en cada transacción y llega a tu fecha de corte con el respaldo íntegro para liquidar tus tarjetas.
+            </p>
+          </div>
+          <!-- Recuadro ASCII 03: Dibujo de Candado de Seguridad -->
+         <!-- Recuadro ASCII 03: Dibujo de Candado de Seguridad -->
+          <div class="md:col-span-6 bg-surface/90 backdrop-blur-sm border border-outline-variant hover:border-cyan-400/50 rounded-xl p-6 min-h-48 flex items-center justify-center overflow-x-auto transition-colors">
+            <pre class="font-mono-tech text-xs leading-none text-cyan-400 select-none mx-auto">
+     .---------.
+    /   .---.   \
+   |   |     |   |
+   |   |     |   |
+ .-'---'-----'---'-.
+|   <span class="text-primary">[ LOCKED_CUT ]</span>  |
+|       .---.       |
+|      (  <span class="text-on-surface">K</span>  )      |
+|       '---'       |
+'-------------------'
+            </pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Llamado a la acción final -->
+      <div class="mt-20 text-center bg-surface border border-outline-variant rounded-2xl p-10 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-px bg-linear-to-r from-transparent via-primary/50 to-transparent"></div>
+        <h3 class="font-headline-md text-2xl font-bold text-on-surface mb-3">
+          Toma el control de tu terminal financiera
+        </h3>
+        <p class="text-sm text-on-surface-variant mb-8 max-w-md mx-auto">
+          Accede al sistema con tus credenciales para gestionar tus subcuentas y movimientos.
+        </p>
+        <div class="flex flex-wrap justify-center gap-4">
+          <a
+            routerLink="/login"
+            class="px-8 py-4 border border-primary text-primary font-mono-tech font-bold hover:bg-primary-container/30 transition-all duration-300 rounded tracking-widest uppercase inline-flex items-center gap-2">
+            <span>EXPLORAR_SISTEMA</span>
+            <span class="material-symbols-outlined text-sm">arrow_forward</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 5. FOOTER (Idéntico al Login) -->
+  <footer class="relative z-10 border-t border-outline-variant py-8 px-6">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p class="font-mono-tech text-xs text-on-surface-variant/60 tracking-widest text-center sm:text-left">
+        SYSTEM TERMINAL v1.0.4 <span class="text-primary/70 mx-2">//</span> SECURE CONNECTION <span class="text-primary/70 mx-2">//</span> KYRO
+      </p>
+     <div class="flex items-center gap-4 text-xs font-mono-tech">
+        <button
+          type="button"
+          routerLink="/register"
+          class="text-cyan-400 hover:underline bg-transparent cursor-pointer">
+          Crear Cuenta
+        </button>
+        <span class="text-outline-variant">|</span>
+        <a routerLink="/login" class="text-primary hover:underline">
+          Iniciar Sesión
+        </a>
+      </div>
+    </div>
+  </footer>
+</div>
