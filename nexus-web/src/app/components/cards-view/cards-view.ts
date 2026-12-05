@@ -4,11 +4,17 @@ import {
   Input,
   OnInit,
   Output,
+  computed,
   inject,
   signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormsModule,
+  FormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Dialog } from 'primeng/dialog';
 import { MessageService } from 'primeng/api';
@@ -20,12 +26,14 @@ import {
   formatCardNumber,
   getCreditTierMeta,
 } from '../../interfaces/card.interface';
+import { SubAccount } from '../../interfaces/sub-account.interface';
 import { CardService } from '../../services/card';
+import { SubAccountService } from '../../services/sub-account';
 import { CardDetailsModal } from '../card-details-modal/card-details-modal';
 import { CurrencyFormatDirective } from '../../directives/currency-format.directive';
 import { extractBackendError, parseAmount } from '../../utils/currency.utils';
 
-type NewCardTab = 'credit' | 'virtual';
+type NewProductTab = 'credit' | 'subaccount';
 
 @Component({
   selector: 'app-cards-view',
@@ -45,6 +53,7 @@ export class CardsView implements OnInit {
   @Output() cardsChanged = new EventEmitter<void>();
 
   private cardService = inject(CardService);
+  private subAccountService = inject(SubAccountService);
   private fb = inject(FormBuilder);
   private messageService = inject(MessageService);
 
@@ -52,9 +61,11 @@ export class CardsView implements OnInit {
 
   public debitCard = signal<Card | null>(null);
   public creditCard = signal<Card | null>(null);
-  public virtualCards = signal<Card[]>([]);
+  public subAccounts = signal<SubAccount[]>([]);
   public summary = signal<CardsSummary>({
     debitBalance: 0,
+    totalRealBalance: 0,
+    subAccountCount: 0,
     virtualCount: 0,
     totalVirtualBalance: 0,
     creditLimit: 0,
@@ -62,48 +73,72 @@ export class CardsView implements OnInit {
     creditAvailable: 0,
   });
 
+  public totalRealBalance = computed(() =>
+    this.subAccounts().reduce((acc, s) => acc + Number(s.realBalance), 0),
+  );
+
+  public totalCreditDebt = computed(() =>
+    this.subAccounts().reduce((acc, s) => acc + Number(s.creditCardDebt), 0),
+  );
+
+  public totalAppBalance = computed(
+    () => this.totalRealBalance() + this.totalCreditDebt(),
+  );
+
   public isLoading = signal(false);
   public isSubmitting = signal(false);
 
-  // Details modal
+  // Modal de detalles de tarjeta (Débito / Crédito)
   public detailsModalVisible = signal(false);
   public selectedCard = signal<Card | null>(null);
 
-  // New card modal
+  // Modal de alta (Tarjeta de Crédito o Nueva Subcuenta)
   public newCardModalVisible = signal(false);
-  public newCardTab = signal<NewCardTab>('credit');
+  public newCardTab = signal<NewProductTab>('credit');
   public selectedCreditTier = signal<CreditCardTier>('KyroRed');
   public requestedCreditLimit = signal<number>(15000);
 
-  // Delete virtual card confirm modal
-  public deleteVirtualModalVisible = signal(false);
-  public virtualCardToDelete = signal<Card | null>(null);
+  // Modal de confirmación para eliminar subcuenta
+  public deleteSubAccountModalVisible = signal(false);
+  public subAccountToDelete = signal<SubAccount | null>(null);
 
-  public virtualForm = this.fb.group({
-    productName: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(80)]),
-    initialAmount: this.fb.control<number | null>(null, [Validators.min(0)]),
+  public subAccountForm = this.fb.group({
+    name: this.fb.nonNullable.control('', [
+      Validators.required,
+      Validators.minLength(2),
+      Validators.maxLength(40),
+    ]),
+    realBalance: this.fb.control<number | null>(null, [Validators.min(0)]),
   });
 
   ngOnInit() {
-    this.loadCards();
+    this.loadData();
     if (this.openNewCardOnInit) {
       this.openNewCardModal('credit');
     }
   }
 
-  public loadCards() {
+  public loadData() {
     this.isLoading.set(true);
     this.cardService.getAll().subscribe({
       next: (res) => {
         this.debitCard.set(res.debitCard);
         this.creditCard.set(res.creditCard);
-        this.virtualCards.set(res.virtualCards);
         this.summary.set(res.summary);
         this.isLoading.set(false);
       },
       error: (err: HttpErrorResponse) => {
         this.isLoading.set(false);
         this.showError('Error al cargar tarjetas', err);
+      },
+    });
+
+    this.subAccountService.getAllSubAccounts().subscribe({
+      next: (accounts) => {
+        this.subAccounts.set(accounts);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.showError('Error al cargar subcuentas', err);
       },
     });
   }
@@ -121,12 +156,15 @@ export class CardsView implements OnInit {
   }
 
   public getMinCreditLimit(): number {
-    return Math.max(500, Math.ceil(this.summary().creditUsed || 0));
+    return Math.max(500, Math.ceil(this.totalCreditDebt() || 0));
   }
 
   public getCreditUsagePercent(card: Card): number {
     if (!card.creditLimit || card.creditLimit <= 0) return 0;
-    return Math.min(100, Math.round((card.usedBalance / card.creditLimit) * 100));
+    return Math.min(
+      100,
+      Math.round((this.totalCreditDebt() / card.creditLimit) * 100),
+    );
   }
 
   public openDetails(card: Card) {
@@ -136,11 +174,11 @@ export class CardsView implements OnInit {
 
   public onCardDetailsUpdated(updated: Card) {
     this.selectedCard.set(updated);
-    this.loadCards();
+    this.loadData();
     this.cardsChanged.emit();
   }
 
-  public openNewCardModal(initialTab: NewCardTab = 'credit') {
+  public openNewCardModal(initialTab: NewProductTab = 'credit') {
     this.newCardTab.set(initialTab);
     const currentCredit = this.creditCard();
     if (currentCredit && currentCredit.category === 'CREDIT') {
@@ -149,11 +187,9 @@ export class CardsView implements OnInit {
       this.requestedCreditLimit.set(currentCredit.creditLimit);
     } else {
       this.selectedCreditTier.set('KyroRed');
-      this.requestedCreditLimit.set(
-        Math.max(15000, this.getMinCreditLimit()),
-      );
+      this.requestedCreditLimit.set(Math.max(15000, this.getMinCreditLimit()));
     }
-    this.virtualForm.reset({ productName: '', initialAmount: null });
+    this.subAccountForm.reset({ name: '', realBalance: null });
     this.newCardModalVisible.set(true);
   }
 
@@ -167,11 +203,7 @@ export class CardsView implements OnInit {
 
   public onCreditLimitChange(val: number | string | null) {
     const parsed = parseAmount(val);
-    if (parsed !== null) {
-      this.requestedCreditLimit.set(parsed);
-    } else {
-      this.requestedCreditLimit.set(0);
-    }
+    this.requestedCreditLimit.set(parsed !== null ? parsed : 0);
   }
 
   public submitCreditCard() {
@@ -200,119 +232,107 @@ export class CardsView implements OnInit {
     }
 
     this.isSubmitting.set(true);
-    this.cardService
-      .createCreditCard({ tier, creditLimit: limit })
-      .subscribe({
-        next: (res) => {
-          this.isSubmitting.set(false);
-          this.newCardModalVisible.set(false);
-          this.loadCards();
-          this.cardsChanged.emit();
-          this.messageService.add({
-            severity: 'success',
-            summary: 'Tarjeta de Crédito lista',
-            detail: res.message,
-          });
-        },
-        error: (err: HttpErrorResponse) => {
-          this.isSubmitting.set(false);
-          this.showError('Error al tramitar tarjeta de crédito', err);
-        },
-      });
-  }
-
-  public fillMaxVirtualAmount() {
-    const avail = Math.max(0, Math.round(this.summary().debitBalance * 100) / 100);
-    this.virtualForm.controls.initialAmount.setValue(avail);
-  }
-
-  public submitVirtualCard() {
-    if (this.isSubmitting()) return;
-    if (this.virtualForm.invalid) {
-      this.virtualForm.markAllAsTouched();
-      return;
-    }
-
-    const raw = this.virtualForm.getRawValue();
-    const productName = raw.productName.trim();
-    const initialAmount = Math.round((parseAmount(raw.initialAmount) ?? 0) * 100) / 100;
-
-    if (!productName) {
-      this.messageService.add({
-        severity: 'warn',
-        summary: 'Nombre requerido',
-        detail: 'Asigna un nombre personalizado a tu tarjeta virtual.',
-      });
-      return;
-    }
-
-    if (!Number.isFinite(initialAmount) || initialAmount < 0) {
-      this.messageService.add({
-        severity: 'warn',
-        summary: 'Monto inválido',
-        detail: 'El monto inicial debe ser mayor o igual a $0.',
-      });
-      return;
-    }
-
-    if (initialAmount > this.summary().debitBalance) {
-      this.messageService.add({
-        severity: 'warn',
-        summary: 'Fondos insuficientes',
-        detail: `Tu cuenta de débito tiene disponible $${this.summary().debitBalance.toFixed(2)} MXN.`,
-      });
-      return;
-    }
-
-    this.isSubmitting.set(true);
-    this.cardService
-      .createVirtualCard({ productName, initialAmount })
-      .subscribe({
-        next: (res) => {
-          this.isSubmitting.set(false);
-          this.newCardModalVisible.set(false);
-          this.loadCards();
-          this.cardsChanged.emit();
-          this.messageService.add({
-            severity: 'success',
-            summary: 'Tarjeta Virtual creada',
-            detail: res.message,
-          });
-        },
-        error: (err: HttpErrorResponse) => {
-          this.isSubmitting.set(false);
-          this.showError('Error al crear tarjeta virtual', err);
-        },
-      });
-  }
-
-  public requestDeleteVirtual(card: Card, event: Event) {
-    event.stopPropagation();
-    this.virtualCardToDelete.set(card);
-    this.deleteVirtualModalVisible.set(true);
-  }
-
-  public confirmDeleteVirtual() {
-    const card = this.virtualCardToDelete();
-    if (!card || this.isSubmitting()) return;
-
-    this.isSubmitting.set(true);
-    this.cardService.deleteVirtualCard(card.id).subscribe({
+    this.cardService.createCreditCard({ tier, creditLimit: limit }).subscribe({
       next: (res) => {
         this.isSubmitting.set(false);
-        this.deleteVirtualModalVisible.set(false);
-        this.virtualCardToDelete.set(null);
-        this.loadCards();
+        this.newCardModalVisible.set(false);
+        this.loadData();
         this.cardsChanged.emit();
         this.messageService.add({
           severity: 'success',
-          summary: 'Tarjeta Virtual eliminada',
+          summary: 'Tarjeta de Crédito lista',
           detail: res.message,
         });
       },
       error: (err: HttpErrorResponse) => {
         this.isSubmitting.set(false);
-        this.showError('Error al eliminar tarjeta virtual', err);
+        this.showError('Error al tramitar tarjeta de crédito', err);
+      },
+    });
+  }
+
+  public submitSubAccount() {
+    if (this.isSubmitting()) return;
+    if (this.subAccountForm.invalid) {
+      this.subAccountForm.markAllAsTouched();
+      return;
+    }
+
+    const raw = this.subAccountForm.getRawValue();
+    const name = raw.name.trim();
+    const realBalance =
+      Math.round((parseAmount(raw.realBalance) ?? 0) * 100) / 100;
+
+    if (name.length < 2) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Nombre requerido',
+        detail: 'El nombre de la subcuenta debe tener al menos 2 caracteres.',
+      });
+      return;
+    }
+
+    if (!Number.isFinite(realBalance) || realBalance < 0) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Monto inválido',
+        detail: 'El saldo inicial debe ser mayor o igual a $0.00.',
+      });
+      return;
+    }
+
+    this.isSubmitting.set(true);
+    this.subAccountService
+      .createSubAccount({ name, realBalance, creditCardDebt: 0 })
+      .subscribe({
+        next: (created) => {
+          this.isSubmitting.set(false);
+          this.newCardModalVisible.set(false);
+          this.loadData();
+          this.cardsChanged.emit();
+          this.messageService.add({
+            severity: 'success',
+            summary: 'Subcuenta creada',
+            detail:
+              realBalance > 0
+                ? `"${created.name}" registrada con saldo inicial de $${realBalance.toFixed(2)} MXN.`
+                : `"${created.name}" creada en $0.00 MXN.`,
+          });
+        },
+        error: (err: HttpErrorResponse) => {
+          this.isSubmitting.set(false);
+          this.showError('Error al crear subcuenta', err);
+        },
+      });
+  }
+
+  public requestDeleteSubAccount(account: SubAccount, event: Event) {
+    event.stopPropagation();
+    this.subAccountToDelete.set(account);
+    this.deleteSubAccountModalVisible.set(true);
+  }
+
+  public confirmDeleteSubAccount() {
+    const account = this.subAccountToDelete();
+    if (!account?.id || this.isSubmitting()) return;
+
+    this.isSubmitting.set(true);
+    this.subAccountService.deleteSubAccount(account.id).subscribe({
+      next: () => {
+        this.isSubmitting.set(false);
+        this.deleteSubAccountModalVisible.set(false);
+        this.subAccountToDelete.set(null);
+        this.loadData();
+        this.cardsChanged.emit();
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Subcuenta eliminada',
+          detail: `"${account.name}" eliminada y totales actualizados.`,
+        });
+      },
+      error: (err: HttpErrorResponse) => {
+        this.isSubmitting.set(false);
+        this.showError('No se pudo eliminar la subcuenta', err);
       },
     });
   }

@@ -56,7 +56,7 @@
           ? 'bg-primary-container text-on-primary-container translate-x-1 font-semibold'
           : 'text-on-surface-variant hover:bg-surface-variant hover:text-on-surface'">
         <span class="material-symbols-outlined">credit_card</span>
-        <span class="text-sm font-medium">Tarjetas</span>
+        <span class="text-sm font-medium">Tarjetas y Subcuentas</span>
       </button>
     </li>
     <li>
@@ -126,35 +126,35 @@
       <ul class="flex flex-col gap-2 grow">
         <li>
           <button type="button" (click)="selectSection('dashboard')" class="w-full flex items-center gap-3 px-4 py-3 rounded text-left"
-            [ngClass]="activeSection() === 'dashboard' ? 'bg-primary-container text-on-primary-container font-semibold' : 'text-on-surface-variant hover:bg-surface-variant'">
+                  [ngClass]="activeSection() === 'dashboard' ? 'bg-primary-container text-on-primary-container font-semibold' : 'text-on-surface-variant hover:bg-surface-variant'">
             <span class="material-symbols-outlined">dashboard</span>
             <span class="text-sm">Dashboard</span>
           </button>
         </li>
         <li>
           <button type="button" (click)="selectSection('cards')" class="w-full flex items-center gap-3 px-4 py-3 rounded text-left"
-            [ngClass]="activeSection() === 'cards' ? 'bg-primary-container text-on-primary-container font-semibold' : 'text-on-surface-variant hover:bg-surface-variant'">
+                  [ngClass]="activeSection() === 'cards' ? 'bg-primary-container text-on-primary-container font-semibold' : 'text-on-surface-variant hover:bg-surface-variant'">
             <span class="material-symbols-outlined">credit_card</span>
-            <span class="text-sm">Tarjetas</span>
+            <span class="text-sm">Tarjetas y Subcuentas</span>
           </button>
         </li>
         <li>
           <button type="button" (click)="selectSection('kyroboxes')" class="w-full flex items-center gap-3 px-4 py-3 rounded text-left"
-            [ngClass]="activeSection() === 'kyroboxes' ? 'bg-primary-container text-on-primary-container font-semibold' : 'text-on-surface-variant hover:bg-surface-variant'">
+                  [ngClass]="activeSection() === 'kyroboxes' ? 'bg-primary-container text-on-primary-container font-semibold' : 'text-on-surface-variant hover:bg-surface-variant'">
             <span class="material-symbols-outlined">savings</span>
             <span class="text-sm">KyroBoxes</span>
           </button>
         </li>
         <li>
           <button type="button" (click)="selectSection('analytics')" class="w-full flex items-center gap-3 px-4 py-3 rounded text-left"
-            [ngClass]="activeSection() === 'analytics' ? 'bg-primary-container text-on-primary-container font-semibold' : 'text-on-surface-variant hover:bg-surface-variant'">
+                  [ngClass]="activeSection() === 'analytics' ? 'bg-primary-container text-on-primary-container font-semibold' : 'text-on-surface-variant hover:bg-surface-variant'">
             <span class="material-symbols-outlined">analytics</span>
             <span class="text-sm">Analítica</span>
           </button>
         </li>
         <li>
           <button type="button" (click)="selectSection('calendar')" class="w-full flex items-center gap-3 px-4 py-3 rounded text-left"
-            [ngClass]="activeSection() === 'calendar' ? 'bg-primary-container text-on-primary-container font-semibold' : 'text-on-surface-variant hover:bg-surface-variant'">
+                  [ngClass]="activeSection() === 'calendar' ? 'bg-primary-container text-on-primary-container font-semibold' : 'text-on-surface-variant hover:bg-surface-variant'">
             <span class="material-symbols-outlined">event</span>
             <span class="text-sm">Calendario</span>
           </button>
@@ -183,7 +183,7 @@
     <div class="hidden lg:block">
       <h2 class="text-on-surface font-bold tracking-tight" style="font-family: 'Hanken Grotesk', sans-serif; font-size: 30px;">
         @switch (activeSection()) {
-          @case ('cards') { TARJETAS }
+          @case ('cards') { TARJETAS Y SUBCUENTAS }
           @case ('kyroboxes') { KYROBOXES }
           @case ('analytics') { ANALÍTICA }
           @case ('calendar') { CALENDARIO }
@@ -194,7 +194,6 @@
 
     <div class="flex items-center gap-2 md:gap-3 flex-wrap justify-end">
       @if (activeSection() === 'dashboard') {
-        <!-- Solo Nueva Transacción y Excel en barra superior -->
         <button type="button" (click)="openNewTransaction()" class="bg-primary text-on-primary text-xs md:text-sm px-3 md:px-4 py-2 rounded shadow-sm hover:opacity-90 transition-all flex items-center gap-1.5 font-semibold cursor-pointer">
           <span class="material-symbols-outlined" style="font-size: 18px;">add</span>
           <span>Nueva Transacción</span>
@@ -231,9 +230,9 @@
   <!-- Canvas principal -->
   <div class="p-margin-mobile md:p-margin-desktop max-w-container-max mx-auto w-full space-y-gutter flex-1 mt-6">
     @if (activeSection() === 'dashboard') {
-      <!-- NUEVO DASHBOARD: 1) Cuenta de ahorro, 2) Tarjeta de Crédito Kyro, 3) Tarjetas Virtuales -->
+      <!-- DASHBOARD: 1) Total App / Cuenta Débito, 2) Total Real (Disponible), 3) Tarjeta de Crédito -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter">
-        <!-- 1. Recuadro Cuenta de ahorro (Débito) -->
+        <!-- 1. Cuenta de ahorro / Total App (Real + Apartado Crédito) -->
         <div
           (click)="openDashboardCardDetails(debitCard())"
           class="rounded-2xl p-6 bg-gradient-to-br from-white via-rose-50 to-red-50 text-zinc-900 border-2 border-red-200 hover:border-red-500 shadow-md hover:shadow-xl transition-all cursor-pointer relative overflow-hidden flex flex-col justify-between min-h-52 group">
@@ -244,15 +243,15 @@
             <div class="flex items-center justify-between mb-3">
               <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-red-600">
                 <span class="material-symbols-outlined text-base">account_balance</span>
-                Cuenta de ahorro
+                Cuenta Débito · Total App
               </span>
               <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-600 text-white uppercase">
                 Kyro Débito
               </span>
             </div>
-            <p class="text-xs text-zinc-500 font-medium">Saldo disponible en débito</p>
+            <p class="text-xs text-zinc-500 font-medium">Saldo bruto en banco (Real + Crédito apartado)</p>
             <h3 class="text-zinc-900 font-bold mt-1" style="font-family: 'Hanken Grotesk', sans-serif; font-size: 36px;">
-              {{ (debitCard()?.balance ?? globalRealBalance()) | currency:'MXN' }}
+              {{ globalTotalApp() | currency:'MXN' }}
             </h3>
           </div>
 
@@ -267,7 +266,58 @@
           </div>
         </div>
 
-        <!-- 2. Recuadro Tarjeta de Crédito Kyro (Color dinámico según nivel) -->
+        <!-- 2. Total Real (Liquidez real disponible) -->
+        <div
+          class="rounded-2xl p-6 bg-gradient-to-br from-[#050806] via-[#0c1410] to-[#040705] text-white border-2 shadow-md transition-all relative overflow-hidden flex flex-col justify-between min-h-52"
+          [ngClass]="globalRealBalance() < 0 ? 'border-primary/70' : 'border-emerald-500/45'">
+          <div
+            class="absolute right-0 top-0 w-36 h-36 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none"
+            [ngClass]="globalRealBalance() < 0 ? 'bg-primary/20' : 'bg-emerald-500/15'"></div>
+          <div
+            class="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r"
+            [ngClass]="globalRealBalance() < 0 ? 'from-red-600 via-[#ff004d] to-red-500' : 'from-emerald-600 via-emerald-400 to-cyan-400'"></div>
+
+          <div class="relative z-10">
+            <div class="flex items-center justify-between mb-3">
+              <span
+                class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider"
+                [ngClass]="globalRealBalance() < 0 ? 'text-primary' : 'text-emerald-400'">
+                <span class="material-symbols-outlined text-base">account_balance_wallet</span>
+                Total Real
+              </span>
+              <span
+                class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border"
+                [ngClass]="globalRealBalance() < 0
+                  ? 'bg-primary/20 text-primary border-primary/40'
+                  : 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40'">
+                {{ globalRealBalance() < 0 ? 'Sobregirado' : 'Liquidez libre' }}
+              </span>
+            </div>
+            <p class="text-xs text-zinc-400 font-medium">Dinero realmente disponible sin tocar tu deuda</p>
+            <h3
+              class="font-bold mt-1"
+              style="font-family: 'Hanken Grotesk', sans-serif; font-size: 36px;"
+              [ngClass]="globalRealBalance() < 0 ? 'text-primary' : 'text-emerald-400'">
+              {{ globalRealBalance() | currency:'MXN' }}
+            </h3>
+          </div>
+
+          <div class="relative z-10 mt-5 pt-3 border-t border-white/10 flex items-center justify-between text-xs">
+            <span class="text-zinc-300">
+              {{ subAccounts().length }} {{ subAccounts().length === 1 ? 'subcuenta activa' : 'subcuentas activas' }}
+            </span>
+            <button
+              type="button"
+              (click)="selectSection('cards')"
+              class="font-bold inline-flex items-center gap-0.5 cursor-pointer hover:underline"
+              [ngClass]="globalRealBalance() < 0 ? 'text-primary' : 'text-emerald-400'">
+              Subcuentas
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Tarjeta de Crédito Kyro -->
         @if (creditCard(); as credit) {
           @let cStyle = getCreditTierStyle(credit);
           <div
@@ -285,7 +335,7 @@
               <div class="flex items-center justify-between mb-3">
                 <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider" [ngClass]="cStyle.mutedTextClass">
                   <span class="material-symbols-outlined text-base">credit_card</span>
-                  Tarjeta de Crédito Kyro
+                  Tarjeta de Crédito
                 </span>
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase" [ngClass]="cStyle.badgeClass">
                   {{ credit.tier }}
@@ -294,9 +344,9 @@
 
               <div class="grid grid-cols-2 gap-3 mt-1">
                 <div>
-                  <p class="text-[11px] uppercase tracking-wider font-semibold" [ngClass]="cStyle.mutedTextClass">Utilizado</p>
+                  <p class="text-[11px] uppercase tracking-wider font-semibold" [ngClass]="cStyle.mutedTextClass">Deuda actual</p>
                   <p class="text-2xl font-bold mt-0.5" style="font-family: 'Hanken Grotesk', sans-serif;">
-                    {{ credit.usedBalance | currency:'MXN' }}
+                    {{ globalCreditDebt() | currency:'MXN' }}
                   </p>
                 </div>
                 <div class="text-right">
@@ -333,153 +383,83 @@
               <div class="flex items-center justify-between mb-3">
                 <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-on-surface-variant">
                   <span class="material-symbols-outlined text-base text-primary">credit_card</span>
-                  Tarjeta de Crédito Kyro
+                  Tarjeta de Crédito
                 </span>
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-primary-container text-primary uppercase">
-                  Sin tramitar
+                  {{ globalCreditDebt() > 0 ? 'Deuda: ' + (globalCreditDebt() | currency:'MXN') : 'Sin tramitar' }}
                 </span>
               </div>
               <h3 class="text-xl font-bold text-on-surface mt-2" style="font-family: 'Hanken Grotesk', sans-serif;">
                 Tramita tu Crédito Kyro
               </h3>
               <p class="text-xs text-on-surface-variant mt-1.5 leading-relaxed">
-                Elige entre KyroRed, KyroGold, KyroPlatinium o KyroBlack con líneas de hasta $500,000 MXN.
+                Configura tu línea (KyroRed, KyroGold, KyroPlatinium o KyroBlack) para monitorear tu porcentaje de uso.
               </p>
             </div>
             <div class="mt-4 pt-3 border-t border-outline-variant flex items-center justify-between text-xs font-bold text-primary">
-              <span>Ir a Tarjetas para tramitar</span>
+              <span>Ir a Tarjetas para configurar</span>
               <span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform">arrow_forward</span>
             </div>
           </div>
         }
-
-        <!-- 3. Recuadro Tarjetas Virtuales (Negro con detalles verdes) -->
-        <div
-          (click)="selectSection('cards')"
-          class="rounded-2xl p-6 bg-gradient-to-br from-[#050806] via-[#0c1410] to-[#040705] text-white border-2 border-emerald-500/45 hover:border-emerald-400 shadow-md hover:shadow-xl transition-all cursor-pointer relative overflow-hidden flex flex-col justify-between min-h-52 group">
-          <div class="absolute right-0 top-0 w-36 h-36 bg-emerald-500/15 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none"></div>
-          <div class="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-600 via-emerald-400 to-green-500"></div>
-
-          <div class="relative z-10">
-            <div class="flex items-center justify-between mb-3">
-              <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-400">
-                <span class="material-symbols-outlined text-base">shield</span>
-                Tarjetas Virtuales
-              </span>
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
-                {{ cardsSummary().virtualCount }} activas
-              </span>
-            </div>
-            <p class="text-xs text-zinc-400 font-medium">Saldo total resguardado</p>
-            <h3 class="text-emerald-400 font-bold mt-1" style="font-family: 'Hanken Grotesk', sans-serif; font-size: 36px;">
-              {{ cardsSummary().totalVirtualBalance | currency:'MXN' }}
-            </h3>
-          </div>
-
-          <div class="relative z-10 mt-5 pt-3 border-t border-emerald-500/25 flex items-center justify-between text-xs">
-            <span class="text-zinc-300">
-              {{ cardsSummary().virtualCount === 1 ? '1 tarjeta virtual activa' : cardsSummary().virtualCount + ' tarjetas virtuales activas' }}
-            </span>
-            <span class="text-emerald-400 font-bold inline-flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
-              Administrar
-              <span class="material-symbols-outlined text-sm">arrow_forward</span>
-            </span>
-          </div>
-        </div>
       </div>
 
-      <!-- 4. Recuadros de KyroBoxes en el Dashboard (BoxTurbo + Boxes personalizadas) -->
+      <!-- SUBCUENTAS (Responsables de los movimientos) -->
       <section class="space-y-4">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
-            <span class="material-symbols-outlined text-primary">savings</span>
-            <h3 class="text-lg font-bold text-on-surface" style="font-family: 'Hanken Grotesk', sans-serif;">KyroBoxes</h3>
-            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35" style="color: #10b981;">
-              Ganado: +${{ kyroBoxesSummary().totalAccruedYield | number:'1.2-2' }}
-            </span>
+            <span class="material-symbols-outlined text-secondary">workspaces</span>
+            <h3 class="text-lg font-bold text-on-surface" style="font-family: 'Hanken Grotesk', sans-serif;">
+              Subcuentas ({{ subAccounts().length }})
+            </h3>
           </div>
           <button
             type="button"
-            (click)="selectSection('kyroboxes')"
+            (click)="selectSection('cards')"
             class="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1 cursor-pointer">
-            Ver todas las KyroBoxes
+            Administrar Subcuentas
             <span class="material-symbols-outlined text-sm">arrow_forward</span>
           </button>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-          <!-- BoxTurbo Resumen -->
-          @if (turboBox(); as turbo) {
-            <div
-              (click)="selectSection('kyroboxes')"
-              class="rounded-xl p-[1px] bg-gradient-to-r from-[#820AD1] via-[#D4145A] to-[#FF004D] cursor-pointer hover:scale-[1.01] transition-transform">
-              <div class="bg-surface rounded-xl p-5 h-full flex flex-col justify-between gap-3">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2">
-                    <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#820AD1] to-[#FF004D] text-white flex items-center justify-center">
-                      <span class="material-symbols-outlined text-base">bolt</span>
-                    </span>
-                    <span class="font-bold text-on-surface">BoxTurbo</span>
-                  </div>
-                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-secondary-container text-secondary">
-                    {{ turbo.annualRate | number:'1.1-1' }}%
-                  </span>
-                </div>
-                <div>
-                  <p class="text-2xl font-bold text-on-surface" style="font-family: 'Hanken Grotesk', sans-serif;">
-                    {{ turbo.balance | currency:'MXN' }}
-                  </p>
-                  <p class="text-xs font-bold mt-1" style="color: #10b981;">
-                    Ganancia acumulada: +${{ turbo.accruedYield | number:'1.2-2' }}
-                  </p>
-                </div>
-                <div class="flex items-center justify-between text-[11px] text-on-surface-variant pt-2 border-t border-outline-variant">
-                  <span>Tope $25,000</span>
-                  <span class="text-primary font-semibold">Abrir →</span>
-                </div>
-              </div>
-            </div>
-          }
-
-          <!-- Boxes personalizadas activas -->
-          @for (box of normalBoxes(); track box.id) {
-            <div
-              (click)="selectSection('kyroboxes')"
-              class="rounded-xl bg-surface border border-outline-variant hover:border-primary/60 p-5 flex flex-col justify-between gap-3 cursor-pointer transition-all hover:shadow-md">
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          @for (account of subAccounts(); track account.id) {
+            <div class="rounded-xl bg-surface border border-outline-variant hover:border-primary/50 p-5 flex flex-col gap-3 transition-all">
               <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-on-surface truncate">{{ box.name }}</span>
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-secondary-container text-secondary shrink-0">
-                  {{ box.annualRate | number:'1.1-1' }}%
+                <span class="font-bold text-on-surface uppercase tracking-wide text-sm truncate">
+                  {{ account.name }}
                 </span>
+                <span class="material-symbols-outlined text-on-surface-variant text-base">person</span>
               </div>
-              <div>
-                <p class="text-2xl font-bold text-on-surface" style="font-family: 'Hanken Grotesk', sans-serif;">
-                  {{ box.balance | currency:'MXN' }}
-                </p>
-                <p class="text-xs font-bold mt-1" style="color: #10b981;">
-                  Ganancia acumulada: +${{ box.accruedYield | number:'1.2-2' }}
-                </p>
-              </div>
-              <div class="flex items-center justify-between text-[11px] text-on-surface-variant pt-2 border-t border-outline-variant">
-                <span>{{ box.isFrozen ? 'Congelada ' + box.freezeMonths + 'm' : 'Disponible 24/7' }}</span>
-                <span class="text-primary font-semibold">Abrir →</span>
+
+              <div class="grid grid-cols-2 gap-3 pt-2 border-t border-outline-variant/60">
+                <div>
+                  <p class="text-[11px] text-on-surface-variant uppercase">Disponible</p>
+                  <p
+                    class="font-bold text-base mt-0.5"
+                    [ngClass]="account.realBalance < 0 ? 'text-primary' : 'text-secondary'">
+                    {{ account.realBalance | currency:'MXN' }}
+                  </p>
+                </div>
+                <div class="text-right">
+                  <p class="text-[11px] text-on-surface-variant uppercase">Deuda Crédito</p>
+                  <p
+                    class="font-bold text-base mt-0.5"
+                    [ngClass]="account.creditCardDebt > 0 ? 'text-primary' : 'text-on-surface-variant'">
+                    {{ account.creditCardDebt | currency:'MXN' }}
+                  </p>
+                </div>
               </div>
             </div>
-          }
-
-          @if (normalBoxes().length === 0) {
-            <div
-              (click)="selectSection('kyroboxes')"
-              class="rounded-xl border border-dashed border-outline-variant hover:border-primary/60 bg-surface/60 p-5 flex flex-col justify-center items-center text-center gap-1.5 cursor-pointer transition-colors">
-              <span class="material-symbols-outlined text-2xl text-on-surface-variant">add_box</span>
-              <p class="text-sm font-bold text-on-surface">Crear Box personalizada</p>
-              <p class="text-xs text-on-surface-variant">7% a 9% anual sin límite de monto</p>
+          } @empty {
+            <div class="col-span-full text-center text-on-surface-variant text-sm py-8 border border-dashed border-outline-variant rounded-xl">
+              No hay subcuentas registradas.
             </div>
           }
         </div>
       </section>
 
-      <!-- MOVIMIENTOS RECIENTES TABLE (CONSERVADO INTACTO) -->
+      <!-- MOVIMIENTOS RECIENTES TABLE -->
       <div class="bg-surface rounded-xl shadow-sm border border-outline-variant overflow-hidden mt-8">
         <div class="p-6 border-b border-outline-variant flex justify-between items-center">
           <h3 class="text-xl text-on-surface font-bold" style="font-family: 'Hanken Grotesk', sans-serif;">Movimientos Recientes</h3>
@@ -498,7 +478,7 @@
             currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} movimientos">
             <ng-template #header>
               <tr class="bg-surface-bright border-b border-outline-variant">
-                <th class="text-xs text-on-surface-variant px-6 py-4 font-semibold uppercase tracking-wider">Responsable</th>
+                <th class="text-xs text-on-surface-variant px-6 py-4 font-semibold uppercase tracking-wider">Subcuenta</th>
                 <th class="text-xs text-on-surface-variant px-6 py-4 font-semibold uppercase tracking-wider">Concepto</th>
                 <th class="text-xs text-on-surface-variant px-6 py-4 font-semibold uppercase tracking-wider text-center">Categoría</th>
                 <th class="text-xs text-on-surface-variant px-6 py-4 font-semibold uppercase tracking-wider text-center">Fecha</th>
@@ -508,7 +488,9 @@
             </ng-template>
             <ng-template #body let-tx>
               <tr class="hover:bg-surface-variant transition-colors group border-b border-outline-variant/50">
-                <td class="px-6 py-4 text-on-surface-variant whitespace-nowrap">{{ tx.cardLabel || tx.subAccount?.name }}</td>
+                <td class="px-6 py-4 text-on-surface font-medium whitespace-nowrap">
+                  {{ tx.subAccount?.name || 'Cuenta Principal' }}
+                </td>
                 <td class="px-6 py-4">
                   <p class="text-sm text-on-surface">{{ tx.concept }}</p>
                   @if (tx.destinationLabel) {
@@ -516,24 +498,25 @@
                   }
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-center">
-                  @if (tx.type === TransactionType.EXPENSE && tx.isCreditCard) {
+                  @if (isKyroBoxTransaction(tx)) {
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-xs bg-purple-500/15 text-purple-300 border border-purple-500/35">
+                      <span class="material-symbols-outlined text-xs">savings</span>
+                      KyroBox
+                    </span>
+                  } @else if (tx.type === TransactionType.EXPENSE && tx.isCreditCard) {
                     <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs bg-primary-container text-on-primary-container border border-primary/20">
                       {{ tx.cardLabel || 'Tarjeta Crédito' }}
                     </span>
                   } @else if (tx.type === TransactionType.EXPENSE && !tx.isCreditCard) {
                     <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs bg-surface-variant text-on-surface-variant border border-outline-variant">
-                      {{ tx.cardLabel || 'Débito' }}
-                    </span>
-                  } @else if (tx.type === TransactionType.INCOME && tx.isCreditCard) {
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs bg-secondary-container text-on-secondary-container border border-secondary/20">
-                      Abono Crédito
+                      Débito
                     </span>
                   } @else if (tx.type === TransactionType.INCOME) {
                     <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs bg-secondary-container text-on-secondary-container border border-secondary/20">
                       Ingreso
                     </span>
                   } @else {
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs bg-surface-variant text-on-surface-variant border border-outline-variant">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs bg-amber-500/15 text-amber-400 border border-amber-500/35">
                       Pago a Tarjeta
                     </span>
                   }
@@ -549,18 +532,29 @@
                       -{{ tx.amount | currency:'MXN' }}
                     </span>
                   } @else {
-                    <span class="text-on-surface">
+                    <span class="text-amber-400">
                       -{{ tx.amount | currency:'MXN' }}
                     </span>
                   }
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-center">
-                  <button type="button" (click)="editTransaction(tx)" class="bg-transparent border border-primary text-primary text-sm px-3 py-1.5 rounded shadow-sm hover:bg-primary/10 transition-all ml-2 inline-flex items-center gap-2 cursor-pointer">
-                    <span class="material-symbols-outlined" style="font-size: 18px;">edit</span>
-                  </button>
-                  <button type="button" (click)="deleteTransaction(tx.id)" class="bg-transparent border border-primary text-primary text-sm px-3 py-1.5 rounded shadow-sm hover:bg-primary/10 transition-all ml-2 inline-flex items-center gap-2 cursor-pointer">
-                    <span class="material-symbols-outlined" style="font-size: 18px;">delete</span>
-                  </button>
+                  @if (isKyroBoxTransaction(tx)) {
+                    <button
+                      type="button"
+                      (click)="selectSection('kyroboxes')"
+                      title="Gestionar desde KyroBoxes"
+                      class="bg-transparent border border-outline-variant text-on-surface-variant text-xs px-3 py-1.5 rounded hover:border-primary hover:text-primary transition-all inline-flex items-center gap-1 cursor-pointer">
+                      <span class="material-symbols-outlined" style="font-size: 16px;">open_in_new</span>
+                      Box
+                    </button>
+                  } @else {
+                    <button type="button" (click)="editTransaction(tx)" class="bg-transparent border border-primary text-primary text-sm px-3 py-1.5 rounded shadow-sm hover:bg-primary/10 transition-all ml-2 inline-flex items-center gap-2 cursor-pointer">
+                      <span class="material-symbols-outlined" style="font-size: 18px;">edit</span>
+                    </button>
+                    <button type="button" (click)="deleteTransaction(tx)" class="bg-transparent border border-primary text-primary text-sm px-3 py-1.5 rounded shadow-sm hover:bg-primary/10 transition-all ml-2 inline-flex items-center gap-2 cursor-pointer">
+                      <span class="material-symbols-outlined" style="font-size: 18px;">delete</span>
+                    </button>
+                  }
                 </td>
               </tr>
             </ng-template>
@@ -582,7 +576,7 @@
         <span class="material-symbols-outlined text-5xl text-primary">analytics</span>
         <h3 class="text-xl font-bold text-on-surface">Analítica Patrimonial Kyro</h3>
         <p class="text-sm text-on-surface-variant max-w-md mx-auto">
-          Gestionas {{ transactions().length }} movimientos, {{ cardsSummary().virtualCount }} tarjetas virtuales y {{ kyroBoxes().length }} KyroBoxes con una liquidez disponible en débito de {{ (debitCard()?.balance ?? globalRealBalance()) | currency:'MXN' }}.
+          Gestionas {{ transactions().length }} movimientos, {{ subAccounts().length }} subcuentas y {{ kyroBoxes().length }} KyroBoxes con un Total Real disponible de {{ globalRealBalance() | currency:'MXN' }} (Total App: {{ globalTotalApp() | currency:'MXN' }}).
         </p>
         <button type="button" (click)="selectSection('dashboard')" class="mt-2 px-5 py-2.5 rounded-lg border border-primary text-primary text-xs font-bold uppercase tracking-wider hover:bg-primary/10 cursor-pointer">
           Volver al Dashboard

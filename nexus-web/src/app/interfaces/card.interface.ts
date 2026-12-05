@@ -28,6 +28,8 @@ export interface Card {
 
 export interface CardsSummary {
   debitBalance: number;
+  totalRealBalance?: number;
+  subAccountCount?: number;
   virtualCount: number;
   totalVirtualBalance: number;
   creditLimit: number;

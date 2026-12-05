@@ -23,25 +23,21 @@ import {
 } from '../../interfaces/transaction.interface';
 import { TransactionService } from '../../services/transaction';
 import { SubAccount } from '../../interfaces/sub-account.interface';
-import {
-  Card,
-  CardCategory,
-  formatCardNumber,
-} from '../../interfaces/card.interface';
+import { Card } from '../../interfaces/card.interface';
 import { CardService } from '../../services/card';
 import { Contact } from '../../interfaces/contact.interface';
 import { ContactService } from '../../services/contact';
 import { CurrencyFormatDirective } from '../../directives/currency-format.directive';
 import { extractBackendError, parseAmount } from '../../utils/currency.utils';
 
-type Step1Type = 'INCOME' | 'EXPENSE' | null;
-type DestinationTab = 'own' | 'third_party' | 'contacts';
-type ThirdPartyAccountType = 'card' | 'clabe';
+export type TxTab = 'INCOME' | 'EXPENSE' | 'PAYMENT';
+export type ExpenseMethod = 'debit' | 'credit';
+export type DestinationMode = 'contacts' | 'third_party';
+export type ThirdPartyAccountType = 'card' | 'clabe';
 
 interface ResolvedDestination {
   label: string;
   account: string;
-  source: DestinationTab;
 }
 
 @Component({
@@ -63,232 +59,229 @@ export class TransactionModal implements OnInit, OnChanges {
   private cardService = inject(CardService);
   private contactService = inject(ContactService);
 
-  // Loaded data
+  // Estado reactivo sincronizado con inputs y API
+  public subAccounts = signal<SubAccount[]>([]);
   public debitCard = signal<Card | null>(null);
   public creditCard = signal<Card | null>(null);
-  public virtualCards = signal<Card[]>([]);
-  public allOwnCards = computed<Card[]>(() => {
-    const list: Card[] = [];
-    const d = this.debitCard();
-    const c = this.creditCard();
-    if (d) list.push(d);
-    if (c) list.push(c);
-    list.push(...this.virtualCards());
-    return list;
-  });
   public contacts = signal<Contact[]>([]);
-  public isLoadingData = signal<boolean>(false);
   public isSubmitting = signal<boolean>(false);
   public isSavingContact = signal<boolean>(false);
 
-  // Step 1: Tipo (solo INGRESO o GASTO)
-  public txType = signal<Step1Type>(null);
+  // Pestaña activa: INGRESO | GASTO | PAGO A TARJETA
+  public activeTab = signal<TxTab>('EXPENSE');
 
-  // Step 2: Método / Producto
-  public selectedCategory = signal<CardCategory | null>(null);
-  public selectedCardId = signal<string | null>(null);
+  // Campos principales
+  public selectedSubAccountId = signal<string>('');
+  public expenseMethod = signal<ExpenseMethod>('debit');
+  public amountValue = signal<number | null>(null);
+  public conceptValue = signal<string>('');
+  public dateValue = signal<Date>(new Date());
+  public descriptionValue = signal<string>('');
 
-  public selectedCard = computed<Card | null>(() => {
-    const id = this.selectedCardId();
-    if (!id) return null;
-    return this.allOwnCards().find((c) => c.id === id) ?? null;
-  });
-
-  // Step 3: Destino / Origen y Agenda
-  public destinationTab = signal<DestinationTab>('own');
-  public selectedOwnDestCardId = signal<string | null>(null);
+  // Bloque opcional de Destino / Contactos (solo en GASTO)
+  public showDestination = signal<boolean>(false);
+  public destinationMode = signal<DestinationMode>('contacts');
   public selectedContactId = signal<string | null>(null);
   public thirdPartyAccountType = signal<ThirdPartyAccountType>('clabe');
   public thirdPartyDigits = signal<string>('');
   public thirdPartyBeneficiary = signal<string>('');
   public thirdPartyAlias = signal<string>('');
 
-  // Step 4: Monto
-  public amountValue = signal<number | null>(null);
+  public isEditMode = computed(() => Boolean(this.transactionData?.id));
 
-  // Step 5: Concepto, Fecha, Descripción
-  public conceptValue = signal<string>('');
-  public dateValue = signal<Date>(new Date());
-  public descriptionValue = signal<string>('');
-
-  // Computed balances & validations
-  public availableBalance = computed<number>(() => {
-    const card = this.selectedCard();
-    if (!card) return 0;
-    if (card.category === 'CREDIT') {
-      return Math.max(0, Number(card.availableCredit ?? card.creditLimit - card.usedBalance));
-    }
-    return Math.max(0, Number(card.balance));
+  public selectedSubAccount = computed<SubAccount | null>(() => {
+    const id = this.selectedSubAccountId();
+    return this.subAccounts().find((s) => s.id === id) ?? null;
   });
 
-  public availableBalanceLabel = computed<string>(() => {
-    const card = this.selectedCard();
-    if (!card) return 'Saldo disponible';
-    if (card.category === 'DEBIT') return 'Disponible en Cuenta de ahorro (Débito)';
-    if (card.category === 'VIRTUAL') return `Disponible en ${card.productName}`;
-    return `Crédito disponible en ${card.productName}`;
+  public subAccountsWithDebt = computed<SubAccount[]>(() => {
+    const editTx = this.transactionData;
+    return this.subAccounts().filter((s) => {
+      const debt = Number(s.creditCardDebt);
+      const isEditingThisPayment =
+        editTx?.type === TransactionType.PAYMENT &&
+        editTx.subAccount?.id === s.id;
+      return debt > 0 || isEditingThisPayment;
+    });
   });
 
-  public resolvedDestination = computed<ResolvedDestination | null>(() => {
-    const tab = this.destinationTab();
-    if (tab === 'own') {
-      const id = this.selectedOwnDestCardId();
-      if (!id) return null;
-      const card = this.allOwnCards().find((c) => c.id === id);
-      if (!card) return null;
-      return {
-        label: `${card.productName} (${formatCardNumber(card.cardNumber, true)})`,
-        account: card.clabe || card.cardNumber,
-        source: 'own',
-      };
+  // Deuda máxima pagable en la subcuenta seleccionada (contempla edición)
+  public maxPaymentAmount = computed<number>(() => {
+    const sub = this.selectedSubAccount();
+    if (!sub) return 0;
+    let debt = Number(sub.creditCardDebt);
+    const editTx = this.transactionData;
+    if (
+      editTx?.id &&
+      editTx.type === TransactionType.PAYMENT &&
+      editTx.subAccount?.id === sub.id
+    ) {
+      debt += Number(editTx.amount);
     }
-
-    if (tab === 'contacts') {
-      const id = this.selectedContactId();
-      if (!id) return null;
-      const contact = this.contacts().find((c) => c.id === id);
-      if (!contact) return null;
-      const acct = contact.clabe || contact.accountNumber || '';
-      return {
-        label: `${contact.alias} — ${contact.beneficiaryName}`,
-        account: acct,
-        source: 'contacts',
-      };
-    }
-
-    // third_party
-    const digits = this.thirdPartyDigits().replace(/\D/g, '');
-    const requiredLen = this.thirdPartyAccountType() === 'card' ? 16 : 18;
-    const beneficiary = this.thirdPartyBeneficiary().trim();
-    if (digits.length !== requiredLen || !beneficiary) {
-      return null;
-    }
-    const alias = this.thirdPartyAlias().trim();
-    return {
-      label: alias ? `${alias} — ${beneficiary}` : beneficiary,
-      account: digits,
-      source: 'third_party',
-    };
+    return Math.round(Math.max(0, debt) * 100) / 100;
   });
 
+  // Crédito disponible efectivo (contempla edición de un gasto con crédito)
+  public effectiveAvailableCredit = computed<number | null>(() => {
+    const credit = this.creditCard();
+    if (!credit || !credit.creditLimit) return null;
+    let avail = Number(credit.availableCredit);
+    const editTx = this.transactionData;
+    if (
+      editTx?.id &&
+      editTx.type === TransactionType.EXPENSE &&
+      editTx.isCreditCard
+    ) {
+      avail += Number(editTx.amount);
+    }
+    return Math.round(Math.max(0, avail) * 100) / 100;
+  });
+
+  // Validaciones del bloque opcional de destino (solo en GASTO)
   public isThirdPartyValidForSave = computed<boolean>(() => {
     const digits = this.thirdPartyDigits().replace(/\D/g, '');
-    const requiredLen = this.thirdPartyAccountType() === 'card' ? 16 : 18;
+    const expected = this.thirdPartyAccountType() === 'card' ? 16 : 18;
     return (
-      digits.length === requiredLen &&
-      this.thirdPartyBeneficiary().trim().length > 0
+      digits.length === expected &&
+      this.thirdPartyBeneficiary().trim().length >= 2
     );
   });
 
-  public isInsufficientFunds = computed<boolean>(() => {
-    const amount = Number(this.amountValue());
-    if (!Number.isFinite(amount) || amount <= 0) return false;
-    return this.txType() === 'EXPENSE' && amount > this.availableBalance();
+  public resolvedDestination = computed<ResolvedDestination | null>(() => {
+    if (this.activeTab() !== 'EXPENSE' || !this.showDestination()) {
+      return null;
+    }
+
+    if (this.destinationMode() === 'contacts') {
+      const id = this.selectedContactId();
+      if (!id) return null;
+      const c = this.contacts().find((item) => item.id === id);
+      if (!c) return null;
+      const acct = c.clabe || c.accountNumber || '';
+      return {
+        label: `${c.alias} · ${c.beneficiaryName}`,
+        account: acct,
+      };
+    }
+
+    const digits = this.thirdPartyDigits().replace(/\D/g, '');
+    const beneficiary = this.thirdPartyBeneficiary().trim();
+    if (!digits && !beneficiary) return null;
+    return {
+      label: beneficiary || 'Cuenta externa',
+      account: digits,
+    };
   });
 
-  public isAmountValid = computed<boolean>(() => {
-    const amount = Number(this.amountValue());
+  // Proyección de saldos de la subcuenta seleccionada
+  public projectedSubAccount = computed(() => {
+    const sub = this.selectedSubAccount();
+    const amount = Math.round(Number(this.amountValue() ?? 0) * 100) / 100;
+    if (!sub) {
+      return { real: 0, debt: 0 };
+    }
+
+    let baseReal = Number(sub.realBalance);
+    let baseDebt = Number(sub.creditCardDebt);
+
+    // Si estamos editando sobre la misma subcuenta, descontamos el efecto anterior para previsualizar el neto
+    const editTx = this.transactionData;
+    if (editTx?.id && editTx.subAccount?.id === sub.id) {
+      const prevAmt = Number(editTx.amount);
+      if (editTx.type === TransactionType.INCOME) {
+        baseReal -= prevAmt;
+      } else if (editTx.type === TransactionType.EXPENSE) {
+        baseReal += prevAmt;
+        if (editTx.isCreditCard) baseDebt = Math.max(0, baseDebt - prevAmt);
+      } else if (editTx.type === TransactionType.PAYMENT) {
+        baseDebt += prevAmt;
+      }
+    }
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      return {
+        real: Math.round(baseReal * 100) / 100,
+        debt: Math.round(baseDebt * 100) / 100,
+      };
+    }
+
+    const tab = this.activeTab();
+    if (tab === 'INCOME') {
+      baseReal += amount;
+    } else if (tab === 'EXPENSE') {
+      baseReal -= amount;
+      if (this.expenseMethod() === 'credit') {
+        baseDebt += amount;
+      }
+    } else if (tab === 'PAYMENT') {
+      baseDebt = Math.max(0, baseDebt - amount);
+    }
+
+    return {
+      real: Math.round(baseReal * 100) / 100,
+      debt: Math.round(baseDebt * 100) / 100,
+    };
+  });
+
+  public creditLimitExceeded = computed<boolean>(() => {
+    if (this.activeTab() !== 'EXPENSE' || this.expenseMethod() !== 'credit') {
+      return false;
+    }
+    const avail = this.effectiveAvailableCredit();
+    const amount = Number(this.amountValue() ?? 0);
+    if (avail === null || !Number.isFinite(amount) || amount <= 0) return false;
+    return amount > avail;
+  });
+
+  public paymentExceedsDebt = computed<boolean>(() => {
+    if (this.activeTab() !== 'PAYMENT') return false;
+    const amount = Number(this.amountValue() ?? 0);
     if (!Number.isFinite(amount) || amount <= 0) return false;
-    if (this.txType() === 'EXPENSE' && amount > this.availableBalance()) {
+    return amount > this.maxPaymentAmount();
+  });
+
+  public canSubmit = computed<boolean>(() => {
+    const amount = Number(this.amountValue() ?? 0);
+    const hasSub = Boolean(this.selectedSubAccountId());
+    const hasConcept = this.conceptValue().trim().length > 0;
+    if (!hasSub || !hasConcept || !Number.isFinite(amount) || amount <= 0) {
+      return false;
+    }
+    if (this.creditLimitExceeded() || this.paymentExceedsDebt()) {
+      return false;
+    }
+    if (this.activeTab() === 'PAYMENT' && this.maxPaymentAmount() <= 0) {
       return false;
     }
     return true;
   });
 
-  public estimatedResultingBalance = computed<number>(() => {
-    const card = this.selectedCard();
-    const amount = Number(this.amountValue()) || 0;
-    const type = this.txType();
-    if (!card || !type) return 0;
-
-    if (card.category === 'CREDIT') {
-      const avail = this.availableBalance();
-      if (type === 'EXPENSE') {
-        return Math.max(0, Math.round((avail - amount) * 100) / 100);
-      }
-      // INGRESO = abono a tarjeta de crédito (aumenta disponible hasta el límite)
-      return Math.min(
-        Number(card.creditLimit),
-        Math.round((avail + amount) * 100) / 100,
-      );
-    }
-
-    const bal = Number(card.balance);
-    if (type === 'EXPENSE') {
-      return Math.round((bal - amount) * 100) / 100;
-    }
-    return Math.round((bal + amount) * 100) / 100;
-  });
-
-  // Progressive step unlock flags
-  public isStep1Complete = computed(() => this.txType() !== null);
-  public isStep2Unlocked = computed(() => this.isStep1Complete());
-  public isStep2Complete = computed(
-    () => this.isStep2Unlocked() && this.selectedCard() !== null,
-  );
-  public isStep3Unlocked = computed(() => this.isStep2Complete());
-  public isStep3Complete = computed(
-    () => this.isStep3Unlocked() && this.resolvedDestination() !== null,
-  );
-  public isStep4Unlocked = computed(() => this.isStep3Complete());
-  public isStep4Complete = computed(
-    () => this.isStep4Unlocked() && this.isAmountValid(),
-  );
-  public isStep5Unlocked = computed(() => this.isStep4Complete());
-  public isStep5Complete = computed(() => {
-    const c = this.conceptValue().trim();
-    return this.isStep5Unlocked() && c.length > 0 && c.length <= 64;
-  });
-  public isStep6Unlocked = computed(() => this.isStep5Complete());
-
-  public completedStepsCount = computed(() => {
-    let count = 0;
-    if (this.isStep1Complete()) count++;
-    if (this.isStep2Complete()) count++;
-    if (this.isStep3Complete()) count++;
-    if (this.isStep4Complete()) count++;
-    if (this.isStep5Complete()) count++;
-    if (this.isStep6Unlocked()) count++;
-    return count;
-  });
-
   ngOnInit() {
-    this.loadCardsAndContacts();
+    this.subAccounts.set(this.subAccountList ?? []);
+    this.loadAuxiliaryData();
   }
 
   ngOnChanges(changes: SimpleChanges) {
+    if (changes['subAccountList']) {
+      this.subAccounts.set(this.subAccountList ?? []);
+    }
+
     if (changes['isVisible'] && this.isVisible) {
-      this.loadCardsAndContacts();
-      if (this.transactionData) {
-        this.patchFromExisting(this.transactionData);
-      } else {
-        this.resetWizard();
-      }
+      this.subAccounts.set(this.subAccountList ?? []);
+      this.loadAuxiliaryData();
+      this.initializeFormState();
     } else if (changes['transactionData'] && this.isVisible) {
-      if (this.transactionData) {
-        this.patchFromExisting(this.transactionData);
-      } else {
-        this.resetWizard();
-      }
+      this.initializeFormState();
     }
   }
 
-  private loadCardsAndContacts() {
-    this.isLoadingData.set(true);
+  private loadAuxiliaryData() {
     this.cardService.getAll().subscribe({
       next: (res) => {
         this.debitCard.set(res.debitCard);
         this.creditCard.set(res.creditCard);
-        this.virtualCards.set(res.virtualCards);
-        this.isLoadingData.set(false);
-
-        if (this.transactionData) {
-          this.syncEditCardSelection(this.transactionData);
-        }
       },
-      error: () => {
-        this.isLoadingData.set(false);
-      },
+      error: () => {},
     });
 
     this.contactService.getAll().subscribe({
@@ -297,128 +290,108 @@ export class TransactionModal implements OnInit, OnChanges {
     });
   }
 
-  private patchFromExisting(tx: Transaction) {
-    this.txType.set(
-      tx.type === TransactionType.INCOME ? 'INCOME' : 'EXPENSE',
-    );
-    this.amountValue.set(Number(tx.amount));
-    this.conceptValue.set(tx.concept ?? '');
-    this.dateValue.set(
-      tx.transactionDate ? new Date(tx.transactionDate) : new Date(),
-    );
-    this.descriptionValue.set(tx.description ?? '');
+  private initializeFormState() {
+    const accounts = this.subAccounts();
+    const tx = this.transactionData;
 
-    if (tx.destinationAccount) {
-      const digits = tx.destinationAccount.replace(/\D/g, '');
-      this.destinationTab.set('third_party');
-      this.thirdPartyAccountType.set(digits.length === 16 ? 'card' : 'clabe');
-      this.thirdPartyDigits.set(digits);
-      this.thirdPartyBeneficiary.set(tx.destinationLabel || 'Cuenta registrada');
-      this.thirdPartyAlias.set('');
-    } else {
-      this.destinationTab.set('own');
-    }
-
-    this.syncEditCardSelection(tx);
-  }
-
-  private syncEditCardSelection(tx: Transaction) {
-    if (tx.cardId) {
-      const found = this.allOwnCards().find((c) => c.id === tx.cardId);
-      if (found) {
-        this.selectedCategory.set(found.category);
-        this.selectedCardId.set(found.id);
-        if (!tx.destinationAccount) {
-          this.selectedOwnDestCardId.set(found.id);
-        }
-        return;
-      }
-    }
-
-    if (tx.isCreditCard && this.creditCard()) {
-      this.selectedCategory.set('CREDIT');
-      this.selectedCardId.set(this.creditCard()!.id);
-      if (!tx.destinationAccount) {
-        this.selectedOwnDestCardId.set(this.creditCard()!.id);
-      }
-    } else if (this.debitCard()) {
-      this.selectedCategory.set('DEBIT');
-      this.selectedCardId.set(this.debitCard()!.id);
-      if (!tx.destinationAccount) {
-        this.selectedOwnDestCardId.set(this.debitCard()!.id);
-      }
-    }
-  }
-
-  private resetWizard() {
-    this.isSubmitting.set(false);
-    this.txType.set(null);
-    this.selectedCategory.set(null);
-    this.selectedCardId.set(null);
-    this.destinationTab.set('own');
-    this.selectedOwnDestCardId.set(null);
+    this.showDestination.set(false);
     this.selectedContactId.set(null);
-    this.thirdPartyAccountType.set('clabe');
     this.thirdPartyDigits.set('');
     this.thirdPartyBeneficiary.set('');
     this.thirdPartyAlias.set('');
+
+    if (tx) {
+      const tab: TxTab =
+        tx.type === TransactionType.INCOME
+          ? 'INCOME'
+          : tx.type === TransactionType.PAYMENT
+            ? 'PAYMENT'
+            : 'EXPENSE';
+
+      this.activeTab.set(tab);
+      this.selectedSubAccountId.set(tx.subAccount?.id ?? accounts[0]?.id ?? '');
+      this.expenseMethod.set(tx.isCreditCard ? 'credit' : 'debit');
+      this.amountValue.set(Number(tx.amount));
+      this.conceptValue.set(tx.concept ?? '');
+      this.dateValue.set(
+        tx.transactionDate ? new Date(tx.transactionDate) : new Date(),
+      );
+      this.descriptionValue.set(tx.description ?? '');
+
+      if (tab === 'EXPENSE' && (tx.destinationAccount || tx.destinationLabel)) {
+        this.showDestination.set(true);
+        this.destinationMode.set('third_party');
+        const digits = (tx.destinationAccount ?? '').replace(/\D/g, '');
+        this.thirdPartyAccountType.set(digits.length === 16 ? 'card' : 'clabe');
+        this.thirdPartyDigits.set(digits);
+        this.thirdPartyBeneficiary.set(tx.destinationLabel ?? '');
+      }
+      return;
+    }
+
+    this.activeTab.set('EXPENSE');
+    this.selectedSubAccountId.set(accounts[0]?.id ?? '');
+    this.expenseMethod.set('debit');
     this.amountValue.set(null);
     this.conceptValue.set('');
     this.dateValue.set(new Date());
     this.descriptionValue.set('');
   }
 
-  // Step 1 action
-  public selectType(type: 'INCOME' | 'EXPENSE') {
-    this.txType.set(type);
-  }
+  public selectTab(tab: TxTab) {
+    this.activeTab.set(tab);
 
-  // Step 2 actions
-  public selectMethodCategory(category: CardCategory) {
-    if (category === 'DEBIT') {
-      const d = this.debitCard();
-      if (!d) return;
-      this.selectedCategory.set('DEBIT');
-      this.selectedCardId.set(d.id);
-    } else if (category === 'CREDIT') {
-      const c = this.creditCard();
-      if (!c) return;
-      this.selectedCategory.set('CREDIT');
-      this.selectedCardId.set(c.id);
-    } else if (category === 'VIRTUAL') {
-      const vList = this.virtualCards();
-      if (vList.length === 0) return;
-      this.selectedCategory.set('VIRTUAL');
-      // If previously selected card isn't in virtual list, auto-select first if only 1
-      const currentIsVirtual = vList.some((v) => v.id === this.selectedCardId());
-      if (!currentIsVirtual) {
-        this.selectedCardId.set(vList.length === 1 ? vList[0].id : null);
+    if (tab !== 'EXPENSE') {
+      this.expenseMethod.set('debit');
+      this.showDestination.set(false);
+    }
+
+    if (tab === 'PAYMENT') {
+      const withDebt = this.subAccountsWithDebt();
+      const currentHasDebt = withDebt.some(
+        (s) => s.id === this.selectedSubAccountId(),
+      );
+      if (!currentHasDebt && withDebt[0]?.id) {
+        this.selectedSubAccountId.set(withDebt[0].id);
       }
+      if (!this.conceptValue().trim()) {
+        this.conceptValue.set('Pago a Tarjeta de Crédito');
+      }
+    } else if (
+      this.conceptValue().trim() === 'Pago a Tarjeta de Crédito' &&
+      !this.isEditMode()
+    ) {
+      this.conceptValue.set('');
     }
   }
 
-  public selectVirtualCard(cardId: string) {
-    this.selectedCategory.set('VIRTUAL');
-    this.selectedCardId.set(cardId);
+  public selectSubAccount(id?: string) {
+    if (!id) return;
+    this.selectedSubAccountId.set(id);
   }
 
-  // Step 3 actions
-  public setDestinationTab(tab: DestinationTab) {
-    this.destinationTab.set(tab);
+  public selectExpenseMethod(method: ExpenseMethod) {
+    this.expenseMethod.set(method);
   }
 
-  public selectOwnDestinationCard(cardId: string) {
-    this.selectedOwnDestCardId.set(cardId);
+  public onAmountChange(val: number | string | null) {
+    this.amountValue.set(parseAmount(val));
   }
 
-  public selectSavedContact(contactId: string) {
-    this.selectedContactId.set(contactId);
+  public payFullSubAccountDebt() {
+    const max = this.maxPaymentAmount();
+    if (max > 0) {
+      this.amountValue.set(max);
+    }
+  }
+
+  public toggleDestination() {
+    this.showDestination.update((v) => !v);
   }
 
   public onThirdPartyDigitsChange(raw: string) {
     const maxLen = this.thirdPartyAccountType() === 'card' ? 16 : 18;
-    const cleaned = (raw ?? '').replace(/\D/g, '').slice(0, maxLen);
-    this.thirdPartyDigits.set(cleaned);
+    this.thirdPartyDigits.set((raw ?? '').replace(/\D/g, '').slice(0, maxLen));
   }
 
   public setThirdPartyType(type: ThirdPartyAccountType) {
@@ -430,9 +403,7 @@ export class TransactionModal implements OnInit, OnChanges {
   }
 
   public saveThirdPartyAsContact() {
-    if (this.isSavingContact() || !this.isThirdPartyValidForSave()) {
-      return;
-    }
+    if (this.isSavingContact() || !this.isThirdPartyValidForSave()) return;
 
     const digits = this.thirdPartyDigits().replace(/\D/g, '');
     const beneficiaryName = this.thirdPartyBeneficiary().trim();
@@ -451,11 +422,12 @@ export class TransactionModal implements OnInit, OnChanges {
         next: (created) => {
           this.isSavingContact.set(false);
           this.contacts.update((list) => [created, ...list]);
+          this.destinationMode.set('contacts');
           this.selectedContactId.set(created.id);
           this.messageService.add({
             severity: 'success',
             summary: 'Contacto guardado',
-            detail: `"${created.alias}" se agregó a tu agenda de contactos.`,
+            detail: `"${created.alias}" se agregó a tu agenda.`,
           });
         },
         error: (err: HttpErrorResponse) => {
@@ -485,86 +457,50 @@ export class TransactionModal implements OnInit, OnChanges {
     });
   }
 
-  // Step 4 actions
-  public onAmountChange(val: number | string | null) {
-    this.amountValue.set(parseAmount(val));
-  }
-
-  public useMaxAvailable() {
-    const avail = Math.round(this.availableBalance() * 100) / 100;
-    if (avail > 0) {
-      this.amountValue.set(avail);
-    }
-  }
-
-  // Step 6 Quick Edit jump
-  public scrollToStep(stepNumber: number) {
-    const el = document.getElementById(`tx-step-${stepNumber}`);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  }
-
-  public formatMasked(num?: string | null): string {
-    return formatCardNumber(num ?? '', true);
-  }
-
   public closeTransactionForm() {
     this.isSubmitting.set(false);
     this.isVisibleChange.emit(false);
-    this.resetWizard();
   }
 
   public onSubmit() {
-    if (this.isSubmitting() || !this.isStep6Unlocked()) {
+    if (this.isSubmitting() || !this.canSubmit()) {
       return;
     }
 
-    const type = this.txType();
-    const card = this.selectedCard();
-    const dest = this.resolvedDestination();
+    const tab = this.activeTab();
+    const subAccountId = this.selectedSubAccountId();
     const amount = Math.round(Number(this.amountValue()) * 100) / 100;
     const concept = this.conceptValue().trim();
     const parsedDate = this.dateValue() ? new Date(this.dateValue()) : new Date();
     const description = this.descriptionValue().trim();
+    const isCreditCard = tab === 'EXPENSE' && this.expenseMethod() === 'credit';
 
-    if (!type || !card || !dest || !Number.isFinite(amount) || amount <= 0 || !concept) {
-      this.messageService.add({
-        severity: 'warn',
-        summary: 'Pasos incompletos',
-        detail: 'Completa los 5 pasos anteriores antes de confirmar.',
-      });
-      return;
-    }
-
-    if (type === 'EXPENSE' && amount > this.availableBalance()) {
-      this.messageService.add({
-        severity: 'error',
-        summary: 'Saldo insuficiente',
-        detail: 'Saldo insuficiente en la tarjeta seleccionada.',
-      });
-      return;
-    }
+    const mappedType: TransactionType =
+      tab === 'INCOME'
+        ? TransactionType.INCOME
+        : tab === 'PAYMENT'
+          ? TransactionType.PAYMENT
+          : TransactionType.EXPENSE;
 
     const payload: Record<string, unknown> = {
       amount,
-      type: type === 'INCOME' ? TransactionType.INCOME : TransactionType.EXPENSE,
-      cardId: card.id,
-      isCreditCard: card.category === 'CREDIT',
+      type: mappedType,
+      isCreditCard,
+      subAccountId,
       concept,
       transactionDate: Number.isNaN(parsedDate.getTime())
         ? new Date().toISOString()
         : parsedDate.toISOString(),
-      destinationAccount: dest.account,
-      destinationLabel: dest.label,
     };
 
     if (description) {
       payload['description'] = description;
     }
 
-    if (this.subAccountList[0]?.id) {
-      payload['subAccountId'] = this.subAccountList[0].id;
+    const dest = this.resolvedDestination();
+    if (dest) {
+      if (dest.account) payload['destinationAccount'] = dest.account;
+      if (dest.label) payload['destinationLabel'] = dest.label;
     }
 
     this.isSubmitting.set(true);
@@ -590,11 +526,12 @@ export class TransactionModal implements OnInit, OnChanges {
         next: () => {
           this.isVisibleChange.emit(false);
           this.transactionSaved.emit(true);
-          this.resetWizard();
           this.messageService.add({
             severity: 'success',
-            summary: 'Transacción Completada',
-            detail: 'Movimiento registrado y saldos actualizados en tiempo real.',
+            summary: this.isEditMode()
+              ? 'Transacción Actualizada'
+              : 'Transacción Registrada',
+            detail: 'Saldos de subcuenta y tarjetas sincronizados.',
           });
         },
         error: (err: unknown) => {
@@ -603,7 +540,7 @@ export class TransactionModal implements OnInit, OnChanges {
               severity: 'error',
               summary: 'Tiempo de espera agotado',
               detail:
-                'El servidor tardó demasiado en responder (más de 15 segundos). Verifica el estado de tu operación.',
+                'El servidor tardó demasiado en responder. Verifica tu conexión.',
             });
             return;
           }
@@ -621,7 +558,7 @@ export class TransactionModal implements OnInit, OnChanges {
       summary,
       detail: extractBackendError(
         err,
-        'Ocurrió un error al procesar la solicitud.',
+        'Ocurrió un error al procesar la transacción.',
       ),
     });
   }

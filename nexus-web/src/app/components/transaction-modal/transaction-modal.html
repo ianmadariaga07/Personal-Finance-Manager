@@ -1,716 +1,483 @@
-<!-- MODAL PROGRESIVO DE NUEVA TRANSACCIÓN (6 PASOS DESBLOQUEABLES) -->
 <p-dialog
   [(visible)]="isVisible"
   (onHide)="closeTransactionForm()"
   [modal]="true"
   [draggable]="false"
   [showHeader]="false"
-  [style]="{ width: '100%', maxWidth: '900px' }"
+  [style]="{ width: '100%', maxWidth: '760px' }"
   styleClass="bg-surface border border-outline-variant shadow-2xl rounded-2xl overflow-hidden p-0 m-4">
 
   <div class="relative z-0 bg-background flex flex-col max-h-[88vh]">
     <!-- Glow decorativo -->
-    <div class="absolute top-[-10%] right-[-5%] w-96 h-96 bg-primary-container rounded-full blur-[120px] opacity-20 pointer-events-none"></div>
+    <div class="absolute top-[-10%] right-[-5%] w-80 h-80 bg-primary-container rounded-full blur-[120px] opacity-20 pointer-events-none"></div>
 
     <!-- Header fijo -->
     <div class="px-6 md:px-8 py-5 border-b border-outline-variant bg-surface/90 backdrop-blur-md relative z-10 flex items-center justify-between gap-4 shrink-0">
       <div>
         <div class="flex items-center gap-2 text-primary mb-0.5">
           <span class="material-symbols-outlined text-sm">bolt</span>
-          <span class="text-xs font-mono-tech tracking-widest uppercase">Kyro // Operación Guiada</span>
+          <span class="text-xs font-mono-tech tracking-widest uppercase">
+            Kyro // {{ isEditMode() ? 'Editar Movimiento' : 'Nuevo Movimiento' }}
+          </span>
         </div>
         <h2 class="text-xl md:text-2xl text-on-surface font-bold tracking-tight" style="font-family: 'Hanken Grotesk', sans-serif;">
-          {{ transactionData ? 'Editar Transacción' : 'Nueva Transacción' }}
+          {{ isEditMode() ? 'Actualizar Transacción' : 'Registrar Transacción' }}
         </h2>
       </div>
 
-      <div class="flex items-center gap-3">
-        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-primary-container text-primary border border-primary/30">
-          Paso {{ completedStepsCount() }} / 6
-        </span>
-        <button
-          type="button"
-          (click)="closeTransactionForm()"
-          class="w-9 h-9 rounded-full hover:bg-surface-variant flex items-center justify-center transition-colors text-on-surface-variant hover:text-on-surface cursor-pointer">
-          <span class="material-symbols-outlined">close</span>
-        </button>
-      </div>
+      <button
+        type="button"
+        (click)="closeTransactionForm()"
+        class="w-9 h-9 rounded-full hover:bg-surface-variant flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer">
+        <span class="material-symbols-outlined">close</span>
+      </button>
     </div>
 
-    <!-- Contenido scrollable con los 6 pasos visibles desde el inicio -->
-    <form (ngSubmit)="onSubmit()" class="p-6 md:p-8 space-y-5 overflow-y-auto relative z-10 flex-1">
+    <!-- Selector de 3 Pestañas: INGRESO | GASTO | PAGO A TARJETA -->
+    <div class="px-6 md:px-8 pt-5 pb-3 bg-surface/40 border-b border-outline-variant/60 relative z-10 shrink-0">
+      <div class="grid grid-cols-3 gap-2 bg-surface p-1.5 rounded-xl border border-outline-variant">
+        <button
+          type="button"
+          (click)="selectTab('INCOME')"
+          class="py-2.5 px-3 rounded-lg text-xs md:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+          [ngClass]="activeTab() === 'INCOME'
+            ? 'bg-secondary-container text-secondary border border-secondary/40 shadow-sm'
+            : 'text-on-surface-variant hover:text-on-surface'">
+          <span class="material-symbols-outlined text-base">trending_up</span>
+          <span>Ingreso</span>
+        </button>
 
-      <!-- ==================== PASO 1: TIPO DE TRANSACCIÓN ==================== -->
-      <section
-        id="tx-step-1"
-        class="rounded-2xl border p-5 transition-all bg-surface"
-        [ngClass]="isStep1Complete() ? 'border-emerald-500/50' : 'border-primary/60 shadow-sm'">
-        <div class="flex items-center justify-between mb-4">
-          <div class="flex items-center gap-2.5">
-            <span
-              class="w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center"
-              [ngClass]="isStep1Complete() ? 'bg-emerald-500 text-black' : 'bg-primary text-on-primary'">
-              @if (isStep1Complete()) { <span class="material-symbols-outlined text-sm">check</span> } @else { 1 }
-            </span>
-            <div>
-              <h3 class="text-sm md:text-base font-bold text-on-surface">Paso 1 · Tipo de Transacción</h3>
-              <p class="text-xs text-on-surface-variant">Selecciona si el movimiento es un ingreso o un gasto.</p>
-            </div>
-          </div>
-          @if (isStep1Complete()) {
-            <span class="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">
-              {{ txType() === 'INCOME' ? 'Ingreso' : 'Gasto' }}
-            </span>
-          }
+        <button
+          type="button"
+          (click)="selectTab('EXPENSE')"
+          class="py-2.5 px-3 rounded-lg text-xs md:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+          [ngClass]="activeTab() === 'EXPENSE'
+            ? 'bg-primary-container text-primary border border-primary/40 shadow-sm'
+            : 'text-on-surface-variant hover:text-on-surface'">
+          <span class="material-symbols-outlined text-base">trending_down</span>
+          <span>Gasto</span>
+        </button>
+
+        <button
+          type="button"
+          (click)="selectTab('PAYMENT')"
+          class="py-2.5 px-3 rounded-lg text-xs md:text-sm font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+          [ngClass]="activeTab() === 'PAYMENT'
+            ? 'bg-amber-500/15 text-amber-400 border border-amber-500/40 shadow-sm'
+            : 'text-on-surface-variant hover:text-on-surface'">
+          <span class="material-symbols-outlined text-base">credit_score</span>
+          <span>Pago Tarjeta</span>
+        </button>
+      </div>
+
+      <!-- Descripción contextual de la pestaña activa -->
+      <p class="text-[11px] text-on-surface-variant mt-2.5 px-1">
+        @if (activeTab() === 'INCOME') {
+          Abona dinero directamente a tu cuenta de débito asignado a la subcuenta seleccionada.
+        } @else if (activeTab() === 'EXPENSE') {
+          Registra un gasto con Débito o Tarjeta de Crédito. Si usas Crédito, el monto se aparta automáticamente de tu Total Real.
+        } @else {
+          Liquida deuda acumulada de tu Tarjeta de Crédito usando el apartado reservado en la subcuenta.
+        }
+      </p>
+    </div>
+
+    <!-- Cuerpo con scroll -->
+    <div class="p-6 md:p-8 space-y-6 overflow-y-auto relative z-10 flex-1">
+      <!-- Estado vacío para Pago a Tarjeta cuando ninguna subcuenta tiene deuda -->
+      @if (activeTab() === 'PAYMENT' && subAccountsWithDebt().length === 0) {
+        <div class="rounded-xl border border-dashed border-amber-500/40 bg-surface p-8 text-center space-y-2">
+          <span class="material-symbols-outlined text-4xl text-amber-400">check_circle</span>
+          <h3 class="text-base font-bold text-on-surface">Sin deudas pendientes de tarjeta</h3>
+          <p class="text-xs text-on-surface-variant max-w-md mx-auto">
+            Ninguna de tus subcuentas tiene deuda activa en tarjeta de crédito por liquidar en este momento.
+          </p>
         </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button
-            type="button"
-            (click)="selectType('INCOME')"
-            class="p-4 rounded-xl border-2 text-left transition-all cursor-pointer flex items-center gap-3.5"
-            [ngClass]="txType() === 'INCOME'
-              ? 'border-secondary bg-secondary-container ring-1 ring-secondary'
-              : 'border-outline-variant bg-surface-bright hover:border-outline'">
-            <span class="w-11 h-11 rounded-xl bg-secondary/15 text-secondary flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-2xl">trending_up</span>
-            </span>
-            <div>
-              <p class="font-bold text-on-surface text-sm uppercase tracking-wider">INGRESO</p>
-              <p class="text-xs text-on-surface-variant mt-0.5">Suma saldo a débito/virtual o abona a tu tarjeta de crédito.</p>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            (click)="selectType('EXPENSE')"
-            class="p-4 rounded-xl border-2 text-left transition-all cursor-pointer flex items-center gap-3.5"
-            [ngClass]="txType() === 'EXPENSE'
-              ? 'border-primary bg-primary-container ring-1 ring-primary'
-              : 'border-outline-variant bg-surface-bright hover:border-outline'">
-            <span class="w-11 h-11 rounded-xl bg-primary/15 text-primary flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-2xl">trending_down</span>
-            </span>
-            <div>
-              <p class="font-bold text-on-surface text-sm uppercase tracking-wider">GASTO</p>
-              <p class="text-xs text-on-surface-variant mt-0.5">Descuenta de débito/virtual o consume tu línea de crédito.</p>
-            </div>
-          </button>
-        </div>
-      </section>
-
-      <!-- ==================== PASO 2: MÉTODO / PRODUCTO FINANCIERO ==================== -->
-      <section
-        id="tx-step-2"
-        class="rounded-2xl border p-5 transition-all bg-surface"
-        [ngClass]="!isStep2Unlocked()
-          ? 'border-outline-variant opacity-45 pointer-events-none select-none'
-          : (isStep2Complete() ? 'border-emerald-500/50' : 'border-primary/60 shadow-sm')">
-        <div class="flex items-center justify-between mb-4">
-          <div class="flex items-center gap-2.5">
-            <span
-              class="w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center"
-              [ngClass]="!isStep2Unlocked()
-                ? 'bg-surface-variant text-on-surface-variant'
-                : (isStep2Complete() ? 'bg-emerald-500 text-black' : 'bg-primary text-on-primary')">
-              @if (!isStep2Unlocked()) { <span class="material-symbols-outlined text-sm">lock</span> }
-              @else if (isStep2Complete()) { <span class="material-symbols-outlined text-sm">check</span> }
-              @else { 2 }
-            </span>
-            <div>
-              <h3 class="text-sm md:text-base font-bold text-on-surface">Paso 2 · Método / Producto Financiero</h3>
-              <p class="text-xs text-on-surface-variant">Elige la tarjeta Kyro con la que realizarás la operación.</p>
-            </div>
-          </div>
-          @if (!isStep2Unlocked()) {
-            <span class="text-[11px] font-mono-tech text-on-surface-variant inline-flex items-center gap-1">
-              <span class="material-symbols-outlined text-sm">lock</span> Bloqueado
-            </span>
-          } @else if (selectedCard(); as sc) {
-            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">
-              {{ sc.productName }}
-            </span>
-          }
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <!-- 1. Tarjeta de Débito -->
-          <button
-            type="button"
-            (click)="selectMethodCategory('DEBIT')"
-            [disabled]="!debitCard()"
-            class="p-4 rounded-xl border-2 text-left transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-            [ngClass]="selectedCategory() === 'DEBIT'
-              ? 'border-red-500 bg-red-500/10 ring-1 ring-red-500'
-              : 'border-outline-variant bg-surface-bright hover:border-outline'">
-            <div class="flex items-center justify-between mb-2">
-              <span class="w-9 h-9 rounded-lg bg-white text-red-600 border border-red-200 flex items-center justify-center">
-                <span class="material-symbols-outlined text-lg">account_balance</span>
-              </span>
-              <span class="text-[10px] font-bold uppercase text-red-500">Débito</span>
-            </div>
-            <p class="font-bold text-sm text-on-surface">{{ debitCard()?.productName || 'Kyro Débito' }}</p>
-            <p class="text-xs text-on-surface-variant mt-1">
-              Saldo: <strong class="text-on-surface">{{ (debitCard()?.balance ?? 0) | currency:'MXN' }}</strong>
-            </p>
-          </button>
-
-          <!-- 2. Tarjeta Virtual -->
-          <button
-            type="button"
-            (click)="selectMethodCategory('VIRTUAL')"
-            [disabled]="virtualCards().length === 0"
-            class="p-4 rounded-xl border-2 text-left transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-            [ngClass]="selectedCategory() === 'VIRTUAL'
-              ? 'border-emerald-500 bg-emerald-500/10 ring-1 ring-emerald-500'
-              : 'border-outline-variant bg-surface-bright hover:border-outline'">
-            <div class="flex items-center justify-between mb-2">
-              <span class="w-9 h-9 rounded-lg bg-[#090f0b] text-emerald-400 border border-emerald-500/50 flex items-center justify-center">
-                <span class="material-symbols-outlined text-lg">shield</span>
-              </span>
-              <span class="text-[10px] font-bold uppercase text-emerald-400">
-                {{ virtualCards().length }} disponibles
-              </span>
-            </div>
-            <p class="font-bold text-sm text-on-surface">Tarjeta Virtual</p>
-            @if (virtualCards().length === 0) {
-              <p class="text-[11px] text-amber-500 mt-1">No tienes tarjetas virtuales activas.</p>
+      } @else {
+        <!-- 1. Selección de Subcuenta responsable -->
+        <div class="space-y-2.5">
+          <label class="text-xs text-on-surface-variant uppercase font-semibold tracking-wider block">
+            @if (activeTab() === 'INCOME') {
+              Subcuenta destino del ingreso *
+            } @else if (activeTab() === 'EXPENSE') {
+              Subcuenta responsable del gasto *
             } @else {
-              <p class="text-xs text-on-surface-variant mt-1">Elige entre tus tarjetas virtuales.</p>
+              Subcuenta con deuda a liquidar *
             }
-          </button>
+          </label>
 
-          <!-- 3. Tarjeta de Crédito -->
-          <button
-            type="button"
-            (click)="selectMethodCategory('CREDIT')"
-            [disabled]="!creditCard()"
-            class="p-4 rounded-xl border-2 text-left transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-            [ngClass]="selectedCategory() === 'CREDIT'
-              ? 'border-primary bg-primary-container ring-1 ring-primary'
-              : 'border-outline-variant bg-surface-bright hover:border-outline'">
-            <div class="flex items-center justify-between mb-2">
-              <span class="w-9 h-9 rounded-lg bg-primary/15 text-primary border border-primary/30 flex items-center justify-center">
-                <span class="material-symbols-outlined text-lg">credit_score</span>
-              </span>
-              <span class="text-[10px] font-bold uppercase text-primary">
-                {{ creditCard()?.tier || 'Crédito' }}
-              </span>
-            </div>
-            <p class="font-bold text-sm text-on-surface">
-              {{ creditCard()?.productName || 'Tarjeta de Crédito' }}
-            </p>
-            @if (creditCard(); as cc) {
-              <p class="text-xs text-on-surface-variant mt-1">
-                Disponible: <strong class="text-on-surface">{{ cc.availableCredit | currency:'MXN' }}</strong>
-              </p>
-            } @else {
-              <p class="text-[11px] text-amber-500 mt-1">Sin tarjeta de crédito tramitada.</p>
-            }
-          </button>
-        </div>
-
-        <!-- Selector de tarjetas virtuales cuando se elige categoría VIRTUAL -->
-        @if (selectedCategory() === 'VIRTUAL' && virtualCards().length > 0) {
-          <div class="mt-4 pt-4 border-t border-outline-variant space-y-2">
-            <label class="text-xs font-semibold uppercase tracking-wider text-emerald-400 block">
-              Selecciona la Tarjeta Virtual
-            </label>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              @for (vc of virtualCards(); track vc.id) {
-                <button
-                  type="button"
-                  (click)="selectVirtualCard(vc.id)"
-                  class="p-3 rounded-xl border text-left transition-all flex items-center justify-between cursor-pointer"
-                  [ngClass]="selectedCardId() === vc.id
-                    ? 'border-emerald-400 bg-emerald-500/15 ring-1 ring-emerald-400'
-                    : 'border-outline-variant bg-surface-bright hover:border-emerald-500/50'">
-                  <div class="min-w-0">
-                    <p class="font-bold text-sm text-on-surface truncate">{{ vc.productName }}</p>
-                    <p class="text-[11px] font-mono-tech text-on-surface-variant">{{ formatMasked(vc.cardNumber) }}</p>
-                  </div>
-                  <span class="text-sm font-bold text-emerald-400 shrink-0 ml-2">
-                    {{ vc.balance | currency:'MXN' }}
-                  </span>
-                </button>
-              }
-            </div>
-          </div>
-        }
-      </section>
-
-      <!-- ==================== PASO 3: CUENTA DESTINO / ORIGEN Y CONTACTOS ==================== -->
-      <section
-        id="tx-step-3"
-        class="rounded-2xl border p-5 transition-all bg-surface"
-        [ngClass]="!isStep3Unlocked()
-          ? 'border-outline-variant opacity-45 pointer-events-none select-none'
-          : (isStep3Complete() ? 'border-emerald-500/50' : 'border-primary/60 shadow-sm')">
-        <div class="flex items-center justify-between mb-4">
-          <div class="flex items-center gap-2.5">
-            <span
-              class="w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center"
-              [ngClass]="!isStep3Unlocked()
-                ? 'bg-surface-variant text-on-surface-variant'
-                : (isStep3Complete() ? 'bg-emerald-500 text-black' : 'bg-primary text-on-primary')">
-              @if (!isStep3Unlocked()) { <span class="material-symbols-outlined text-sm">lock</span> }
-              @else if (isStep3Complete()) { <span class="material-symbols-outlined text-sm">check</span> }
-              @else { 3 }
-            </span>
-            <div>
-              <h3 class="text-sm md:text-base font-bold text-on-surface">
-                Paso 3 · {{ txType() === 'INCOME' ? 'Cuenta Origen / Destino' : 'Cuenta Destino y Agenda' }}
-              </h3>
-              <p class="text-xs text-on-surface-variant">Elige una de tus tarjetas Kyro, ingresa una cuenta externa o selecciona un contacto.</p>
-            </div>
-          </div>
-          @if (!isStep3Unlocked()) {
-            <span class="text-[11px] font-mono-tech text-on-surface-variant inline-flex items-center gap-1">
-              <span class="material-symbols-outlined text-sm">lock</span> Bloqueado
-            </span>
-          }
-        </div>
-
-        <!-- 3 Pestañas -->
-        <div class="grid grid-cols-3 gap-2 bg-surface-bright p-1.5 rounded-xl border border-outline-variant mb-4">
-          <button
-            type="button"
-            (click)="setDestinationTab('own')"
-            class="py-2 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5"
-            [ngClass]="destinationTab() === 'own'
-              ? 'bg-primary-container text-primary border border-primary/40'
-              : 'text-on-surface-variant hover:text-on-surface'">
-            <span class="material-symbols-outlined text-sm">credit_card</span>
-            <span>Mis Tarjetas Kyro</span>
-          </button>
-          <button
-            type="button"
-            (click)="setDestinationTab('third_party')"
-            class="py-2 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5"
-            [ngClass]="destinationTab() === 'third_party'
-              ? 'bg-primary-container text-primary border border-primary/40'
-              : 'text-on-surface-variant hover:text-on-surface'">
-            <span class="material-symbols-outlined text-sm">person_add</span>
-            <span>Otra Cuenta</span>
-          </button>
-          <button
-            type="button"
-            (click)="setDestinationTab('contacts')"
-            class="py-2 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5"
-            [ngClass]="destinationTab() === 'contacts'
-              ? 'bg-primary-container text-primary border border-primary/40'
-              : 'text-on-surface-variant hover:text-on-surface'">
-            <span class="material-symbols-outlined text-sm">contacts</span>
-            <span>Contactos ({{ contacts().length }})</span>
-          </button>
-        </div>
-
-        <!-- Tab 3A: Mis Tarjetas Kyro -->
-        @if (destinationTab() === 'own') {
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            @for (ownCard of allOwnCards(); track ownCard.id) {
+            @for (acc of (activeTab() === 'PAYMENT' ? subAccountsWithDebt() : subAccounts()); track acc.id) {
               <button
                 type="button"
-                (click)="selectOwnDestinationCard(ownCard.id)"
-                class="p-3.5 rounded-xl border text-left transition-all cursor-pointer"
-                [ngClass]="selectedOwnDestCardId() === ownCard.id
-                  ? 'border-primary bg-primary-container/60 ring-1 ring-primary'
-                  : 'border-outline-variant bg-surface-bright hover:border-outline'">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="font-bold text-sm text-on-surface truncate">{{ ownCard.productName }}</span>
-                  <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-surface text-on-surface-variant border border-outline-variant">
-                    {{ ownCard.productType }}
-                  </span>
-                </div>
-                <p class="font-mono-tech text-xs text-on-surface-variant mt-1.5">
-                  Tarjeta: {{ formatMasked(ownCard.cardNumber) }}
-                </p>
-                <p class="font-mono-tech text-[11px] text-on-surface-variant mt-0.5 truncate">
-                  CLABE: {{ ownCard.clabe }}
-                </p>
-              </button>
-            }
-          </div>
-        }
-
-        <!-- Tab 3B: Otra Cuenta (Terceros) -->
-        @if (destinationTab() === 'third_party') {
-          <div class="space-y-3.5">
-            <div class="flex items-center gap-2">
-              <button
-                type="button"
-                (click)="setThirdPartyType('clabe')"
-                class="px-3.5 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer"
-                [ngClass]="thirdPartyAccountType() === 'clabe'
-                  ? 'border-secondary bg-secondary-container text-secondary'
-                  : 'border-outline-variant text-on-surface-variant'">
-                Cuenta CLABE (18 dígitos)
-              </button>
-              <button
-                type="button"
-                (click)="setThirdPartyType('card')"
-                class="px-3.5 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer"
-                [ngClass]="thirdPartyAccountType() === 'card'
-                  ? 'border-secondary bg-secondary-container text-secondary'
-                  : 'border-outline-variant text-on-surface-variant'">
-                Número de Tarjeta (16 dígitos)
-              </button>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <div class="space-y-1">
-                <div class="flex justify-between text-[11px] text-on-surface-variant uppercase font-semibold">
-                  <span>{{ thirdPartyAccountType() === 'card' ? 'Tarjeta (16 dígitos)' : 'CLABE (18 dígitos)' }} *</span>
-                  <span>{{ thirdPartyDigits().length }}/{{ thirdPartyAccountType() === 'card' ? 16 : 18 }}</span>
-                </div>
-                <input
-                  type="text"
-                  inputmode="numeric"
-                  [ngModel]="thirdPartyDigits()"
-                  (ngModelChange)="onThirdPartyDigitsChange($event)"
-                  name="thirdPartyDigits"
-                  [placeholder]="thirdPartyAccountType() === 'card' ? '4000123456789012' : '646180123456789012'"
-                  class="w-full bg-surface-bright border border-outline-variant focus:border-primary outline-none rounded-lg text-sm font-mono-tech text-on-surface px-3.5 py-2.5" />
-              </div>
-
-              <div class="space-y-1">
-                <label class="text-[11px] text-on-surface-variant uppercase font-semibold block">Beneficiario *</label>
-                <input
-                  type="text"
-                  maxlength="100"
-                  [ngModel]="thirdPartyBeneficiary()"
-                  (ngModelChange)="thirdPartyBeneficiary.set($event)"
-                  name="thirdPartyBeneficiary"
-                  placeholder="Ej: Ana López"
-                  class="w-full bg-surface-bright border border-outline-variant focus:border-primary outline-none rounded-lg text-sm text-on-surface px-3.5 py-2.5" />
-              </div>
-
-              <div class="space-y-1">
-                <label class="text-[11px] text-on-surface-variant uppercase font-semibold block">Alias (opcional)</label>
-                <input
-                  type="text"
-                  maxlength="60"
-                  [ngModel]="thirdPartyAlias()"
-                  (ngModelChange)="thirdPartyAlias.set($event)"
-                  name="thirdPartyAlias"
-                  placeholder="Ej: Renta / Mamá"
-                  class="w-full bg-surface-bright border border-outline-variant focus:border-primary outline-none rounded-lg text-sm text-on-surface px-3.5 py-2.5" />
-              </div>
-            </div>
-
-            <div class="flex justify-end">
-              <button
-                type="button"
-                (click)="saveThirdPartyAsContact()"
-                [disabled]="!isThirdPartyValidForSave() || isSavingContact()"
-                class="px-4 py-2 rounded-lg border border-secondary text-secondary text-xs font-bold uppercase tracking-wider hover:bg-secondary/10 transition-colors inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
-                <span class="material-symbols-outlined text-sm">bookmark_add</span>
-                {{ isSavingContact() ? 'Guardando...' : 'Guardar en Contactos' }}
-              </button>
-            </div>
-          </div>
-        }
-
-        <!-- Tab 3C: Contactos Guardados -->
-        @if (destinationTab() === 'contacts') {
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            @for (contact of contacts(); track contact.id) {
-              <div
-                (click)="selectSavedContact(contact.id)"
-                class="p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-start justify-between gap-2"
-                [ngClass]="selectedContactId() === contact.id
-                  ? 'border-primary bg-primary-container/60 ring-1 ring-primary'
-                  : 'border-outline-variant bg-surface-bright hover:border-outline'">
+                (click)="selectSubAccount(acc.id)"
+                class="p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between gap-3"
+                [ngClass]="selectedSubAccountId() === acc.id
+                  ? 'bg-primary-container/25 border-primary ring-1 ring-primary/40'
+                  : 'bg-surface border-outline-variant hover:border-primary/50'">
                 <div class="min-w-0">
-                  <p class="font-bold text-sm text-on-surface truncate">{{ contact.alias }}</p>
-                  <p class="text-xs text-on-surface-variant truncate">{{ contact.beneficiaryName }}</p>
-                  @if (contact.clabe) {
-                    <p class="font-mono-tech text-[11px] text-secondary mt-1 truncate">CLABE: {{ contact.clabe }}</p>
-                  }
-                  @if (contact.accountNumber) {
-                    <p class="font-mono-tech text-[11px] text-secondary mt-0.5">Tarjeta: {{ formatMasked(contact.accountNumber) }}</p>
-                  }
+                  <p class="text-sm font-bold text-on-surface uppercase truncate">{{ acc.name }}</p>
+                  <p class="text-[11px] text-on-surface-variant mt-0.5">
+                    @if (activeTab() === 'PAYMENT') {
+                      Deuda: <span class="text-amber-400 font-semibold">{{ acc.creditCardDebt | currency:'MXN' }}</span>
+                    } @else {
+                      Disponible:
+                      <span [ngClass]="acc.realBalance < 0 ? 'text-primary font-semibold' : 'text-secondary font-semibold'">
+                        {{ acc.realBalance | currency:'MXN' }}
+                      </span>
+                    }
+                  </p>
                 </div>
-                <button
-                  type="button"
-                  (click)="deleteContact(contact, $event)"
-                  title="Eliminar contacto"
-                  class="p-1.5 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface transition-colors cursor-pointer shrink-0">
-                  <span class="material-symbols-outlined text-base">delete</span>
-                </button>
-              </div>
-            } @empty {
-              <div class="col-span-full text-center py-6 px-4 rounded-xl border border-dashed border-outline-variant text-xs text-on-surface-variant">
-                Aún no tienes contactos guardados. Usa la pestaña <strong>Otra Cuenta</strong> y haz clic en <strong>Guardar en Contactos</strong>.
-              </div>
+                @if (selectedSubAccountId() === acc.id) {
+                  <span class="material-symbols-outlined text-primary text-lg shrink-0">check_circle</span>
+                }
+              </button>
             }
           </div>
-        }
-      </section>
-
-      <!-- ==================== PASO 4: MONTO Y VALIDACIÓN DE SALDO ==================== -->
-      <section
-        id="tx-step-4"
-        class="rounded-2xl border p-5 transition-all bg-surface"
-        [ngClass]="!isStep4Unlocked()
-          ? 'border-outline-variant opacity-45 pointer-events-none select-none'
-          : (isInsufficientFunds() ? 'border-red-500 ring-1 ring-red-500/50' : (isStep4Complete() ? 'border-emerald-500/50' : 'border-primary/60 shadow-sm'))">
-        <div class="flex items-center justify-between mb-4">
-          <div class="flex items-center gap-2.5">
-            <span
-              class="w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center"
-              [ngClass]="!isStep4Unlocked()
-                ? 'bg-surface-variant text-on-surface-variant'
-                : (isStep4Complete() ? 'bg-emerald-500 text-black' : 'bg-primary text-on-primary')">
-              @if (!isStep4Unlocked()) { <span class="material-symbols-outlined text-sm">lock</span> }
-              @else if (isStep4Complete()) { <span class="material-symbols-outlined text-sm">check</span> }
-              @else { 4 }
-            </span>
-            <div>
-              <h3 class="text-sm md:text-base font-bold text-on-surface">Paso 4 · Monto y Saldo Disponible</h3>
-              <p class="text-xs text-on-surface-variant">Ingresa el monto en pesos mexicanos (MXN).</p>
-            </div>
-          </div>
-          @if (!isStep4Unlocked()) {
-            <span class="text-[11px] font-mono-tech text-on-surface-variant inline-flex items-center gap-1">
-              <span class="material-symbols-outlined text-sm">lock</span> Bloqueado
-            </span>
-          }
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
-          <!-- Saldo disponible destacado -->
-          <div class="p-4 rounded-xl bg-surface-bright border border-outline-variant">
-            <p class="text-xs text-on-surface-variant">{{ availableBalanceLabel() }}</p>
-            <p class="text-2xl md:text-3xl font-bold text-secondary mt-0.5" style="font-family: 'Hanken Grotesk', sans-serif;">
-              {{ availableBalance() | currency:'MXN' }}
-            </p>
-          </div>
+        <!-- 2. Método de Pago (SOLO EN GASTO) -->
+        @if (activeTab() === 'EXPENSE') {
+          <div class="space-y-2.5">
+            <label class="text-xs text-on-surface-variant uppercase font-semibold tracking-wider block">
+              Método de pago *
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                (click)="selectExpenseMethod('debit')"
+                class="p-4 rounded-xl border text-left transition-all cursor-pointer flex items-start gap-3"
+                [ngClass]="expenseMethod() === 'debit'
+                  ? 'bg-surface-variant border-secondary ring-1 ring-secondary/40'
+                  : 'bg-surface border-outline-variant hover:border-secondary/50'">
+                <span class="material-symbols-outlined text-secondary mt-0.5">account_balance</span>
+                <div class="min-w-0 flex-1">
+                  <p class="text-sm font-bold text-on-surface">{{ debitCard()?.productName || 'Kyro Débito' }}</p>
+                  <p class="text-[11px] text-on-surface-variant mt-0.5">
+                    Descuenta directo del saldo disponible (Total Real y Total App).
+                  </p>
+                </div>
+              </button>
 
-          <!-- Input Monto -->
+              <button
+                type="button"
+                (click)="selectExpenseMethod('credit')"
+                class="p-4 rounded-xl border text-left transition-all cursor-pointer flex items-start gap-3"
+                [ngClass]="expenseMethod() === 'credit'
+                  ? 'bg-primary-container/25 border-primary ring-1 ring-primary/40'
+                  : 'bg-surface border-outline-variant hover:border-primary/50'">
+                <span class="material-symbols-outlined text-primary mt-0.5">credit_card</span>
+                <div class="min-w-0 flex-1">
+                  <p class="text-sm font-bold text-on-surface">{{ creditCard()?.productName || 'Tarjeta de Crédito' }}</p>
+                  <p class="text-[11px] text-on-surface-variant mt-0.5">
+                    @if (effectiveAvailableCredit() !== null) {
+                      Crédito disponible: <strong class="text-on-surface">{{ effectiveAvailableCredit() | currency:'MXN' }}</strong>
+                    } @else {
+                      Aparta el monto del Total Real y lo suma a tu Deuda de Crédito.
+                    }
+                  </p>
+                </div>
+              </button>
+            </div>
+          </div>
+        }
+
+        <!-- 3. Monto + Concepto + Fecha -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Monto -->
           <div class="space-y-1.5">
             <div class="flex items-center justify-between">
-              <label class="text-xs text-on-surface-variant uppercase font-semibold tracking-wider">Monto (MX$)</label>
-              @if (txType() === 'EXPENSE' && availableBalance() > 0) {
+              <label class="text-xs text-on-surface-variant uppercase font-semibold tracking-wider">
+                Monto (MXN) *
+              </label>
+              @if (activeTab() === 'PAYMENT' && maxPaymentAmount() > 0) {
                 <button
                   type="button"
-                  (click)="useMaxAvailable()"
-                  class="text-xs text-primary font-bold hover:underline cursor-pointer">
-                  Usar máximo
+                  (click)="payFullSubAccountDebt()"
+                  class="text-xs text-amber-400 font-bold hover:underline cursor-pointer">
+                  Liquidar todo ({{ maxPaymentAmount() | currency:'MXN' }})
                 </button>
               }
             </div>
             <div class="relative">
-              <span class="absolute left-4 top-1/2 -translate-y-1/2 text-on-surface font-bold text-xl">$</span>
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface font-bold text-lg">$</span>
               <input
+                name="txAmount"
                 type="text"
                 inputmode="decimal"
                 autocomplete="off"
                 appCurrencyFormat
-                name="txAmount"
+                placeholder="0.00"
                 [ngModel]="amountValue()"
                 (ngModelChange)="onAmountChange($event)"
-                placeholder="0.00"
-                class="w-full bg-surface-bright border outline-none rounded-xl text-2xl font-bold text-on-surface pl-10 pr-4 py-3 transition-colors"
-                [ngClass]="isInsufficientFunds()
-                  ? 'border-red-500 text-red-400 focus:border-red-500'
-                  : 'border-outline-variant focus:border-primary'" />
+                class="w-full bg-surface-bright border border-outline-variant focus:border-primary outline-none rounded-lg text-lg font-bold text-on-surface pl-9 pr-4 py-2.5" />
             </div>
-          </div>
-        </div>
 
-        @if (isInsufficientFunds()) {
-          <div class="mt-4 p-3.5 rounded-xl bg-red-500/15 border border-red-500/60 text-red-400 text-xs font-bold flex items-center gap-2">
-            <span class="material-symbols-outlined text-base">error</span>
-            <span>Saldo insuficiente en la tarjeta seleccionada. Disponible: {{ availableBalance() | currency:'MXN' }}.</span>
+            @if (creditLimitExceeded()) {
+              <p class="text-xs text-primary font-semibold">
+                Supera tu crédito disponible ({{ effectiveAvailableCredit() | currency:'MXN' }}).
+              </p>
+            }
+            @if (paymentExceedsDebt()) {
+              <p class="text-xs text-primary font-semibold">
+                El pago no puede superar la deuda de esta subcuenta ({{ maxPaymentAmount() | currency:'MXN' }}).
+              </p>
+            }
           </div>
-        }
-      </section>
 
-      <!-- ==================== PASO 5: CONCEPTO ==================== -->
-      <section
-        id="tx-step-5"
-        class="rounded-2xl border p-5 transition-all bg-surface"
-        [ngClass]="!isStep5Unlocked()
-          ? 'border-outline-variant opacity-45 pointer-events-none select-none'
-          : (isStep5Complete() ? 'border-emerald-500/50' : 'border-primary/60 shadow-sm')">
-        <div class="flex items-center justify-between mb-4">
-          <div class="flex items-center gap-2.5">
-            <span
-              class="w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center"
-              [ngClass]="!isStep5Unlocked()
-                ? 'bg-surface-variant text-on-surface-variant'
-                : (isStep5Complete() ? 'bg-emerald-500 text-black' : 'bg-primary text-on-primary')">
-              @if (!isStep5Unlocked()) { <span class="material-symbols-outlined text-sm">lock</span> }
-              @else if (isStep5Complete()) { <span class="material-symbols-outlined text-sm">check</span> }
-              @else { 5 }
-            </span>
-            <div>
-              <h3 class="text-sm md:text-base font-bold text-on-surface">Paso 5 · Concepto y Detalles</h3>
-              <p class="text-xs text-on-surface-variant">Asigna un concepto claro para identificar el movimiento.</p>
-            </div>
-          </div>
-          @if (!isStep5Unlocked()) {
-            <span class="text-[11px] font-mono-tech text-on-surface-variant inline-flex items-center gap-1">
-              <span class="material-symbols-outlined text-sm">lock</span> Bloqueado
-            </span>
-          }
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Fecha -->
           <div class="space-y-1.5">
-            <label class="text-xs text-on-surface-variant uppercase font-semibold tracking-wider block">Concepto / Título *</label>
-            <input
-              type="text"
-              maxlength="64"
-              name="txConcept"
-              [ngModel]="conceptValue()"
-              (ngModelChange)="conceptValue.set($event)"
-              placeholder="Ej: Pago de renta, Compra supermercado, Nómina..."
-              class="w-full bg-surface-bright border border-outline-variant focus:border-primary outline-none rounded-lg text-sm text-on-surface px-4 py-2.5" />
-          </div>
-
-          <div class="space-y-1.5">
-            <label class="text-xs text-on-surface-variant uppercase font-semibold tracking-wider block">Fecha de Operación (opcional)</label>
+            <label class="text-xs text-on-surface-variant uppercase font-semibold tracking-wider block">
+              Fecha de operación
+            </label>
             <p-datePicker
               name="txDate"
               [ngModel]="dateValue()"
               (ngModelChange)="dateValue.set($event)"
               [showIcon]="true"
-              placeholder="mm / dd / yyyy"
-              dateFormat="mm / dd / yy"
+              placeholder="dd / mm / yyyy"
+              dateFormat="dd / mm / yy"
               appendTo="body"
-              class="w-full h-10.5"
+              class="w-full h-11.5"
               inputStyleClass="w-full bg-surface-bright border border-outline-variant focus:border-primary outline-none rounded-lg text-sm text-on-surface px-4 h-full"
-              panelStyleClass="bg-surface-variant border border-outline-variant text-on-surface shadow-2xl rounded-xl !z-[10000]">
-            </p-datePicker>
+              panelStyleClass="bg-surface-variant border border-outline-variant text-on-surface rounded-lg shadow-xl" />
           </div>
         </div>
 
-        <div class="mt-3.5 space-y-1.5">
-          <label class="text-xs text-on-surface-variant uppercase font-semibold tracking-wider block">Descripción / Notas (opcional)</label>
+        <!-- Concepto -->
+        <div class="space-y-1.5">
+          <label class="text-xs text-on-surface-variant uppercase font-semibold tracking-wider block">
+            Concepto / Título *
+          </label>
+          <input
+            name="txConcept"
+            type="text"
+            maxlength="64"
+            [ngModel]="conceptValue()"
+            (ngModelChange)="conceptValue.set($event)"
+            [placeholder]="activeTab() === 'INCOME' ? 'Ej: Quincena, Venta, Beca...' : activeTab() === 'PAYMENT' ? 'Pago a Tarjeta de Crédito' : 'Ej: Supermercado, Renta, Gasolina...'"
+            class="w-full bg-surface-bright border border-outline-variant focus:border-primary outline-none rounded-lg text-sm text-on-surface px-4 py-2.5" />
+        </div>
+
+        <!-- Descripción opcional -->
+        <div class="space-y-1.5">
+          <label class="text-xs text-on-surface-variant uppercase font-semibold tracking-wider block">
+            Notas / Descripción (opcional)
+          </label>
           <textarea
             name="txDescription"
+            rows="2"
             [ngModel]="descriptionValue()"
             (ngModelChange)="descriptionValue.set($event)"
-            rows="2"
-            placeholder="Referencias, folio o notas adicionales..."
-            class="w-full bg-surface-bright border border-outline-variant focus:border-primary outline-none rounded-lg text-sm text-on-surface px-4 py-2 resize-y"></textarea>
-        </div>
-      </section>
-
-      <!-- ==================== PASO 6: RESUMEN, EDICIÓN RÁPIDA Y CONFIRMACIÓN ==================== -->
-      <section
-        id="tx-step-6"
-        class="rounded-2xl border p-5 transition-all bg-surface"
-        [ngClass]="!isStep6Unlocked()
-          ? 'border-outline-variant opacity-45 pointer-events-none select-none'
-          : 'border-primary shadow-lg'">
-        <div class="flex items-center justify-between mb-4">
-          <div class="flex items-center gap-2.5">
-            <span
-              class="w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center"
-              [ngClass]="!isStep6Unlocked() ? 'bg-surface-variant text-on-surface-variant' : 'bg-primary text-on-primary'">
-              @if (!isStep6Unlocked()) { <span class="material-symbols-outlined text-sm">lock</span> }
-              @else { 6 }
-            </span>
-            <div>
-              <h3 class="text-sm md:text-base font-bold text-on-surface">Paso 6 · Resumen y Confirmación</h3>
-              <p class="text-xs text-on-surface-variant">Revisa todos los datos o haz clic en Editar antes de confirmar.</p>
-            </div>
-          </div>
-          @if (!isStep6Unlocked()) {
-            <span class="text-[11px] font-mono-tech text-on-surface-variant inline-flex items-center gap-1">
-              <span class="material-symbols-outlined text-sm">lock</span> Bloqueado
-            </span>
-          }
+            placeholder="Referencia, comercio o detalle adicional..."
+            class="w-full bg-surface-bright border border-outline-variant focus:border-primary outline-none rounded-lg text-sm text-on-surface px-4 py-2.5 resize-none"></textarea>
         </div>
 
-        <div class="rounded-xl bg-surface-bright border border-outline-variant divide-y divide-outline-variant text-sm">
-          <!-- Tipo -->
-          <div class="flex items-center justify-between px-4 py-3 gap-2">
-            <span class="text-on-surface-variant">Tipo de operación</span>
-            <div class="flex items-center gap-2.5">
-              <span class="font-bold" [ngClass]="txType() === 'INCOME' ? 'text-secondary' : 'text-primary'">
-                {{ txType() === 'INCOME' ? 'Ingreso' : (txType() === 'EXPENSE' ? 'Gasto' : '—') }}
-              </span>
-              <button type="button" (click)="scrollToStep(1)" class="text-[11px] font-bold text-primary hover:underline cursor-pointer">Editar</button>
-            </div>
-          </div>
-
-          <!-- Método -->
-          <div class="flex items-center justify-between px-4 py-3 gap-2">
-            <span class="text-on-surface-variant">Método / Tarjeta utilizada</span>
-            <div class="flex items-center gap-2.5 text-right">
-              <span class="font-bold text-on-surface">
-                {{ selectedCard() ? (selectedCard()!.productName + ' (' + selectedCard()!.productType + ')') : '—' }}
-              </span>
-              <button type="button" (click)="scrollToStep(2)" class="text-[11px] font-bold text-primary hover:underline cursor-pointer">Editar</button>
-            </div>
-          </div>
-
-          <!-- Cuenta destino / contacto -->
-          <div class="flex items-center justify-between px-4 py-3 gap-2">
-            <span class="text-on-surface-variant">Cuenta / Contacto destino</span>
-            <div class="flex items-center gap-2.5 text-right min-w-0">
-              <div class="min-w-0">
-                <p class="font-bold text-on-surface truncate">{{ resolvedDestination()?.label || '—' }}</p>
-                @if (resolvedDestination()?.account) {
-                  <p class="font-mono-tech text-[11px] text-on-surface-variant">{{ resolvedDestination()?.account }}</p>
+        <!-- 4. Bloque OPCIONAL de Destino / Contactos (SOLO EN GASTO) -->
+        @if (activeTab() === 'EXPENSE') {
+          <div class="rounded-xl border border-outline-variant bg-surface/70 overflow-hidden">
+            <button
+              type="button"
+              (click)="toggleDestination()"
+              class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-surface-variant/40 transition-colors cursor-pointer">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-base text-on-surface-variant">contacts</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-on-surface">
+                  Cuenta destino o beneficiario (opcional)
+                </span>
+                @if (resolvedDestination(); as dest) {
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary-container text-primary">
+                    {{ dest.label }}
+                  </span>
                 }
               </div>
-              <button type="button" (click)="scrollToStep(3)" class="text-[11px] font-bold text-primary hover:underline cursor-pointer shrink-0">Editar</button>
-            </div>
-          </div>
+              <span class="material-symbols-outlined text-on-surface-variant text-lg">
+                {{ showDestination() ? 'expand_less' : 'expand_more' }}
+              </span>
+            </button>
 
-          <!-- Monto y saldo resultante -->
-          <div class="flex items-center justify-between px-4 py-3 gap-2">
-            <span class="text-on-surface-variant">Monto y saldo resultante estimado</span>
-            <div class="flex items-center gap-2.5 text-right">
+            @if (showDestination()) {
+              <div class="p-4 pt-2 border-t border-outline-variant/60 space-y-4">
+                <div class="grid grid-cols-2 gap-2 bg-background p-1 rounded-lg border border-outline-variant">
+                  <button
+                    type="button"
+                    (click)="destinationMode.set('contacts')"
+                    class="py-2 rounded text-xs font-bold cursor-pointer transition-colors"
+                    [ngClass]="destinationMode() === 'contacts'
+                      ? 'bg-primary-container text-primary'
+                      : 'text-on-surface-variant hover:text-on-surface'">
+                    Agenda ({{ contacts().length }})
+                  </button>
+                  <button
+                    type="button"
+                    (click)="destinationMode.set('third_party')"
+                    class="py-2 rounded text-xs font-bold cursor-pointer transition-colors"
+                    [ngClass]="destinationMode() === 'third_party'
+                      ? 'bg-primary-container text-primary'
+                      : 'text-on-surface-variant hover:text-on-surface'">
+                    Otra Cuenta / CLABE
+                  </button>
+                </div>
+
+                @if (destinationMode() === 'contacts') {
+                  @if (contacts().length > 0) {
+                    <div class="space-y-2 max-h-40 overflow-y-auto">
+                      @for (contact of contacts(); track contact.id) {
+                        <div
+                          (click)="selectedContactId.set(selectedContactId() === contact.id ? null : contact.id)"
+                          class="p-3 rounded-lg border flex items-center justify-between gap-2 cursor-pointer transition-colors"
+                          [ngClass]="selectedContactId() === contact.id
+                            ? 'border-primary bg-primary-container/20'
+                            : 'border-outline-variant bg-background hover:border-primary/40'">
+                          <div class="min-w-0">
+                            <p class="text-xs font-bold text-on-surface truncate">
+                              {{ contact.alias }} · {{ contact.beneficiaryName }}
+                            </p>
+                            <p class="text-[11px] font-mono-tech text-on-surface-variant">
+                              {{ contact.clabe || contact.accountNumber }}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            (click)="deleteContact(contact, $event)"
+                            title="Eliminar contacto"
+                            class="text-on-surface-variant hover:text-primary p-1 cursor-pointer">
+                            <span class="material-symbols-outlined text-base">delete</span>
+                          </button>
+                        </div>
+                      }
+                    </div>
+                  } @else {
+                    <p class="text-xs text-on-surface-variant text-center py-3">
+                      Aún no tienes contactos guardados. Agrega uno en "Otra Cuenta / CLABE".
+                    </p>
+                  }
+                } @else {
+                  <div class="space-y-3">
+                    <div class="flex items-center gap-2">
+                      <button
+                        type="button"
+                        (click)="setThirdPartyType('clabe')"
+                        class="px-3 py-1.5 rounded text-xs font-bold border cursor-pointer"
+                        [ngClass]="thirdPartyAccountType() === 'clabe'
+                          ? 'border-primary text-primary bg-primary-container/20'
+                          : 'border-outline-variant text-on-surface-variant'">
+                        CLABE (18 dígitos)
+                      </button>
+                      <button
+                        type="button"
+                        (click)="setThirdPartyType('card')"
+                        class="px-3 py-1.5 rounded text-xs font-bold border cursor-pointer"
+                        [ngClass]="thirdPartyAccountType() === 'card'
+                          ? 'border-primary text-primary bg-primary-container/20'
+                          : 'border-outline-variant text-on-surface-variant'">
+                        Tarjeta (16 dígitos)
+                      </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <input
+                        name="thirdDigits"
+                        type="text"
+                        inputmode="numeric"
+                        [ngModel]="thirdPartyDigits()"
+                        (ngModelChange)="onThirdPartyDigitsChange($event)"
+                        [placeholder]="thirdPartyAccountType() === 'card' ? '16 dígitos de tarjeta' : '18 dígitos de CLABE'"
+                        class="w-full bg-surface-bright border border-outline-variant focus:border-primary outline-none rounded-lg text-xs font-mono-tech text-on-surface px-3 py-2" />
+                      <input
+                        name="thirdBeneficiary"
+                        type="text"
+                        maxlength="100"
+                        [ngModel]="thirdPartyBeneficiary()"
+                        (ngModelChange)="thirdPartyBeneficiary.set($event)"
+                        placeholder="Nombre del beneficiario"
+                        class="w-full bg-surface-bright border border-outline-variant focus:border-primary outline-none rounded-lg text-xs text-on-surface px-3 py-2" />
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                      <input
+                        name="thirdAlias"
+                        type="text"
+                        maxlength="60"
+                        [ngModel]="thirdPartyAlias()"
+                        (ngModelChange)="thirdPartyAlias.set($event)"
+                        placeholder="Alias opcional para guardar en agenda"
+                        class="flex-1 bg-surface-bright border border-outline-variant focus:border-primary outline-none rounded-lg text-xs text-on-surface px-3 py-2" />
+                      <button
+                        type="button"
+                        (click)="saveThirdPartyAsContact()"
+                        [disabled]="!isThirdPartyValidForSave() || isSavingContact()"
+                        class="px-3.5 py-2 rounded-lg border border-secondary text-secondary text-xs font-bold hover:bg-secondary/10 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                        {{ isSavingContact() ? 'Guardando...' : 'Guardar contacto' }}
+                      </button>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+
+        <!-- 5. Vista previa de impacto en la subcuenta -->
+        @if (selectedSubAccount(); as sub) {
+          <div class="rounded-xl bg-surface border border-outline-variant p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-on-surface-variant font-semibold">
+                Impacto estimado en <strong class="text-on-surface">{{ sub.name }}</strong>
+              </p>
+              <p class="text-xs text-on-surface-variant mt-0.5">
+                @if (projectedSubAccount().real < 0) {
+                  <span class="text-primary font-semibold">Aviso:</span> el saldo disponible quedará en negativo (permitido).
+                } @else {
+                  Los totales de Débito (Total App), Total Real y Crédito se actualizarán al confirmar.
+                }
+              </p>
+            </div>
+            <div class="flex items-center gap-5 shrink-0">
               <div>
-                <p class="font-bold text-base" [ngClass]="txType() === 'INCOME' ? 'text-secondary' : 'text-primary'">
-                  {{ txType() === 'INCOME' ? '+' : '-' }}{{ (amountValue() ?? 0) | currency:'MXN' }}
-                </p>
-                <p class="text-[11px] text-on-surface-variant">
-                  Saldo resultante: <strong class="text-on-surface">{{ estimatedResultingBalance() | currency:'MXN' }}</strong>
+                <p class="text-[10px] uppercase text-on-surface-variant">Nuevo Disponible</p>
+                <p
+                  class="text-sm font-bold font-mono-tech"
+                  [ngClass]="projectedSubAccount().real < 0 ? 'text-primary' : 'text-secondary'">
+                  {{ projectedSubAccount().real | currency:'MXN' }}
                 </p>
               </div>
-              <button type="button" (click)="scrollToStep(4)" class="text-[11px] font-bold text-primary hover:underline cursor-pointer">Editar</button>
-            </div>
-          </div>
-
-          <!-- Concepto y fecha -->
-          <div class="flex items-center justify-between px-4 py-3 gap-2">
-            <span class="text-on-surface-variant">Concepto y fecha</span>
-            <div class="flex items-center gap-2.5 text-right">
               <div>
-                <p class="font-bold text-on-surface">{{ conceptValue().trim() || '—' }}</p>
-                <p class="text-[11px] text-on-surface-variant">{{ dateValue() | date:'mediumDate' }}</p>
+                <p class="text-[10px] uppercase text-on-surface-variant">Nueva Deuda</p>
+                <p
+                  class="text-sm font-bold font-mono-tech"
+                  [ngClass]="projectedSubAccount().debt > 0 ? 'text-primary' : 'text-on-surface-variant'">
+                  {{ projectedSubAccount().debt | currency:'MXN' }}
+                </p>
               </div>
-              <button type="button" (click)="scrollToStep(5)" class="text-[11px] font-bold text-primary hover:underline cursor-pointer">Editar</button>
             </div>
           </div>
-        </div>
+        }
+      }
+    </div>
 
-        <!-- Acciones finales -->
-        <div class="flex justify-end gap-3 pt-5">
-          <button
-            type="button"
-            (click)="closeTransactionForm()"
-            class="px-5 py-2.5 rounded-xl border border-outline-variant text-on-surface-variant text-xs font-bold uppercase tracking-wider hover:text-on-surface hover:border-outline transition-colors cursor-pointer">
-            Cancelar
-          </button>
-          <button
-            type="submit"
-            [disabled]="!isStep6Unlocked() || isSubmitting()"
-            class="px-7 py-2.5 rounded-xl bg-primary text-on-primary text-xs font-bold uppercase tracking-widest hover:opacity-90 active:scale-95 transition-all flex items-center gap-2 shadow-lg cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
-            <span class="material-symbols-outlined text-sm" [ngClass]="isSubmitting() ? 'animate-spin' : ''">
-              {{ isSubmitting() ? 'progress_activity' : 'check_circle' }}
-            </span>
-            {{ isSubmitting() ? 'PROCESANDO...' : 'CONFIRMAR_TX' }}
-          </button>
-        </div>
-      </section>
-    </form>
+    <!-- Footer fijo con acciones -->
+    <div class="px-6 md:px-8 py-4 border-t border-outline-variant bg-surface/90 flex items-center justify-end gap-3 shrink-0 relative z-10">
+      <button
+        type="button"
+        (click)="closeTransactionForm()"
+        class="px-5 py-2.5 rounded-lg border border-outline-variant text-on-surface-variant text-xs font-bold uppercase tracking-wider hover:text-on-surface cursor-pointer">
+        Cancelar
+      </button>
+
+      <button
+        type="button"
+        (click)="onSubmit()"
+        [disabled]="!canSubmit() || isSubmitting()"
+        class="px-6 py-2.5 rounded-lg bg-primary text-on-primary text-xs font-bold uppercase tracking-widest hover:opacity-90 transition-all inline-flex items-center gap-2 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">
+        @if (isSubmitting()) {
+          <span class="material-symbols-outlined animate-spin text-sm">progress_activity</span>
+          <span>Guardando...</span>
+        } @else {
+          <span class="material-symbols-outlined text-sm">check_circle</span>
+          <span>{{ isEditMode() ? 'Guardar Cambios' : 'Confirmar Movimiento' }}</span>
+        }
+      </button>
+    </div>
   </div>
 </p-dialog>

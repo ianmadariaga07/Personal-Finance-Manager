@@ -1,29 +1,38 @@
 <div class="space-y-8">
-  <!-- Header de Tarjetas -->
+  <!-- Header -->
   <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
     <div>
       <div class="flex items-center gap-2 text-primary mb-1">
         <span class="material-symbols-outlined text-base">credit_card</span>
-        <span class="text-xs font-mono-tech uppercase tracking-widest">Kyro // Centro de Tarjetas</span>
+        <span class="text-xs font-mono-tech uppercase tracking-widest">Kyro // Centro de Tarjetas y Subcuentas</span>
       </div>
       <h2 class="text-2xl md:text-3xl font-bold text-on-surface tracking-tight" style="font-family: 'Hanken Grotesk', sans-serif;">
-        Tus Tarjetas
+        Tus Tarjetas y Subcuentas
       </h2>
       <p class="text-sm text-on-surface-variant mt-1">
-        Administra tu tarjeta de débito, tu línea de crédito Kyro y tus tarjetas virtuales de seguridad.
+        Administra tu tarjeta de débito (Total App), tu línea de crédito Kyro y las subcuentas responsables de tus movimientos.
       </p>
     </div>
 
-    <button
-      type="button"
-      (click)="openNewCardModal('credit')"
-      class="px-5 py-2.5 rounded-xl bg-primary text-on-primary text-sm font-bold shadow-lg hover:opacity-90 transition-all inline-flex items-center gap-2 cursor-pointer self-start md:self-auto">
-      <span class="material-symbols-outlined text-lg">add_card</span>
-      + Nueva Tarjeta
-    </button>
+    <div class="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
+      <button
+        type="button"
+        (click)="openNewCardModal('subaccount')"
+        class="px-4 py-2.5 rounded-xl border border-emerald-500 text-emerald-400 text-sm font-bold hover:bg-emerald-500/10 transition-all inline-flex items-center gap-1.5 cursor-pointer">
+        <span class="material-symbols-outlined text-lg">add</span>
+        Nueva Subcuenta
+      </button>
+      <button
+        type="button"
+        (click)="openNewCardModal('credit')"
+        class="px-5 py-2.5 rounded-xl bg-primary text-on-primary text-sm font-bold shadow-lg hover:opacity-90 transition-all inline-flex items-center gap-2 cursor-pointer">
+        <span class="material-symbols-outlined text-lg">add_card</span>
+        {{ creditCard() ? 'Configurar Crédito' : 'Tramitar Crédito' }}
+      </button>
+    </div>
   </div>
 
-  <!-- Fila principal: Débito + Crédito -->
+  <!-- Fila principal: Débito (Total App) + Crédito -->
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
     <!-- TARJETA DE DÉBITO (Blanco con detalles en rojo) -->
     @if (debitCard(); as debit) {
@@ -37,7 +46,7 @@
           <div>
             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-600/10 text-red-600 text-[11px] font-bold uppercase tracking-wider border border-red-200">
               <span class="material-symbols-outlined text-xs">account_balance</span>
-              Tarjeta de Débito
+              Tarjeta de Débito · Total App
             </span>
             <h3 class="text-2xl font-bold text-zinc-900 mt-2" style="font-family: 'Hanken Grotesk', sans-serif;">
               {{ debit.productName }}
@@ -49,9 +58,14 @@
         </div>
 
         <div class="my-4 relative z-10">
-          <p class="text-xs uppercase tracking-wider text-zinc-500 font-semibold">Saldo en Cuenta de ahorro</p>
+          <p class="text-xs uppercase tracking-wider text-zinc-500 font-semibold">
+            Saldo bruto en banco (Total Real + Crédito apartado)
+          </p>
           <p class="text-3xl md:text-4xl font-bold text-zinc-900 mt-0.5" style="font-family: 'Hanken Grotesk', sans-serif;">
-            {{ debit.balance | currency:'MXN' }}
+            {{ totalAppBalance() | currency:'MXN' }}
+          </p>
+          <p class="text-xs font-semibold mt-1" [ngClass]="totalRealBalance() < 0 ? 'text-red-600' : 'text-emerald-700'">
+            Total Real disponible: {{ totalRealBalance() | currency:'MXN' }}
           </p>
           <p class="font-mono-tech text-sm text-zinc-600 tracking-widest mt-3">
             {{ formatMaskedNumber(debit.cardNumber) }}
@@ -113,9 +127,9 @@
         <div class="my-4 space-y-3 relative z-10">
           <div class="grid grid-cols-2 gap-4">
             <div>
-              <p class="text-[11px] uppercase tracking-wider font-semibold" [ngClass]="style.mutedTextClass">Saldo utilizado</p>
+              <p class="text-[11px] uppercase tracking-wider font-semibold" [ngClass]="style.mutedTextClass">Deuda acumulada</p>
               <p class="text-2xl md:text-3xl font-bold mt-0.5" style="font-family: 'Hanken Grotesk', sans-serif;">
-                {{ credit.usedBalance | currency:'MXN' }}
+                {{ totalCreditDebt() | currency:'MXN' }}
               </p>
             </div>
             <div class="text-right">
@@ -166,32 +180,34 @@
     }
   </div>
 
-  <!-- SECCIÓN TARJETAS VIRTUALES (Negro con detalles verdes) -->
+  <!-- SECCIÓN SUBCUENTAS (Fuente única de verdad de saldos y responsables) -->
   <section class="space-y-4">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <span class="material-symbols-outlined text-emerald-400">shield</span>
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <span class="material-symbols-outlined text-emerald-400">workspaces</span>
         <h3 class="text-xl font-bold text-on-surface" style="font-family: 'Hanken Grotesk', sans-serif;">
-          Tarjetas Virtuales ({{ virtualCards().length }})
+          Subcuentas ({{ subAccounts().length }})
         </h3>
-        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/40">
-          Resguardado: {{ summary().totalVirtualBalance | currency:'MXN' }}
+        <span
+          class="px-2.5 py-0.5 rounded-full text-xs font-bold border"
+          [ngClass]="totalRealBalance() < 0
+            ? 'bg-primary/15 text-primary border-primary/40'
+            : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40'">
+          Total Real: {{ totalRealBalance() | currency:'MXN' }}
         </span>
       </div>
       <button
         type="button"
-        (click)="openNewCardModal('virtual')"
+        (click)="openNewCardModal('subaccount')"
         class="px-4 py-2 rounded-lg border border-emerald-500 text-emerald-400 text-xs font-bold uppercase tracking-wider hover:bg-emerald-500/10 transition-all inline-flex items-center gap-1.5 cursor-pointer self-start sm:self-auto">
         <span class="material-symbols-outlined text-base">add</span>
-        Nueva Virtual
+        Nueva Subcuenta
       </button>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-      @for (vcard of virtualCards(); track vcard.id) {
-        <div
-          (click)="openDetails(vcard)"
-          class="rounded-2xl p-6 bg-gradient-to-br from-[#050806] via-[#0c1410] to-[#040705] text-white border border-emerald-500/45 hover:border-emerald-400 shadow-[0_10px_28px_rgba(0,0,0,0.45)] transition-all cursor-pointer relative overflow-hidden flex flex-col justify-between gap-5 group">
+      @for (account of subAccounts(); track account.id) {
+        <div class="rounded-2xl p-6 bg-gradient-to-br from-[#050806] via-[#0c1410] to-[#040705] text-white border border-emerald-500/45 hover:border-emerald-400 shadow-[0_10px_28px_rgba(0,0,0,0.45)] transition-all relative overflow-hidden flex flex-col justify-between gap-5">
           <div class="absolute top-0 right-0 w-36 h-36 bg-emerald-500/15 rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none"></div>
           <div class="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-600 via-emerald-400 to-green-500"></div>
 
@@ -199,51 +215,62 @@
             <div class="min-w-0">
               <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-emerald-400">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                Tarjeta Virtual
+                Subcuenta · Responsable
               </span>
-              <h4 class="text-lg font-bold text-white truncate mt-1" style="font-family: 'Hanken Grotesk', sans-serif;">
-                {{ vcard.productName }}
+              <h4 class="text-lg font-bold text-white truncate mt-1 uppercase" style="font-family: 'Hanken Grotesk', sans-serif;">
+                {{ account.name }}
               </h4>
             </div>
             <button
               type="button"
-              (click)="requestDeleteVirtual(vcard, $event)"
-              title="Eliminar tarjeta virtual"
-              class="p-2 rounded-lg bg-white/5 border border-emerald-500/30 text-zinc-300 hover:text-red-400 hover:border-red-400/60 transition-colors cursor-pointer shrink-0">
+              (click)="requestDeleteSubAccount(account, $event)"
+              [disabled]="subAccounts().length <= 1"
+              [title]="subAccounts().length <= 1 ? 'Debes conservar al menos una subcuenta' : 'Eliminar subcuenta'"
+              class="p-2 rounded-lg bg-white/5 border border-emerald-500/30 text-zinc-300 hover:text-red-400 hover:border-red-400/60 transition-colors cursor-pointer shrink-0 disabled:opacity-30 disabled:cursor-not-allowed">
               <span class="material-symbols-outlined text-base">delete</span>
             </button>
           </div>
 
-          <div class="relative z-10">
-            <p class="text-[11px] uppercase tracking-wider text-zinc-400">Saldo disponible</p>
-            <p class="text-3xl font-bold text-emerald-400 mt-0.5" style="font-family: 'Hanken Grotesk', sans-serif;">
-              {{ vcard.balance | currency:'MXN' }}
-            </p>
-            <p class="font-mono-tech text-xs text-zinc-300 tracking-widest mt-2">
-              {{ formatMaskedNumber(vcard.cardNumber) }}
-            </p>
+          <div class="grid grid-cols-2 gap-4 relative z-10">
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-zinc-400">Disponible real</p>
+              <p
+                class="text-2xl font-bold mt-0.5"
+                style="font-family: 'Hanken Grotesk', sans-serif;"
+                [ngClass]="account.realBalance < 0 ? 'text-primary' : 'text-emerald-400'">
+                {{ account.realBalance | currency:'MXN' }}
+              </p>
+            </div>
+            <div class="text-right">
+              <p class="text-[11px] uppercase tracking-wider text-zinc-400">Deuda crédito</p>
+              <p
+                class="text-2xl font-bold mt-0.5"
+                style="font-family: 'Hanken Grotesk', sans-serif;"
+                [ngClass]="account.creditCardDebt > 0 ? 'text-primary' : 'text-zinc-300'">
+                {{ account.creditCardDebt | currency:'MXN' }}
+              </p>
+            </div>
           </div>
 
           <div class="flex items-center justify-between text-xs pt-3 border-t border-emerald-500/20 relative z-10">
-            <span class="font-mono-tech text-zinc-400">Vence {{ vcard.expirationDate }}</span>
-            <span class="text-emerald-400 font-bold inline-flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
-              Ver datos
-              <span class="material-symbols-outlined text-sm">chevron_right</span>
+            <span class="text-zinc-400">Aporte a Débito (Total App)</span>
+            <span class="font-mono-tech font-bold text-white">
+              {{ (account.realBalance + account.creditCardDebt) | currency:'MXN' }}
             </span>
           </div>
         </div>
       } @empty {
         <div class="col-span-full rounded-2xl border border-dashed border-emerald-500/40 bg-surface p-10 text-center space-y-3">
-          <span class="material-symbols-outlined text-4xl text-emerald-400">credit_card_off</span>
-          <p class="font-bold text-on-surface">No tienes tarjetas virtuales activas</p>
+          <span class="material-symbols-outlined text-4xl text-emerald-400">workspaces</span>
+          <p class="font-bold text-on-surface">No tienes subcuentas registradas</p>
           <p class="text-sm text-on-surface-variant max-w-md mx-auto">
-            Crea tarjetas virtuales personalizadas para compras en línea y fondea exactamente el monto que necesites desde tu cuenta de débito.
+            Crea apartados como Personal, Hogar o Emergencias para asignar cada movimiento a su responsable.
           </p>
           <button
             type="button"
-            (click)="openNewCardModal('virtual')"
+            (click)="openNewCardModal('subaccount')"
             class="px-5 py-2.5 rounded-xl border border-emerald-500 text-emerald-400 text-xs font-bold uppercase tracking-wider hover:bg-emerald-500/10 transition-colors cursor-pointer">
-            Crear primera Tarjeta Virtual
+            Crear primera Subcuenta
           </button>
         </div>
       }
@@ -251,7 +278,7 @@
   </section>
 </div>
 
-<!-- MODAL: + NUEVA TARJETA (CRÉDITO O VIRTUAL) -->
+<!-- MODAL: ALTA (TARJETA DE CRÉDITO O NUEVA SUBCUENTA) -->
 <p-dialog
   [(visible)]="newCardModalVisible"
   [modal]="true"
@@ -264,7 +291,7 @@
       <div>
         <span class="text-xs font-mono-tech uppercase tracking-widest text-primary">Kyro // Alta de Producto</span>
         <h3 class="text-2xl font-bold text-on-surface mt-0.5" style="font-family: 'Hanken Grotesk', sans-serif;">
-          Nueva Tarjeta
+          {{ newCardTab() === 'credit' ? 'Configurar Tarjeta de Crédito' : 'Nueva Subcuenta' }}
         </h3>
       </div>
       <button type="button" (click)="newCardModalVisible.set(false)" class="w-9 h-9 rounded-full hover:bg-surface-variant flex items-center justify-center text-on-surface-variant hover:text-on-surface cursor-pointer">
@@ -272,7 +299,7 @@
       </button>
     </div>
 
-    <!-- Selector de tipo: Crédito vs Virtual -->
+    <!-- Selector: Crédito vs Subcuenta -->
     <div class="grid grid-cols-2 gap-2.5 bg-surface p-1.5 rounded-xl border border-outline-variant">
       <button
         type="button"
@@ -286,13 +313,13 @@
       </button>
       <button
         type="button"
-        (click)="newCardTab.set('virtual')"
+        (click)="newCardTab.set('subaccount')"
         class="py-2.5 px-4 rounded-lg text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer"
-        [ngClass]="newCardTab() === 'virtual'
+        [ngClass]="newCardTab() === 'subaccount'
           ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/40'
           : 'text-on-surface-variant hover:text-on-surface'">
-        <span class="material-symbols-outlined text-lg">shield</span>
-        Tarjeta Virtual
+        <span class="material-symbols-outlined text-lg">workspaces</span>
+        Subcuenta
       </button>
     </div>
 
@@ -323,7 +350,6 @@
           </div>
         </div>
 
-        <!-- Ajuste de límite inicial -->
         <div class="rounded-xl bg-surface border border-outline-variant p-5 space-y-3">
           <div class="flex items-center justify-between">
             <label class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold">
@@ -377,48 +403,42 @@
       </div>
     }
 
-    <!-- OPCIÓN 2: TARJETA VIRTUAL -->
-    @if (newCardTab() === 'virtual') {
-      <form [formGroup]="virtualForm" (ngSubmit)="submitVirtualCard()" class="space-y-5">
+    <!-- OPCIÓN 2: NUEVA SUBCUENTA -->
+    @if (newCardTab() === 'subaccount') {
+      <form [formGroup]="subAccountForm" (ngSubmit)="submitSubAccount()" class="space-y-5">
         <div class="p-4 rounded-xl bg-surface border border-emerald-500/30 flex items-center justify-between">
           <div>
-            <p class="text-xs text-on-surface-variant">Disponible en Cuenta de ahorro (Débito)</p>
-            <p class="text-xl font-bold text-emerald-400">{{ summary().debitBalance | currency:'MXN' }}</p>
+            <p class="text-xs text-on-surface-variant">Total Real actual (suma de tus subcuentas)</p>
+            <p class="text-xl font-bold" [ngClass]="totalRealBalance() < 0 ? 'text-primary' : 'text-emerald-400'">
+              {{ totalRealBalance() | currency:'MXN' }}
+            </p>
           </div>
           <span class="material-symbols-outlined text-emerald-400 text-2xl">account_balance_wallet</span>
         </div>
 
         <div class="space-y-1.5">
           <label class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold block">
-            Nombre personalizado de la Tarjeta Virtual *
+            Nombre de la Subcuenta / Responsable *
           </label>
           <input
-            formControlName="productName"
+            formControlName="name"
             type="text"
-            maxlength="80"
-            placeholder="Ej: Compras Amazon, Streaming, Viajes..."
+            maxlength="40"
+            placeholder="Ej: Personal, Hogar, Emergencias, Negocio..."
             class="w-full bg-surface-bright border border-outline-variant focus:border-emerald-400 outline-none rounded-lg text-sm text-on-surface px-4 py-2.5" />
-          @if (virtualForm.controls.productName.touched && virtualForm.controls.productName.invalid) {
-            <p class="text-xs text-primary">Ingresa un nombre para identificar la tarjeta virtual.</p>
+          @if (subAccountForm.controls.name.touched && subAccountForm.controls.name.invalid) {
+            <p class="text-xs text-primary">Ingresa un nombre de entre 2 y 40 caracteres.</p>
           }
         </div>
 
         <div class="space-y-1.5">
-          <div class="flex items-center justify-between">
-            <label class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold">
-              Monto inicial desde Débito (MXN)
-            </label>
-            <button
-              type="button"
-              (click)="fillMaxVirtualAmount()"
-              class="text-xs text-emerald-400 font-bold hover:underline cursor-pointer">
-              Usar todo disponible
-            </button>
-          </div>
+          <label class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold block">
+            Saldo inicial opcional (MXN)
+          </label>
           <div class="relative">
             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface font-bold text-lg">$</span>
             <input
-              formControlName="initialAmount"
+              formControlName="realBalance"
               type="text"
               inputmode="decimal"
               autocomplete="off"
@@ -427,7 +447,7 @@
               class="w-full bg-surface-bright border border-outline-variant focus:border-emerald-400 outline-none rounded-lg text-lg text-on-surface pl-9 pr-4 py-2.5" />
           </div>
           <p class="text-[11px] text-on-surface-variant">
-            Si eliminas esta tarjeta después, todo su saldo disponible regresará automáticamente a tu cuenta de débito.
+            Déjalo vacío para iniciar en <strong>$0.00</strong>. Si ingresas un saldo inicial, se sumará a tu Total Real y a tu Cuenta de Débito (Total App).
           </p>
         </div>
 
@@ -439,7 +459,7 @@
             type="submit"
             [disabled]="isSubmitting()"
             class="px-6 py-2.5 rounded-lg bg-emerald-500 text-black text-xs font-bold uppercase tracking-widest hover:bg-emerald-400 transition-all cursor-pointer disabled:opacity-50">
-            {{ isSubmitting() ? 'Creando...' : 'Crear Tarjeta Virtual' }}
+            {{ isSubmitting() ? 'Creando...' : 'Crear Subcuenta' }}
           </button>
         </div>
       </form>
@@ -447,46 +467,46 @@
   </div>
 </p-dialog>
 
-<!-- MODAL: CONFIRMAR ELIMINACIÓN DE TARJETA VIRTUAL -->
+<!-- MODAL: CONFIRMAR ELIMINACIÓN DE SUBCUENTA -->
 <p-dialog
-  [(visible)]="deleteVirtualModalVisible"
+  [(visible)]="deleteSubAccountModalVisible"
   [modal]="true"
   [draggable]="false"
   [showHeader]="false"
   [style]="{ width: '100%', maxWidth: '480px' }"
   styleClass="bg-surface border border-outline-variant shadow-2xl rounded-2xl overflow-hidden p-0 m-4">
-  @if (virtualCardToDelete(); as vc) {
+  @if (subAccountToDelete(); as acc) {
     <div class="bg-background p-6 md:p-8 space-y-5">
       <div class="flex items-start gap-3 border-b border-outline-variant pb-4">
         <div class="w-11 h-11 rounded-xl bg-primary-container text-primary flex items-center justify-center shrink-0">
           <span class="material-symbols-outlined">delete_forever</span>
         </div>
         <div>
-          <span class="text-xs font-mono-tech uppercase tracking-widest text-primary">Eliminar Tarjeta Virtual</span>
-          <h3 class="text-xl font-bold text-on-surface mt-0.5">¿Eliminar "{{ vc.productName }}"?</h3>
+          <span class="text-xs font-mono-tech uppercase tracking-widest text-primary">Eliminar Subcuenta</span>
+          <h3 class="text-xl font-bold text-on-surface mt-0.5">¿Eliminar "{{ acc.name }}"?</h3>
         </div>
       </div>
 
       <p class="text-sm text-on-surface-variant leading-relaxed">
-        @if (vc.balance > 0) {
-          El saldo disponible de <strong class="text-emerald-400">{{ vc.balance | currency:'MXN' }}</strong> en esta tarjeta virtual
-          <strong>regresará automáticamente a tu Cuenta de ahorro (Débito)</strong> al confirmar la eliminación.
+        @if (acc.creditCardDebt > 0) {
+          Esta subcuenta tiene una deuda de crédito pendiente de <strong class="text-primary">{{ acc.creditCardDebt | currency:'MXN' }}</strong>.
+            Liquida la deuda primero antes de eliminarla.
         } @else {
-          Esta tarjeta virtual no tiene saldo pendiente y será desactivada de forma permanente.
+          Al eliminar esta subcuenta, su saldo disponible actual (<strong>{{ acc.realBalance | currency:'MXN' }}</strong>) dejará de sumarse a tu Total Real y a tu Total App.
         }
       </p>
 
       <div class="flex justify-end gap-3 pt-2 border-t border-outline-variant">
         <button
           type="button"
-          (click)="deleteVirtualModalVisible.set(false); virtualCardToDelete.set(null)"
+          (click)="deleteSubAccountModalVisible.set(false); subAccountToDelete.set(null)"
           class="px-5 py-2.5 rounded-lg border border-outline-variant text-on-surface-variant text-xs font-bold uppercase tracking-wider hover:text-on-surface cursor-pointer">
           Cancelar
         </button>
         <button
           type="button"
-          (click)="confirmDeleteVirtual()"
-          [disabled]="isSubmitting()"
+          (click)="confirmDeleteSubAccount()"
+          [disabled]="isSubmitting() || acc.creditCardDebt > 0"
           class="px-5 py-2.5 rounded-lg bg-primary text-on-primary text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-all cursor-pointer disabled:opacity-50">
           {{ isSubmitting() ? 'Eliminando...' : 'Confirmar Eliminación' }}
         </button>

@@ -2,7 +2,10 @@ import { Component, OnInit, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 
-import { Transaction, TransactionType } from '../../interfaces/transaction.interface';
+import {
+  Transaction,
+  TransactionType,
+} from '../../interfaces/transaction.interface';
 import { TransactionService } from '../../services/transaction';
 import { SubAccount } from '../../interfaces/sub-account.interface';
 import { SubAccountService } from '../../services/sub-account';
@@ -26,6 +29,7 @@ import { CardsView } from '../cards-view/cards-view';
 import { CardDetailsModal } from '../card-details-modal/card-details-modal';
 import { KyroLogo } from '../kyro-logo/kyro-logo';
 import { ReportService } from '../../services/report';
+import { extractBackendError } from '../../utils/currency.utils';
 
 import { TableModule } from 'primeng/table';
 import { PrimeNG } from 'primeng/config';
@@ -58,12 +62,13 @@ export class TransactionList implements OnInit {
   public activeSection = signal<NavSection>('dashboard');
   public isMobileMenuOpen = signal<boolean>(false);
 
-  // Cards state for Dashboard & details modal
+  // Estado de Tarjetas (Débito y Crédito)
   public debitCard = signal<Card | null>(null);
   public creditCard = signal<Card | null>(null);
-  public virtualCards = signal<Card[]>([]);
   public cardsSummary = signal<CardsSummary>({
     debitBalance: 0,
+    totalRealBalance: 0,
+    subAccountCount: 0,
     virtualCount: 0,
     totalVirtualBalance: 0,
     creditLimit: 0,
@@ -74,7 +79,7 @@ export class TransactionList implements OnInit {
   public isCardDetailsVisible = signal<boolean>(false);
   public selectedDashboardCard = signal<Card | null>(null);
 
-  // KyroBoxes state for Dashboard preview cards
+  // Estado de KyroBoxes (para pestaña lateral y resumen en Analítica)
   public kyroBoxes = signal<KyroBox[]>([]);
   public kyroBoxesSummary = signal<KyroBoxSummary>({
     totalInvested: 0,
@@ -86,13 +91,6 @@ export class TransactionList implements OnInit {
     normalBoxCount: 0,
     maxNormalBoxes: 10,
   });
-
-  public turboBox = computed(
-    () => this.kyroBoxes().find((b) => b.type === 'TURBO') ?? null,
-  );
-  public normalBoxes = computed(() =>
-    this.kyroBoxes().filter((b) => b.type === 'NORMAL'),
-  );
 
   public isTransactionVisible = signal<boolean>(false);
   public isTransactionDelete = signal<boolean>(false);
@@ -135,11 +133,25 @@ export class TransactionList implements OnInit {
     return `${first}${last}` || 'K';
   });
 
+  // Total Real = suma del disponible libre de todas las subcuentas (puede ser negativo)
   public globalRealBalance = computed(() => {
     return this.subAccounts().reduce(
       (total, account) => total + Number(account.realBalance),
       0,
     );
+  });
+
+  // Deuda Total en Tarjeta de Crédito = suma de creditCardDebt de todas las subcuentas
+  public globalCreditDebt = computed(() => {
+    return this.subAccounts().reduce(
+      (total, account) => total + Number(account.creditCardDebt),
+      0,
+    );
+  });
+
+  // Total App (Cuenta de Ahorro / Débito en banco) = Total Real + Deuda Crédito
+  public globalTotalApp = computed(() => {
+    return this.globalRealBalance() + this.globalCreditDebt();
   });
 
   public getCreditTierStyle(card: Card) {
@@ -148,11 +160,18 @@ export class TransactionList implements OnInit {
 
   public getCreditUsagePercent(card: Card): number {
     if (!card.creditLimit || card.creditLimit <= 0) return 0;
-    return Math.min(100, Math.round((card.usedBalance / card.creditLimit) * 100));
+    return Math.min(
+      100,
+      Math.round((this.globalCreditDebt() / card.creditLimit) * 100),
+    );
   }
 
   public formatMaskedCard(num?: string): string {
     return formatCardNumber(num ?? '', true);
+  }
+
+  public isKyroBoxTransaction(tx: Transaction): boolean {
+    return tx.cardLabel === 'KyroBox';
   }
 
   public selectSection(section: NavSection, openNewCredit = false) {
@@ -161,8 +180,8 @@ export class TransactionList implements OnInit {
     this.isMobileMenuOpen.set(false);
     if (section === 'dashboard') {
       this.loadCards();
-      this.loadKyroBoxes();
       this.loadSubAccounts();
+      this.loadTransactions();
     }
   }
 
@@ -186,6 +205,7 @@ export class TransactionList implements OnInit {
     this.loadSubAccounts();
     this.loadCards();
     this.loadKyroBoxes();
+    this.loadTransactions();
   }
 
   public openSettings() {
@@ -216,12 +236,14 @@ export class TransactionList implements OnInit {
     this.loadCards();
   }
 
-  public deleteTransaction(id: string) {
-    this.idDelete = id;
+  public deleteTransaction(tx: Transaction) {
+    if (this.isKyroBoxTransaction(tx) || !tx.id) return;
+    this.idDelete = tx.id;
     this.isTransactionDelete.set(true);
   }
 
   protected editTransaction(tx: Transaction) {
+    if (this.isKyroBoxTransaction(tx)) return;
     this.isTransactionEdit.set(tx);
     this.isTransactionVisible.set(true);
   }
@@ -232,17 +254,17 @@ export class TransactionList implements OnInit {
         this.messageService.add({
           severity: 'success',
           summary: 'Transacción Eliminada',
-          detail: 'Status: verified',
+          detail: 'Saldos revertidos correctamente.',
         });
         this.loadTransactions();
         this.loadSubAccounts();
         this.loadCards();
       },
-      error: () => {
+      error: (err) => {
         this.messageService.add({
           severity: 'error',
           summary: 'Fallo en la operación',
-          detail: 'Desc: Autorización denegada',
+          detail: extractBackendError(err, 'No se pudo eliminar la transacción.'),
         });
       },
     });
@@ -263,9 +285,7 @@ export class TransactionList implements OnInit {
       next: (res) => {
         this.debitCard.set(res.debitCard);
         this.creditCard.set(res.creditCard);
-        this.virtualCards.set(res.virtualCards);
         this.cardsSummary.set(res.summary);
-        // Si no había subcuentas previas, GET /cards garantiza la principal; sincronizamos
         if (this.subAccounts().length === 0) {
           this.loadSubAccounts();
         }
@@ -293,7 +313,7 @@ export class TransactionList implements OnInit {
         this.messageService.add({
           severity: 'error',
           summary: 'Fallo en la operación',
-          detail: 'Desc: Autorización denegada',
+          detail: 'No se pudieron cargar las transacciones.',
         });
       },
     });
@@ -308,7 +328,7 @@ export class TransactionList implements OnInit {
         this.messageService.add({
           severity: 'error',
           summary: 'Fallo en la operación',
-          detail: 'Desc: Autorización denegada',
+          detail: 'No se pudieron cargar las subcuentas.',
         });
       },
     });
@@ -333,7 +353,7 @@ export class TransactionList implements OnInit {
         this.messageService.add({
           severity: 'error',
           summary: 'Fallo en la operación',
-          detail: 'Desc: No se pudo generar el reporte',
+          detail: 'No se pudo generar el reporte.',
         });
       },
     });

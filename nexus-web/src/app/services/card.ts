@@ -31,20 +31,4 @@ export class CardService {
       { creditLimit },
     );
   }
-
-  createVirtualCard(payload: { productName: string; initialAmount: number }) {
-    return this.http.post<{
-      message: string;
-      card: Card;
-      debitBalance: number;
-    }>(`${this.apiUrl}/virtual`, payload);
-  }
-
-  deleteVirtualCard(id: string) {
-    return this.http.delete<{
-      message: string;
-      refundedAmount: number;
-      debitBalance: number;
-    }>(`${this.apiUrl}/virtual/${id}`);
-  }
 }
