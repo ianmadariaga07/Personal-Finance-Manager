@@ -13,13 +13,13 @@ import {
   CreditCardTier,
 } from './dto/create-credit-card.dto';
 import { UpdateCreditLimitDto } from './dto/update-credit-limit.dto';
-import { CreateVirtualCardDto } from './dto/create-virtual-card.dto';
 import { round2 } from '../common/utils/number.utils';
 import {
   generateCardNumber,
   generateClabe,
   generateExpirationDate,
 } from './utils/card-generator.utils';
+import { syncUserCardsFromSubAccounts } from './utils/card-sync.utils';
 
 export const CREDIT_TIER_MAX_LIMITS: Record<CreditCardTier, number> = {
   [CardTier.KYRO_RED]: 30000,
@@ -31,13 +31,13 @@ export const CREDIT_TIER_MAX_LIMITS: Record<CreditCardTier, number> = {
 @Injectable()
 export class CardsService {
   constructor(
-    @InjectRepository(Card)
-    private readonly cardRepository: Repository<Card>,
-    @InjectRepository(User)
-    private readonly userRepository: Repository<User>,
-    @InjectRepository(SubAccount)
-    private readonly subAccountRepository: Repository<SubAccount>,
-    private readonly dataSource: DataSource,
+      @InjectRepository(Card)
+      private readonly cardRepository: Repository<Card>,
+      @InjectRepository(User)
+      private readonly userRepository: Repository<User>,
+      @InjectRepository(SubAccount)
+      private readonly subAccountRepository: Repository<SubAccount>,
+      private readonly dataSource: DataSource,
   ) {}
 
   private buildHolderName(user: User): string {
@@ -51,8 +51,8 @@ export class CardsService {
         return 'Tarjeta de Débito';
       case CardCategory.CREDIT:
         return 'Tarjeta de Crédito';
-      case CardCategory.VIRTUAL:
-        return 'Tarjeta Virtual';
+      default:
+        return 'Tarjeta';
     }
   }
 
@@ -63,9 +63,9 @@ export class CardsService {
     return 0;
   }
 
-  private async ensurePrimarySubAccount(
-    manager: EntityManager,
-    user: User,
+  private async ensureBaseSubAccount(
+      manager: EntityManager,
+      user: User,
   ): Promise<SubAccount[]> {
     const subRepo = manager.getRepository(SubAccount);
     let subAccounts = await subRepo.find({
@@ -88,9 +88,9 @@ export class CardsService {
   }
 
   private async ensureDebitCard(
-    manager: EntityManager,
-    user: User,
-    debitBalance: number,
+      manager: EntityManager,
+      user: User,
+      totalAppBalance: number,
   ): Promise<Card> {
     const cardRepo = manager.getRepository(Card);
     const holderName = this.buildHolderName(user);
@@ -112,15 +112,15 @@ export class CardsService {
         holderName,
         creditLimit: 0,
         usedBalance: 0,
-        balance: debitBalance,
+        balance: totalAppBalance,
         user: { id: user.id } as User,
       });
       debitCard = await cardRepo.save(debitCard);
     } else if (
-      round2(Number(debitCard.balance)) !== debitBalance ||
-      debitCard.holderName !== holderName
+        round2(Number(debitCard.balance)) !== totalAppBalance ||
+        debitCard.holderName !== holderName
     ) {
-      debitCard.balance = debitBalance;
+      debitCard.balance = totalAppBalance;
       debitCard.holderName = holderName;
       debitCard = await cardRepo.save(debitCard);
     }
@@ -129,27 +129,27 @@ export class CardsService {
   }
 
   private enrichCard(
-    card: Card,
-    liveDebitBalance?: number,
-    liveCreditDebt?: number,
+      card: Card,
+      liveTotalAppBalance?: number,
+      liveCreditDebt?: number,
   ) {
     const creditLimit = round2(Number(card.creditLimit));
     const usedBalance =
-      card.category === CardCategory.CREDIT && liveCreditDebt !== undefined
-        ? round2(Math.max(0, liveCreditDebt))
-        : round2(Number(card.usedBalance));
+        card.category === CardCategory.CREDIT && liveCreditDebt !== undefined
+            ? round2(Math.max(0, liveCreditDebt))
+            : round2(Number(card.usedBalance));
     const balance =
-      card.category === CardCategory.DEBIT && liveDebitBalance !== undefined
-        ? round2(liveDebitBalance)
-        : round2(Number(card.balance));
+        card.category === CardCategory.DEBIT && liveTotalAppBalance !== undefined
+            ? round2(liveTotalAppBalance)
+            : round2(Number(card.balance));
     const availableCredit =
-      card.category === CardCategory.CREDIT
-        ? round2(Math.max(0, creditLimit - usedBalance))
-        : 0;
+        card.category === CardCategory.CREDIT
+            ? round2(Math.max(0, creditLimit - usedBalance))
+            : 0;
     const maxTierLimit =
-      card.category === CardCategory.CREDIT
-        ? this.getTierMaxLimit(card.tier)
-        : 0;
+        card.category === CardCategory.CREDIT
+            ? this.getTierMaxLimit(card.tier)
+            : 0;
 
     return {
       id: card.id,
@@ -179,15 +179,10 @@ export class CardsService {
     const holderName = this.buildHolderName(user);
 
     return await this.dataSource.transaction(async (manager) => {
-      const subAccounts = await this.ensurePrimarySubAccount(manager, user);
-      const debitBalance = round2(
-        subAccounts.reduce((acc, s) => acc + Number(s.realBalance), 0),
-      );
-      const creditDebt = round2(
-        subAccounts.reduce((acc, s) => acc + Number(s.creditCardDebt), 0),
-      );
+      await this.ensureBaseSubAccount(manager, user);
+      const snapshot = await syncUserCardsFromSubAccounts(manager, userId);
 
-      await this.ensureDebitCard(manager, user, debitBalance);
+      await this.ensureDebitCard(manager, user, snapshot.totalAppBalance);
 
       const cardRepo = manager.getRepository(Card);
       const allCards = await cardRepo.find({
@@ -195,51 +190,45 @@ export class CardsService {
         order: { createdAt: 'ASC' },
       });
 
-      // Keep holderName and credit usedBalance synchronized in DB
-      for (const card of allCards) {
-        let dirty = false;
+      //solo conservamos debito y credito (descartamos tarjetas virtuales)
+      const activeCards = allCards.filter(
+          (c) =>
+              c.category === CardCategory.DEBIT ||
+              c.category === CardCategory.CREDIT,
+      );
+
+      for (const card of activeCards) {
         if (card.holderName !== holderName) {
           card.holderName = holderName;
-          dirty = true;
-        }
-        if (
-          card.category === CardCategory.CREDIT &&
-          round2(Number(card.usedBalance)) !== creditDebt
-        ) {
-          card.usedBalance = creditDebt;
-          dirty = true;
-        }
-        if (dirty) {
           await cardRepo.save(card);
         }
       }
 
-      const enriched = allCards.map((c) =>
-        this.enrichCard(c, debitBalance, creditDebt),
+      const enriched = activeCards.map((c) =>
+          this.enrichCard(c, snapshot.totalAppBalance, snapshot.totalCreditDebt),
       );
 
       const debitCard =
-        enriched.find((c) => c.category === CardCategory.DEBIT) ?? null;
+          enriched.find((c) => c.category === CardCategory.DEBIT) ?? null;
       const creditCard =
-        enriched.find((c) => c.category === CardCategory.CREDIT) ?? null;
-      const virtualCards = enriched.filter(
-        (c) => c.category === CardCategory.VIRTUAL,
-      );
-      const totalVirtualBalance = round2(
-        virtualCards.reduce((acc, c) => acc + Number(c.balance), 0),
-      );
+          enriched.find((c) => c.category === CardCategory.CREDIT) ?? null;
 
       return {
         cards: enriched,
         debitCard,
         creditCard,
-        virtualCards,
+        //mantenemos virtualCards vacio temporalmente para no romper el frontend de momento
+        virtualCards: [],
         summary: {
-          debitBalance,
-          virtualCount: virtualCards.length,
-          totalVirtualBalance,
+          debitBalance: snapshot.totalAppBalance,
+          totalRealBalance: snapshot.totalRealBalance,
+          subAccountCount: snapshot.subAccountCount,
+          virtualCount: 0,
+          totalVirtualBalance: 0,
           creditLimit: creditCard ? creditCard.creditLimit : 0,
-          creditUsed: creditCard ? creditCard.usedBalance : creditDebt,
+          creditUsed: creditCard
+              ? creditCard.usedBalance
+              : snapshot.totalCreditDebt,
           creditAvailable: creditCard ? creditCard.availableCredit : 0,
         },
       };
@@ -261,26 +250,24 @@ export class CardsService {
 
     if (requestedLimit > maxAllowed) {
       throw new BadRequestException(
-        `El nivel ${dto.tier} permite un límite máximo de $${maxAllowed.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN`,
+          `El nivel ${dto.tier} permite un límite máximo de $${maxAllowed.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN`,
       );
     }
 
     return await this.dataSource.transaction(async (manager) => {
-      const subAccounts = await this.ensurePrimarySubAccount(manager, user);
-      const creditDebt = round2(
-        subAccounts.reduce((acc, s) => acc + Number(s.creditCardDebt), 0),
-      );
+      await this.ensureBaseSubAccount(manager, user);
+      const snapshot = await syncUserCardsFromSubAccounts(manager, userId);
 
-      if (requestedLimit < creditDebt) {
+      if (requestedLimit < snapshot.totalCreditDebt) {
         throw new BadRequestException(
-          `El límite de crédito ($${requestedLimit.toFixed(2)}) no puede ser menor al saldo utilizado actual ($${creditDebt.toFixed(2)} MXN)`,
+            `El límite de crédito ($${requestedLimit.toFixed(2)}) no puede ser menor a la deuda actual ($${snapshot.totalCreditDebt.toFixed(2)} MXN)`,
         );
       }
 
       const cardRepo = manager.getRepository(Card);
       const holderName = this.buildHolderName(user);
 
-      let existing = await cardRepo.findOne({
+      const existing = await cardRepo.findOne({
         where: { user: { id: userId }, category: CardCategory.CREDIT },
       });
 
@@ -288,12 +275,12 @@ export class CardsService {
         existing.tier = dto.tier;
         existing.productName = dto.tier;
         existing.creditLimit = requestedLimit;
-        existing.usedBalance = creditDebt;
+        existing.usedBalance = snapshot.totalCreditDebt;
         existing.holderName = holderName;
         const saved = await cardRepo.save(existing);
         return {
           message: `Tarjeta de crédito actualizada a ${dto.tier} con límite de $${requestedLimit.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN`,
-          card: this.enrichCard(saved, undefined, creditDebt),
+          card: this.enrichCard(saved, undefined, snapshot.totalCreditDebt),
         };
       }
 
@@ -306,7 +293,7 @@ export class CardsService {
         expirationDate: generateExpirationDate(5),
         holderName,
         creditLimit: requestedLimit,
-        usedBalance: creditDebt,
+        usedBalance: snapshot.totalCreditDebt,
         balance: 0,
         user: { id: userId } as User,
       });
@@ -314,15 +301,15 @@ export class CardsService {
       const saved = await cardRepo.save(created);
       return {
         message: `Tarjeta ${dto.tier} activada con límite de $${requestedLimit.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN`,
-        card: this.enrichCard(saved, undefined, creditDebt),
+        card: this.enrichCard(saved, undefined, snapshot.totalCreditDebt),
       };
     });
   }
 
   async updateCreditLimit(
-    id: string,
-    dto: UpdateCreditLimitDto,
-    userId: string,
+      id: string,
+      dto: UpdateCreditLimitDto,
+      userId: string,
   ) {
     const requestedLimit = round2(Number(dto.creditLimit));
     if (!Number.isFinite(requestedLimit) || requestedLimit <= 0) {
@@ -331,8 +318,6 @@ export class CardsService {
 
     return await this.dataSource.transaction(async (manager) => {
       const cardRepo = manager.getRepository(Card);
-      const subRepo = manager.getRepository(SubAccount);
-
       const card = await cardRepo.findOne({
         where: { id, user: { id: userId }, category: CardCategory.CREDIT },
       });
@@ -344,159 +329,24 @@ export class CardsService {
       const maxAllowed = this.getTierMaxLimit(card.tier);
       if (requestedLimit > maxAllowed) {
         throw new BadRequestException(
-          `El límite máximo para ${card.tier} es de $${maxAllowed.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN`,
+            `El límite máximo para ${card.tier} es de $${maxAllowed.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN`,
         );
       }
 
-      const subAccounts = await subRepo.find({
-        where: { user: { id: userId } },
-      });
-      const creditDebt = round2(
-        subAccounts.reduce((acc, s) => acc + Number(s.creditCardDebt), 0),
-      );
-      const effectiveUsed = Math.max(round2(Number(card.usedBalance)), creditDebt);
-
-      if (requestedLimit < effectiveUsed) {
+      const snapshot = await syncUserCardsFromSubAccounts(manager, userId);
+      if (requestedLimit < snapshot.totalCreditDebt) {
         throw new BadRequestException(
-          `El nuevo límite ($${requestedLimit.toFixed(2)}) no puede ser menor al saldo utilizado ($${effectiveUsed.toFixed(2)} MXN)`,
+            `El nuevo límite ($${requestedLimit.toFixed(2)}) no puede ser menor a la deuda utilizada ($${snapshot.totalCreditDebt.toFixed(2)} MXN)`,
         );
       }
 
       card.creditLimit = requestedLimit;
-      card.usedBalance = creditDebt;
+      card.usedBalance = snapshot.totalCreditDebt;
       const saved = await cardRepo.save(card);
 
       return {
         message: `Límite de ${saved.productName} ajustado a $${requestedLimit.toLocaleString('es-MX', { minimumFractionDigits: 2 })} MXN`,
-        card: this.enrichCard(saved, undefined, creditDebt),
-      };
-    });
-  }
-
-  async createVirtualCard(dto: CreateVirtualCardDto, userId: string) {
-    const trimmedName = dto.productName.trim();
-    if (!trimmedName) {
-      throw new BadRequestException(
-        'El nombre de la tarjeta virtual es obligatorio',
-      );
-    }
-
-    const initialAmount = round2(Number(dto.initialAmount ?? 0));
-    if (!Number.isFinite(initialAmount) || initialAmount < 0) {
-      throw new BadRequestException('El monto inicial no puede ser negativo');
-    }
-
-    const user = await this.userRepository.findOneBy({ id: userId });
-    if (!user) {
-      throw new NotFoundException('Usuario no encontrado');
-    }
-
-    return await this.dataSource.transaction(async (manager) => {
-      const subAccounts = await this.ensurePrimarySubAccount(manager, user);
-      const subRepo = manager.getRepository(SubAccount);
-      const cardRepo = manager.getRepository(Card);
-
-      const totalDebitAvailable = round2(
-        subAccounts.reduce((acc, s) => acc + Number(s.realBalance), 0),
-      );
-
-      if (initialAmount > totalDebitAvailable) {
-        throw new BadRequestException(
-          `Fondos insuficientes en tu cuenta de débito. Disponible: $${totalDebitAvailable.toFixed(2)} MXN`,
-        );
-      }
-
-      // Deduct from subaccounts with positive balance (primary first)
-      if (initialAmount > 0) {
-        let remaining = initialAmount;
-        const ordered = [...subAccounts].sort(
-          (a, b) => Number(b.realBalance) - Number(a.realBalance),
-        );
-        for (const sub of ordered) {
-          if (remaining <= 0) break;
-          const avail = round2(Number(sub.realBalance));
-          if (avail <= 0) continue;
-          const deduction = round2(Math.min(avail, remaining));
-          sub.realBalance = round2(avail - deduction);
-          remaining = round2(remaining - deduction);
-          await subRepo.save(sub);
-        }
-      }
-
-      const newDebitBalance = round2(totalDebitAvailable - initialAmount);
-      await this.ensureDebitCard(manager, user, newDebitBalance);
-
-      const created = cardRepo.create({
-        category: CardCategory.VIRTUAL,
-        tier: CardTier.VIRTUAL,
-        productName: trimmedName,
-        cardNumber: generateCardNumber(CardCategory.VIRTUAL),
-        clabe: generateClabe(),
-        expirationDate: generateExpirationDate(3),
-        holderName: this.buildHolderName(user),
-        creditLimit: 0,
-        usedBalance: 0,
-        balance: initialAmount,
-        user: { id: userId } as User,
-      });
-
-      const saved = await cardRepo.save(created);
-      return {
-        message:
-          initialAmount > 0
-            ? `Tarjeta virtual "${saved.productName}" creada con $${initialAmount.toFixed(2)} MXN`
-            : `Tarjeta virtual "${saved.productName}" creada correctamente`,
-        card: this.enrichCard(saved),
-        debitBalance: newDebitBalance,
-      };
-    });
-  }
-
-  async deleteVirtualCard(id: string, userId: string) {
-    const user = await this.userRepository.findOneBy({ id: userId });
-    if (!user) {
-      throw new NotFoundException('Usuario no encontrado');
-    }
-
-    return await this.dataSource.transaction(async (manager) => {
-      const cardRepo = manager.getRepository(Card);
-      const subRepo = manager.getRepository(SubAccount);
-
-      const card = await cardRepo.findOne({
-        where: { id, user: { id: userId }, category: CardCategory.VIRTUAL },
-      });
-
-      if (!card) {
-        throw new NotFoundException('Tarjeta virtual no encontrada');
-      }
-
-      const refundAmount = round2(Math.max(0, Number(card.balance)));
-      const subAccounts = await this.ensurePrimarySubAccount(manager, user);
-
-      if (refundAmount > 0) {
-        const primarySub = subAccounts[0];
-        primarySub.realBalance = round2(
-          Number(primarySub.realBalance) + refundAmount,
-        );
-        await subRepo.save(primarySub);
-      }
-
-      const newDebitBalance = round2(
-        subAccounts.reduce((acc, s) => acc + Number(s.realBalance), 0),
-      );
-      await this.ensureDebitCard(manager, user, newDebitBalance);
-
-      card.balance = 0;
-      await cardRepo.save(card);
-      await cardRepo.softRemove(card);
-
-      return {
-        message:
-          refundAmount > 0
-            ? `Tarjeta virtual "${card.productName}" eliminada. Se reembolsaron $${refundAmount.toFixed(2)} MXN a tu cuenta de débito.`
-            : `Tarjeta virtual "${card.productName}" eliminada correctamente.`,
-        refundedAmount: refundAmount,
-        debitBalance: newDebitBalance,
+        card: this.enrichCard(saved, undefined, snapshot.totalCreditDebt),
       };
     });
   }

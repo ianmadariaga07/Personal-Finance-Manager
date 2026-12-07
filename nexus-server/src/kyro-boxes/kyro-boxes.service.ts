@@ -3,6 +3,11 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import {
+  Transaction,
+  TransactionType,
+} from '../transactions/entities/transaction.entity';
+import { syncUserCardsFromSubAccounts } from '../cards/utils/card-sync.utils';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { KyroBox, KyroBoxType } from './entities/kyro-box.entity';
@@ -263,6 +268,25 @@ export class KyroBoxesService {
       });
 
       const saved = await boxRepo.save(created);
+      let sourceSubAccount: SubAccount | null = null;
+
+      if (initialAmount > 0 && sourceSubAccount) {
+        const txRepo = manager.getRepository(Transaction);
+        const tx = txRepo.create({
+          amount: initialAmount,
+          type: TransactionType.EXPENSE,
+          isCreditCard: false,
+          concept: `Depósito inicial KyroBox: ${saved.name}`.slice(0, 64),
+          description: `Inversión inicial en ${saved.name} (${annualRate}% anual)`,
+          transactionDate: new Date(),
+          cardLabel: 'KyroBox',
+          destinationLabel: saved.name,
+          subAccount: sourceSubAccount,
+        });
+        await txRepo.save(tx);
+        await syncUserCardsFromSubAccounts(manager, userId);
+      }
+
       return this.enrichBox(saved);
     });
   }
@@ -319,6 +343,21 @@ export class KyroBoxesService {
 
       await subAccountRepo.save(subAccount);
       const savedBox = await boxRepo.save(box);
+
+      const txRepo = manager.getRepository(Transaction);
+      const tx = txRepo.create({
+        amount,
+        type: TransactionType.EXPENSE,
+        isCreditCard: false,
+        concept: `Depósito a KyroBox: ${savedBox.name}`.slice(0, 64),
+        description: `Ahorro transferido a ${savedBox.name}`,
+        transactionDate: new Date(),
+        cardLabel: 'KyroBox',
+        destinationLabel: savedBox.name,
+        subAccount,
+      });
+      await txRepo.save(tx);
+      await syncUserCardsFromSubAccounts(manager, userId);
 
       return {
         message: `Depósito de $${amount.toFixed(2)} MXN aplicado a ${savedBox.name}`,
@@ -383,6 +422,25 @@ export class KyroBoxesService {
 
       await subAccountRepo.save(subAccount);
       const savedBox = await boxRepo.save(box);
+
+      if (netAmount > 0) {
+        const txRepo = manager.getRepository(Transaction);
+        const tx = txRepo.create({
+          amount: netAmount,
+          type: TransactionType.INCOME,
+          isCreditCard: false,
+          concept: `Retiro de KyroBox: ${savedBox.name}`.slice(0, 64),
+          description: isEarlyWithdrawal
+              ? `Retiro anticipado de ${savedBox.name} (penalización 10%: -$${penaltyAmount.toFixed(2)} MXN)`
+              : `Retiro desde ${savedBox.name}`,
+          transactionDate: new Date(),
+          cardLabel: 'KyroBox',
+          destinationLabel: subAccount.name,
+          subAccount,
+        });
+        await txRepo.save(tx);
+      }
+      await syncUserCardsFromSubAccounts(manager, userId);
 
       return {
         message: isEarlyWithdrawal

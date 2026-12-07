@@ -1,7 +1,6 @@
 import {
   Body,
   Controller,
-  Delete,
   Get,
   Param,
   Patch,
@@ -14,7 +13,6 @@ import express from 'express';
 import { CardsService } from './cards.service';
 import { CreateCreditCardDto } from './dto/create-credit-card.dto';
 import { UpdateCreditLimitDto } from './dto/update-credit-limit.dto';
-import { CreateVirtualCardDto } from './dto/create-virtual-card.dto';
 
 @UseGuards(AuthGuard('jwt'))
 @Controller('cards')
@@ -29,8 +27,8 @@ export class CardsController {
 
   @Post('credit')
   createCreditCard(
-    @Body() dto: CreateCreditCardDto,
-    @Req() req: express.Request,
+      @Body() dto: CreateCreditCardDto,
+      @Req() req: express.Request,
   ) {
     const user = req.user as { userId: string; email: string };
     return this.cardsService.createOrConfigureCreditCard(dto, user.userId);
@@ -38,26 +36,11 @@ export class CardsController {
 
   @Patch('credit/:id/limit')
   updateCreditLimit(
-    @Param('id') id: string,
-    @Body() dto: UpdateCreditLimitDto,
-    @Req() req: express.Request,
+      @Param('id') id: string,
+      @Body() dto: UpdateCreditLimitDto,
+      @Req() req: express.Request,
   ) {
     const user = req.user as { userId: string; email: string };
     return this.cardsService.updateCreditLimit(id, dto, user.userId);
-  }
-
-  @Post('virtual')
-  createVirtualCard(
-    @Body() dto: CreateVirtualCardDto,
-    @Req() req: express.Request,
-  ) {
-    const user = req.user as { userId: string; email: string };
-    return this.cardsService.createVirtualCard(dto, user.userId);
-  }
-
-  @Delete('virtual/:id')
-  deleteVirtualCard(@Param('id') id: string, @Req() req: express.Request) {
-    const user = req.user as { userId: string; email: string };
-    return this.cardsService.deleteVirtualCard(id, user.userId);
   }
 }

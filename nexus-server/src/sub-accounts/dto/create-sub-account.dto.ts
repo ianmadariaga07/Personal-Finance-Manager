@@ -1,8 +1,10 @@
 import {
   IsNumber,
+  IsOptional,
   IsString,
   IsUUID,
   MaxLength,
+  Min,
   MinLength,
 } from 'class-validator';
 
@@ -11,11 +13,18 @@ export class CreateSubAccountDto {
   @MinLength(2)
   @MaxLength(40)
   name: string;
+
+  @IsOptional()
   @IsNumber()
-  realBalance: number;
+  realBalance?: number;
+
+  @IsOptional()
   @IsNumber()
-  creditCardDebt: number;
+  @Min(0)
+  creditCardDebt?: number;
+
+  @IsOptional()
   @IsUUID()
   @IsString()
-  userId: string;
+  userId?: string;
 }
