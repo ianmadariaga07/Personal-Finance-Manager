@@ -64,6 +64,13 @@ export class AuthService {
     });
   }
 
+  resetPassword(token: string, newPassword: string) {
+    return this.http.post<{ message: string }>(`${this.apiUrl}/reset-password`, {
+      token,
+      newPassword,
+    });
+  }
+
   register(payload: RegisterPayload) {
     return this.http.post<RegisterResponse>(`${this.apiUrl}/register`, payload);
   }

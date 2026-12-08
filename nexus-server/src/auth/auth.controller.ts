@@ -11,6 +11,7 @@ import express from 'express';
 import { CreateAuthDto } from './dto/auth-dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { CreateUserDto } from '../users/dto/create-user.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -84,5 +85,13 @@ export class AuthController {
       message:
         'Si el correo está registrado, recibirás instrucciones para restablecer tu conexión',
     };
+  }
+
+  @Post('reset-password')
+  async resetPassword(@Body() resetPasswordDto: ResetPasswordDto) {
+    return await this.authService.resetPassword(
+        resetPasswordDto.token,
+        resetPasswordDto.newPassword,
+    );
   }
 }

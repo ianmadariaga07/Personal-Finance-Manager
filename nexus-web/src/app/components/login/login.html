@@ -115,6 +115,82 @@
     </div>
   }
 
+  <!-- Modal de restablecimiento de contraseña (?resetToken=...) -->
+  @if (resetOpen()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/75 backdrop-blur-sm">
+      <div class="relative w-full max-w-md bg-surface border border-outline-variant rounded-xl p-8 shadow-2xl z-10" (click)="$event.stopPropagation()">
+        <div class="absolute top-0 left-0 w-full h-px bg-linear-to-r from-transparent via-primary/50 to-transparent"></div>
+
+        <div class="flex items-start justify-between mb-6">
+          <div>
+            <p class="font-label-sm text-label-sm text-on-surface-variant tracking-widest uppercase font-mono-tech">Seguridad // Nueva Clave</p>
+            <h3 class="font-headline-md text-headline-md font-bold text-primary font-mono-tech tracking-wider mt-1">RESTABLECER_CLAVE</h3>
+          </div>
+          <button type="button" (click)="closeResetPassword()" class="text-on-surface-variant hover:text-primary transition-colors cursor-pointer" aria-label="Cerrar">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+
+        <p class="font-label-md text-label-md text-on-surface-variant mb-6">
+          Define una nueva contraseña para tu cuenta Kyro. Este enlace es de un solo uso y caduca en 15 minutos.
+        </p>
+
+        <form [formGroup]="resetForm" (ngSubmit)="submitResetPassword()" class="space-y-5">
+          <div class="group">
+            <label class="block font-label-md text-label-md text-on-surface-variant mb-2 font-mono-tech uppercase tracking-wide group-focus-within:text-primary transition-colors" for="reset-new-password">NUEVA_CLAVE</label>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-primary transition-colors text-lg">lock_reset</span>
+              <input
+                formControlName="newPassword"
+                id="reset-new-password"
+                placeholder="Mínimo 6 caracteres"
+                [type]="isResetPasswordVisible() ? 'text' : 'password'"
+                maxlength="50"
+                class="w-full bg-background border border-outline-variant py-3 pl-10 pr-10 text-on-surface font-mono-tech focus:border-primary outline-none focus:ring-0 transition-colors rounded placeholder:text-on-surface-variant/30" />
+              <button type="button" (click)="toggleResetPasswordVisibility()" class="cursor-pointer">
+                @if (isResetPasswordVisible()) {
+                  <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary transition-colors text-lg">visibility_off</span>
+                } @else {
+                  <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary transition-colors text-lg">visibility</span>
+                }
+              </button>
+            </div>
+            @if (resetForm.controls.newPassword.touched && resetForm.controls.newPassword.invalid) {
+              <p class="mt-2 text-xs text-primary font-mono-tech">Ingresa al menos 6 caracteres.</p>
+            }
+          </div>
+
+          <div class="group">
+            <label class="block font-label-md text-label-md text-on-surface-variant mb-2 font-mono-tech uppercase tracking-wide group-focus-within:text-primary transition-colors" for="reset-confirm-password">CONFIRMAR_CLAVE</label>
+            <div class="relative">
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant group-focus-within:text-primary transition-colors text-lg">verified_user</span>
+              <input
+                formControlName="confirmPassword"
+                id="reset-confirm-password"
+                placeholder="Repite tu nueva contraseña"
+                [type]="isResetPasswordVisible() ? 'text' : 'password'"
+                maxlength="50"
+                class="w-full bg-background border border-outline-variant py-3 pl-10 pr-4 text-on-surface font-mono-tech focus:border-primary outline-none focus:ring-0 transition-colors rounded placeholder:text-on-surface-variant/30" />
+            </div>
+          </div>
+
+          @if (resetError()) {
+            <div class="border border-primary/50 bg-primary/10 rounded p-3 text-sm text-on-surface font-mono-tech">{{ resetError() }}</div>
+          }
+
+          <div class="flex gap-3 pt-2">
+            <button type="button" (click)="closeResetPassword()" class="flex-1 py-3 border border-outline-variant text-on-surface-variant font-mono-tech font-bold rounded tracking-widest uppercase hover:border-primary hover:text-primary transition-colors cursor-pointer">
+              Cancelar
+            </button>
+            <button type="submit" [disabled]="resetLoading()" class="flex-1 py-3 border border-primary text-primary font-mono-tech font-bold rounded tracking-widest uppercase hover:bg-primary-container/30 transition-colors disabled:opacity-50 cursor-pointer">
+              @if (resetLoading()) { GUARDANDO... } @else { ACTUALIZAR }
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
   <!-- Footer -->
   <div class="mt-12 z-10 text-center font-mono-tech font-label-sm text-label-sm text-on-surface-variant/50 tracking-widest">
     <p>SYSTEM TERMINAL v1.0.4 <span class="text-primary/70 mx-2">//</span> SECURE CONNECTION <span class="text-primary/70 mx-2">//</span> KYRO</p>

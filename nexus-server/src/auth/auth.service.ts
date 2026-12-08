@@ -114,8 +114,9 @@ export class AuthService {
   }
 
   async forgotPassword(email: string) {
+    const normalizedEmail = email.trim().toLowerCase();
     const user = await this.userRepository.findOne({
-      where: { email },
+      where: { email: normalizedEmail },
       select: ['id', 'email', 'password', 'name'],
     });
 
@@ -131,24 +132,84 @@ export class AuthService {
 
     const frontendUrl = (process.env.FRONTEND_URL ?? 'http://localhost:4200')
         .split(',')[0]
-        .trim();
+        .trim()
+        .replace(/\/+$/, '');
     const resetUrl = `${frontendUrl}/login?resetToken=${encodeURIComponent(token)}`;
 
-    try {
-      await this.mailService.sendPasswordReset({
-        to: user.email,
-        recipientName: user.name || user.email,
-        resetUrl,
-        token,
-        expiresInMinutes: 15,
-      });
-    } catch (error) {
-      this.logger.error(
-          `No se pudo enviar el correo de recuperación a ${user.email}`,
-          error instanceof Error ? error.stack : String(error),
+    // Envío asíncrono en segundo plano: nunca bloquea ni rompe la respuesta HTTP
+    void this.mailService
+        .sendPasswordReset({
+          to: user.email,
+          recipientName: user.name || user.email,
+          resetUrl,
+          token,
+          expiresInMinutes: 15,
+        })
+        .catch((error: unknown) => {
+          this.logger.error(
+              `No se pudo enviar el correo de recuperación a ${user.email}`,
+              error instanceof Error ? error.stack : String(error),
+          );
+        });
+
+    return token;
+  }
+
+  async resetPassword(token: string, newPassword: string) {
+    const cleanToken = token?.trim();
+    if (!cleanToken) {
+      throw new BadRequestException('Enlace de recuperación inválido.');
+    }
+
+    const decoded = this.jwtService.decode(cleanToken) as {
+      sub?: string;
+      email?: string;
+      purpose?: string;
+    } | null;
+
+    if (!decoded?.sub || decoded.purpose !== 'reset-password') {
+      throw new BadRequestException(
+          'El enlace de recuperación es inválido o está corrupto.',
       );
     }
 
-    return token;
+    const user = await this.userRepository.findOne({
+      where: { id: decoded.sub },
+      select: ['id', 'email', 'password', 'name'],
+    });
+
+    if (!user) {
+      throw new BadRequestException(
+          'El enlace de recuperación es inválido o ha expirado.',
+      );
+    }
+
+    try {
+      const verified = this.jwtService.verify<{
+        sub: string;
+        email: string;
+        purpose: string;
+      }>(cleanToken, {
+        secret: `${process.env.JWT_SECRET}${user.password}`,
+      });
+
+      if (verified.purpose !== 'reset-password' || verified.sub !== user.id) {
+        throw new BadRequestException('Token de recuperación no válido.');
+      }
+    } catch {
+      throw new BadRequestException(
+          'El enlace de recuperación ya expiró o ya fue utilizado. Solicita uno nuevo.',
+      );
+    }
+
+    const hashedPassword = await argon2.hash(newPassword);
+    await this.userRepository.update(user.id, { password: hashedPassword });
+
+    this.logger.log(`Contraseña restablecida correctamente para ${user.email}`);
+
+    return {
+      message:
+          'Tu contraseña se actualizó correctamente. Ya puedes iniciar sesión.',
+    };
   }
 }
