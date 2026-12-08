@@ -132,6 +132,7 @@ export class TransactionList implements OnInit {
   public selectedCategoryFilter = signal<CategoryFilter>('ALL');
   public selectedPeriodFilter = signal<PeriodFilter>('ALL');
   public rowsPerPage = signal<number>(10);
+  public tableFirst = signal<number>(0);
   public isDetailModalVisible = signal<boolean>(false);
   public selectedTransactionDetail = signal<Transaction | null>(null);
 
@@ -303,29 +304,47 @@ export class TransactionList implements OnInit {
     });
   });
 
-  public filteredIncomeTotal = computed(() =>
-    this.filteredTransactions()
-      .filter((tx) => tx.type === TransactionType.INCOME)
-      .reduce((acc, tx) => acc + Number(tx.amount), 0),
-  );
+  public filteredIncomeTotal = computed(() => {
+    const includeKyroBox = this.selectedCategoryFilter() === 'KYROBOX';
+    return this.filteredTransactions()
+      .filter(
+        (tx) =>
+          tx.type === TransactionType.INCOME &&
+          (includeKyroBox || !this.isKyroBoxTransaction(tx)),
+      )
+      .reduce((acc, tx) => acc + Number(tx.amount), 0);
+  });
 
-  public filteredExpenseTotal = computed(() =>
-    this.filteredTransactions()
-      .filter((tx) => tx.type === TransactionType.EXPENSE)
-      .reduce((acc, tx) => acc + Number(tx.amount), 0),
-  );
+  public filteredExpenseTotal = computed(() => {
+    const includeKyroBox = this.selectedCategoryFilter() === 'KYROBOX';
+    return this.filteredTransactions()
+      .filter(
+        (tx) =>
+          tx.type === TransactionType.EXPENSE &&
+          (includeKyroBox || !this.isKyroBoxTransaction(tx)),
+      )
+      .reduce((acc, tx) => acc + Number(tx.amount), 0);
+  });
+
+
+
+  public resetTablePage() {
+    this.tableFirst.set(0);
+  }
 
   public clearTableFilters() {
     this.searchTerm.set('');
     this.selectedSubAccountFilter.set('ALL');
     this.selectedCategoryFilter.set('ALL');
     this.selectedPeriodFilter.set('ALL');
+    this.tableFirst.set(0);
   }
 
   public onRowsPerPageChange(value: number | string) {
     const parsed = Number(value);
     if ([5, 10, 15, 25].includes(parsed)) {
       this.rowsPerPage.set(parsed);
+      this.tableFirst.set(0);
     }
   }
 
@@ -523,4 +542,6 @@ export class TransactionList implements OnInit {
       },
     });
   }
+
+
 }

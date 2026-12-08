@@ -233,6 +233,8 @@ export class KyroBoxesService {
         }
       }
 
+      let sourceSubAccount: SubAccount | null = null;
+
       if (initialAmount > 0 && dto.subAccountId) {
         const subAccount = await subAccountRepo.findOne({
           where: { id: dto.subAccountId, user: { id: userId } },
@@ -243,11 +245,11 @@ export class KyroBoxesService {
         const available = round2(Number(subAccount.realBalance));
         if (available < initialAmount) {
           throw new BadRequestException(
-            `Fondos insuficientes en ${subAccount.name}. Disponible: $${available.toFixed(2)} MXN`,
+              `Fondos insuficientes en ${subAccount.name}. Disponible: $${available.toFixed(2)} MXN`,
           );
         }
         subAccount.realBalance = round2(available - initialAmount);
-        await subAccountRepo.save(subAccount);
+        sourceSubAccount = await subAccountRepo.save(subAccount);
       }
 
       const baseRate = this.getBaseRate(dto.type);
@@ -268,7 +270,6 @@ export class KyroBoxesService {
       });
 
       const saved = await boxRepo.save(created);
-      let sourceSubAccount: SubAccount | null = null;
 
       if (initialAmount > 0 && sourceSubAccount) {
         const txRepo = manager.getRepository(Transaction);

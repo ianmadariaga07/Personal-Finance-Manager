@@ -494,7 +494,7 @@
                 type="text"
                 name="txSearch"
                 [ngModel]="searchTerm()"
-                (ngModelChange)="searchTerm.set($event)"
+                (ngModelChange)="searchTerm.set($event); resetTablePage()"
                 placeholder="Buscar concepto, nota, subcuenta o destino..."
                 class="w-full bg-surface-bright border border-outline-variant focus:border-primary outline-none rounded-lg text-xs text-on-surface pl-10 pr-8 py-2.5" />
               @if (searchTerm()) {
@@ -513,7 +513,7 @@
               <select
                 name="txSubFilter"
                 [ngModel]="selectedSubAccountFilter()"
-                (ngModelChange)="selectedSubAccountFilter.set($event)"
+                (ngModelChange)="selectedSubAccountFilter.set($event); resetTablePage()"
                 class="w-full bg-surface-bright border border-outline-variant focus:border-primary outline-none rounded-lg text-xs text-on-surface px-3 py-2.5 cursor-pointer">
                 <option value="ALL">Todas las subcuentas</option>
                 @for (sub of subAccounts(); track sub.id) {
@@ -527,7 +527,7 @@
               <select
                 name="txCatFilter"
                 [ngModel]="selectedCategoryFilter()"
-                (ngModelChange)="selectedCategoryFilter.set($event)"
+                (ngModelChange)="selectedCategoryFilter.set($event); resetTablePage()"
                 class="w-full bg-surface-bright border border-outline-variant focus:border-primary outline-none rounded-lg text-xs text-on-surface px-3 py-2.5 cursor-pointer">
                 <option value="ALL">Todas las categorías</option>
                 <option value="INCOME">Ingresos</option>
@@ -544,7 +544,7 @@
               <select
                 name="txPeriodFilter"
                 [ngModel]="selectedPeriodFilter()"
-                (ngModelChange)="selectedPeriodFilter.set($event)"
+                (ngModelChange)="selectedPeriodFilter.set($event); resetTablePage()"
                 class="w-full bg-surface-bright border border-outline-variant focus:border-primary outline-none rounded-lg text-xs text-on-surface px-3 py-2.5 cursor-pointer">
                 <option value="ALL">Todo el historial</option>
                 <option value="TODAY">Hoy</option>
@@ -558,7 +558,7 @@
               <select
                 name="txRowsPerPage"
                 [ngModel]="rowsPerPage()"
-                (ngModelChange)="onRowsPerPageChange($event)"
+                (ngModelChange)="onRowsPerPageChange($event); resetTablePage()"
                 title="Movimientos por página"
                 class="flex-1 bg-surface-bright border border-outline-variant focus:border-primary outline-none rounded-lg text-xs text-on-surface px-3 py-2.5 cursor-pointer">
                 <option [ngValue]="5">5 / pág</option>
@@ -586,6 +586,8 @@
             class="w-full text-left border-collapse"
             [paginator]="true"
             [rows]="rowsPerPage()"
+            [first]="tableFirst()"
+            (firstChange)="tableFirst.set($event)"
             [showCurrentPageReport]="true"
             [sortOrder]="-1"
             sortField="transactionDate"
