@@ -1,6 +1,7 @@
 import { Component, OnInit, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { Analytics } from '../analytics/analytics';
 
 import {
   Transaction,
@@ -50,6 +51,7 @@ type NavSection = 'dashboard' | 'cards' | 'kyroboxes' | 'analytics' | 'calendar'
     CardsView,
     CardDetailsModal,
     KyroLogo,
+    Analytics,
   ],
   providers: [],
   templateUrl: './transaction-list.html',
