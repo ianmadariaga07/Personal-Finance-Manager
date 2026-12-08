@@ -744,16 +744,15 @@
         (balancesChanged)="onBoxesBalancesChanged()">
       </app-kyro-boxes>
     } @else if (activeSection() === 'analytics') {
-      <div class="bg-surface rounded-2xl border border-outline-variant p-10 text-center space-y-3">
-        <span class="material-symbols-outlined text-5xl text-primary">analytics</span>
-        <h3 class="text-xl font-bold text-on-surface">Analítica Patrimonial Kyro</h3>
-        <p class="text-sm text-on-surface-variant max-w-md mx-auto">
-          Gestionas {{ transactions().length }} movimientos, {{ subAccounts().length }} subcuentas y {{ kyroBoxes().length }} KyroBoxes con un Total Real disponible de {{ globalRealBalance() | currency:'MXN' }} (Total App: {{ globalTotalApp() | currency:'MXN' }}).
-        </p>
-        <button type="button" (click)="selectSection('dashboard')" class="mt-2 px-5 py-2.5 rounded-lg border border-primary text-primary text-xs font-bold uppercase tracking-wider hover:bg-primary/10 cursor-pointer">
-          Volver al Dashboard
-        </button>
-      </div>
+      <app-analytics
+        [transactions]="transactions()"
+        [subAccounts]="subAccounts()"
+        [kyroBoxes]="kyroBoxes()"
+        [kyroBoxesSummary]="kyroBoxesSummary()"
+        [globalRealBalance]="globalRealBalance()"
+        [globalCreditDebt]="globalCreditDebt()"
+        [globalTotalApp]="globalTotalApp()">
+      </app-analytics>
     } @else if (activeSection() === 'calendar') {
       <div class="bg-surface rounded-2xl border border-outline-variant p-10 text-center space-y-3">
         <span class="material-symbols-outlined text-5xl text-secondary">event</span>

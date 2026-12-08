@@ -5,12 +5,11 @@ import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MessageService } from 'primeng/api';
 import { AuthService } from '../../services/auth';
-import { KyroLogo } from '../kyro-logo/kyro-logo';
 import { extractBackendError } from '../../utils/currency.utils';
 
 @Component({
   selector: 'app-login',
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, KyroLogo],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink],
   providers: [],
   templateUrl: './login.html',
   styleUrl: './login.css',

@@ -1,6 +1,7 @@
 import { Component, OnInit, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { Analytics } from '../analytics/analytics';
 import { FormsModule } from '@angular/forms';
 import { Dialog } from 'primeng/dialog';
 
@@ -63,6 +64,7 @@ type PeriodFilter = 'ALL' | 'TODAY' | '7D' | 'MONTH';
     CardsView,
     CardDetailsModal,
     KyroLogo,
+    Analytics,
   ],
   providers: [],
   templateUrl: './transaction-list.html',
@@ -500,12 +502,12 @@ export class TransactionList implements OnInit {
   public exportExcel() {
     this.reportService.downloadExcel().subscribe({
       next: (file: Blob) => {
-        const url = window.URL.createObjectURL(file);
+        const url = URL.createObjectURL(file);
         const link = document.createElement('a');
         link.href = url;
         link.download = 'reporte-kyro.xlsx';
         link.click();
-        window.URL.revokeObjectURL(url);
+        URL.revokeObjectURL(url);
         this.messageService.add({
           severity: 'success',
           summary: 'Reporte generado',
