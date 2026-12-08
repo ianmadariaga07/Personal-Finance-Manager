@@ -6,7 +6,7 @@ import {isDevMode} from '@angular/core';
 
 //ANALITICAS DE VERCEL
 inject({
-  mode: isDevMode ? 'development' : 'production'
+  mode: isDevMode() ? 'development' : 'production'
 });
 
 bootstrapApplication(App, appConfig)
