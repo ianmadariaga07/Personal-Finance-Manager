@@ -82,7 +82,10 @@ export class Analytics {
 
   public totalIncome = computed(() => {
     return this.filteredTransactions()
-      .filter((tx) => tx.type === TransactionType.INCOME)
+      .filter(
+        (tx) =>
+          tx.type === TransactionType.INCOME && tx.cardLabel !== 'KyroBox',
+      )
       .reduce((acc, tx) => acc + Number(tx.amount || 0), 0);
   });
 
