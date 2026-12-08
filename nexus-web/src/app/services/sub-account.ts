@@ -29,7 +29,14 @@ export class SubAccountService {
     return this.http.patch<SubAccount>(`${this.apiUrl}/${id}`, payload);
   }
 
-  deleteSubAccount(id: string) {
-    return this.http.delete<SubAccount>(`${this.apiUrl}/${id}`);
+  deleteSubAccount(id: string, targetSubAccountId?: string) {
+    const options = targetSubAccountId
+      ? { params: { targetSubAccountId } }
+      : {};
+    return this.http.delete<{
+      message: string;
+      mode: 'transfer' | 'discard';
+      targetSubAccountName?: string;
+    }>(`${this.apiUrl}/${id}`, options);
   }
 }

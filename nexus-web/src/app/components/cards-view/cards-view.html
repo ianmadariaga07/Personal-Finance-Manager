@@ -482,28 +482,115 @@
   [modal]="true"
   [draggable]="false"
   [showHeader]="false"
-  [style]="{ width: '100%', maxWidth: '480px' }"
+  [style]="{ width: '100%', maxWidth: '540px' }"
   styleClass="bg-surface border border-outline-variant shadow-2xl rounded-2xl overflow-hidden p-0 m-4">
   @if (subAccountToDelete(); as acc) {
     <div class="bg-background p-6 md:p-8 space-y-5">
-      <div class="flex items-start gap-3 border-b border-outline-variant pb-4">
-        <div class="w-11 h-11 rounded-xl bg-primary-container text-primary flex items-center justify-center shrink-0">
-          <span class="material-symbols-outlined">delete_forever</span>
+      <div class="flex items-start justify-between gap-3 border-b border-outline-variant pb-4">
+        <div class="flex items-start gap-3">
+          <div class="w-11 h-11 rounded-xl bg-primary-container text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined">delete_forever</span>
+          </div>
+          <div>
+            <span class="text-xs font-mono-tech uppercase tracking-widest text-primary">Eliminar Subcuenta</span>
+            <h3 class="text-xl font-bold text-on-surface mt-0.5">¿Qué quieres hacer con "{{ acc.name }}"?</h3>
+          </div>
         </div>
+        <button
+          type="button"
+          (click)="deleteSubAccountModalVisible.set(false); subAccountToDelete.set(null)"
+          class="w-9 h-9 rounded-full hover:bg-surface-variant flex items-center justify-center text-on-surface-variant hover:text-on-surface cursor-pointer shrink-0">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <!-- Resumen de saldos actuales de la subcuenta -->
+      <div class="grid grid-cols-2 gap-3 rounded-xl bg-surface border border-outline-variant p-4">
         <div>
-          <span class="text-xs font-mono-tech uppercase tracking-widest text-primary">Eliminar Subcuenta</span>
-          <h3 class="text-xl font-bold text-on-surface mt-0.5">¿Eliminar "{{ acc.name }}"?</h3>
+          <p class="text-[11px] uppercase tracking-wider text-on-surface-variant">Disponible real</p>
+          <p
+            class="text-lg font-bold mt-0.5"
+            [ngClass]="acc.realBalance < 0 ? 'text-primary' : 'text-emerald-400'">
+            {{ acc.realBalance | currency:'MXN' }}
+          </p>
+        </div>
+        <div class="text-right">
+          <p class="text-[11px] uppercase tracking-wider text-on-surface-variant">Deuda crédito</p>
+          <p
+            class="text-lg font-bold mt-0.5"
+            [ngClass]="acc.creditCardDebt > 0 ? 'text-primary' : 'text-on-surface-variant'">
+            {{ acc.creditCardDebt | currency:'MXN' }}
+          </p>
         </div>
       </div>
 
-      <p class="text-sm text-on-surface-variant leading-relaxed">
-        @if (acc.creditCardDebt > 0) {
-          Esta subcuenta tiene una deuda de crédito pendiente de <strong class="text-primary">{{ acc.creditCardDebt | currency:'MXN' }}</strong>.
-            Liquida la deuda primero antes de eliminarla.
-        } @else {
-          Al eliminar esta subcuenta, su saldo disponible actual (<strong>{{ acc.realBalance | currency:'MXN' }}</strong>) dejará de sumarse a tu Total Real y a tu Total App.
+      <!-- Selección de los 2 caminos -->
+      <div class="space-y-3">
+        <!-- Opción 1: Transferir todo a otra subcuenta -->
+        <button
+          type="button"
+          (click)="setDeleteMode('transfer')"
+          class="w-full p-4 rounded-xl border text-left transition-all cursor-pointer flex items-start gap-3"
+          [ngClass]="deleteMode() === 'transfer'
+            ? 'bg-emerald-500/10 border-emerald-400 ring-1 ring-emerald-400/40'
+            : 'bg-surface border-outline-variant hover:border-emerald-400/50'">
+          <span class="material-symbols-outlined text-emerald-400 mt-0.5">swap_horiz</span>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <p class="text-sm font-bold text-on-surface">Transferir saldo, deuda e historial</p>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 uppercase">
+                Recomendado
+              </span>
+            </div>
+            <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">
+              Mueve el dinero disponible, cualquier deuda de TDC y todos los movimientos de "{{ acc.name }}" a otra subcuenta sin alterar tus totales globales.
+            </p>
+          </div>
+        </button>
+
+        @if (deleteMode() === 'transfer') {
+          <div class="pl-2 space-y-1.5">
+            <label class="text-xs text-on-surface-variant uppercase tracking-wider font-semibold block">
+              Subcuenta destino *
+            </label>
+            <select
+              name="deleteTargetSub"
+              [ngModel]="deleteTargetSubAccountId()"
+              (ngModelChange)="deleteTargetSubAccountId.set($event)"
+              class="w-full bg-surface-bright border border-emerald-500/50 focus:border-emerald-400 outline-none rounded-lg text-sm text-on-surface px-4 py-2.5 cursor-pointer">
+              @for (other of otherSubAccounts(); track other.id) {
+                <option [value]="other.id">
+                  {{ other.name }} (Disponible: {{ other.realBalance | currency:'MXN' }})
+                </option>
+              }
+            </select>
+          </div>
         }
-      </p>
+
+        <!-- Opción 2: Eliminar saldo e historial -->
+        <button
+          type="button"
+          (click)="setDeleteMode('discard')"
+          [disabled]="acc.creditCardDebt > 0"
+          class="w-full p-4 rounded-xl border text-left transition-all flex items-start gap-3 disabled:opacity-45 disabled:cursor-not-allowed"
+          [ngClass]="acc.creditCardDebt > 0
+            ? 'bg-surface/50 border-outline-variant'
+            : deleteMode() === 'discard'
+              ? 'bg-primary-container/25 border-primary ring-1 ring-primary/40 cursor-pointer'
+              : 'bg-surface border-outline-variant hover:border-primary/50 cursor-pointer'">
+          <span class="material-symbols-outlined text-primary mt-0.5">warning</span>
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-bold text-on-surface">Eliminar saldo e historial permanentemente</p>
+            <p class="text-xs text-on-surface-variant mt-1 leading-relaxed">
+              @if (acc.creditCardDebt > 0) {
+                Bloqueado: esta subcuenta tiene una deuda activa en TDC de <strong class="text-primary">{{ acc.creditCardDebt | currency:'MXN' }}</strong>. Usa la opción de transferir o liquida la deuda primero.
+              } @else {
+                Borra la subcuenta junto con sus movimientos y descuenta sus <strong>{{ acc.realBalance | currency:'MXN' }}</strong> de tu Total Real y Total App.
+              }
+            </p>
+          </div>
+        </button>
+      </div>
 
       <div class="flex justify-end gap-3 pt-2 border-t border-outline-variant">
         <button
@@ -515,9 +602,18 @@
         <button
           type="button"
           (click)="confirmDeleteSubAccount()"
-          [disabled]="isSubmitting() || acc.creditCardDebt > 0"
-          class="px-5 py-2.5 rounded-lg bg-primary text-on-primary text-xs font-bold uppercase tracking-wider hover:opacity-90 transition-all cursor-pointer disabled:opacity-50">
-          {{ isSubmitting() ? 'Eliminando...' : 'Confirmar Eliminación' }}
+          [disabled]="isSubmitting() || (deleteMode() === 'transfer' && !deleteTargetSubAccountId()) || (deleteMode() === 'discard' && acc.creditCardDebt > 0)"
+          class="px-5 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+          [ngClass]="deleteMode() === 'transfer'
+            ? 'bg-emerald-500 text-black hover:bg-emerald-400'
+            : 'bg-primary text-on-primary hover:opacity-90'">
+          @if (isSubmitting()) {
+            Procesando...
+          } @else if (deleteMode() === 'transfer') {
+            Transferir y Eliminar
+          } @else {
+            Descartar y Eliminar
+          }
         </button>
       </div>
     </div>

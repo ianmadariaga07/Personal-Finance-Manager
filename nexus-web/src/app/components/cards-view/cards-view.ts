@@ -101,6 +101,12 @@ export class CardsView implements OnInit {
   // Modal de confirmación para eliminar subcuenta
   public deleteSubAccountModalVisible = signal(false);
   public subAccountToDelete = signal<SubAccount | null>(null);
+  public deleteMode = signal<'transfer' | 'discard'>('transfer');
+  public deleteTargetSubAccountId = signal<string>('');
+  public otherSubAccounts = computed(() => {
+    const current = this.subAccountToDelete();
+    return this.subAccounts().filter((s) => s.id !== current?.id);
+  });
   // Modal para renombrar subcuenta
   public editSubAccountModalVisible = signal(false);
   public subAccountToEdit = signal<SubAccount | null>(null);
@@ -355,16 +361,56 @@ export class CardsView implements OnInit {
   public requestDeleteSubAccount(account: SubAccount, event: Event) {
     event.stopPropagation();
     this.subAccountToDelete.set(account);
+    const others = this.subAccounts().filter((s) => s.id !== account.id);
+    this.deleteMode.set('transfer');
+    this.deleteTargetSubAccountId.set(others[0]?.id ?? '');
     this.deleteSubAccountModalVisible.set(true);
+  }
+
+  public setDeleteMode(mode: 'transfer' | 'discard') {
+    const acc = this.subAccountToDelete();
+    if (mode === 'discard' && acc && Number(acc.creditCardDebt) > 0) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Deuda activa en crédito',
+        detail:
+          'No puedes descartar una subcuenta con deuda pendiente. Transfiérela a otra subcuenta o liquídala primero.',
+      });
+      return;
+    }
+    this.deleteMode.set(mode);
   }
 
   public confirmDeleteSubAccount() {
     const account = this.subAccountToDelete();
     if (!account?.id || this.isSubmitting()) return;
 
+    const mode = this.deleteMode();
+    const targetId =
+      mode === 'transfer' ? this.deleteTargetSubAccountId().trim() : undefined;
+
+    if (mode === 'transfer' && !targetId) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Selecciona un destino',
+        detail: 'Elige la subcuenta que recibirá el saldo y el historial.',
+      });
+      return;
+    }
+
+    if (mode === 'discard' && Number(account.creditCardDebt) > 0) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Deuda activa en crédito',
+        detail:
+          'Transfiere esta subcuenta a otra o liquida su deuda antes de descartarla.',
+      });
+      return;
+    }
+
     this.isSubmitting.set(true);
-    this.subAccountService.deleteSubAccount(account.id).subscribe({
-      next: () => {
+    this.subAccountService.deleteSubAccount(account.id, targetId).subscribe({
+      next: (res) => {
         this.isSubmitting.set(false);
         this.deleteSubAccountModalVisible.set(false);
         this.subAccountToDelete.set(null);
@@ -373,7 +419,8 @@ export class CardsView implements OnInit {
         this.messageService.add({
           severity: 'success',
           summary: 'Subcuenta eliminada',
-          detail: `"${account.name}" eliminada y totales actualizados.`,
+          detail:
+            res?.message || `"${account.name}" eliminada y totales actualizados.`,
         });
       },
       error: (err: HttpErrorResponse) => {

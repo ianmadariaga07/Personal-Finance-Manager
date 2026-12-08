@@ -6,6 +6,7 @@ import {
   Patch,
   Param,
   Delete,
+  Query,
   UseGuards,
   Req,
 } from '@nestjs/common';
@@ -53,8 +54,12 @@ export class SubAccountsController {
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string, @Req() req: express.Request) {
+  remove(
+      @Param('id') id: string,
+      @Req() req: express.Request,
+      @Query('targetSubAccountId') targetSubAccountId?: string,
+  ) {
     const user = req.user as { userId: string; email: string };
-    return this.subAccountsService.remove(id, user.userId);
+    return this.subAccountsService.remove(id, user.userId, targetSubAccountId);
   }
 }
