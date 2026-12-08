@@ -81,6 +81,12 @@ export class MailService implements OnModuleInit {
     text: string;
     kind: string;
   }) {
+    if (/@(test|example|kyro)\.(com|local)$/i.test(payload.to.trim())) {
+      this.logger.debug(
+          `Envío SMTP omitido para correo de prueba: ${payload.to}`,
+      );
+      return null;
+    }
     const info = await this.mailerService.sendMail({
       to: payload.to,
       subject: payload.subject,
