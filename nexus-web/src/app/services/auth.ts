@@ -1,8 +1,10 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { tap } from 'rxjs/operators';
+import { catchError, map, tap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { User } from '../interfaces/user.interface';
+import { Observable, of } from 'rxjs';
+
 
 export interface LoginResponse {
   message: string;
@@ -48,6 +50,25 @@ export class AuthService {
           }
         })
       );
+  }
+
+  checkSession(): Observable<boolean> {
+    if (this.isLoggedIn()) {
+      return of(true);
+    }
+
+    return this.http.get<User>(`${environment.apiUrl}/users/me`).pipe(
+      tap((user) => {
+        this.currentUser.set(user);
+        this.isLoggedIn.set(true);
+      }),
+      map(() => true),
+      catchError(() => {
+        this.currentUser.set(null);
+        this.isLoggedIn.set(false);
+        return of(false);
+      }),
+    );
   }
 
   logout() {

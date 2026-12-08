@@ -461,17 +461,131 @@
 
       <!-- MOVIMIENTOS RECIENTES TABLE -->
       <div class="bg-surface rounded-xl shadow-sm border border-outline-variant overflow-hidden mt-8">
-        <div class="p-6 border-b border-outline-variant flex justify-between items-center">
-          <h3 class="text-xl text-on-surface font-bold" style="font-family: 'Hanken Grotesk', sans-serif;">Movimientos Recientes</h3>
-          <span class="text-xs font-mono-tech text-on-surface-variant">{{ transactions().length }} registros</span>
+        <!-- Encabezado y resumen dinámico -->
+        <div class="p-6 border-b border-outline-variant space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-xl text-on-surface font-bold" style="font-family: 'Hanken Grotesk', sans-serif;">
+                Movimientos Recientes
+              </h3>
+              <p class="text-xs text-on-surface-variant mt-0.5">
+                Mostrando {{ filteredTransactions().length }} de {{ transactions().length }} registros
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 text-xs font-mono-tech">
+              <span class="px-2.5 py-1 rounded-lg bg-secondary-container/40 text-secondary border border-secondary/25">
+                Ingresos: +{{ filteredIncomeTotal() | currency:'MXN' }}
+              </span>
+              <span class="px-2.5 py-1 rounded-lg bg-primary-container/40 text-primary border border-primary/25">
+                Gastos: -{{ filteredExpenseTotal() | currency:'MXN' }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Barra de búsqueda, filtros y filas por página -->
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-3 pt-1">
+            <!-- Buscador -->
+            <div class="relative xl:col-span-4">
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">
+                search
+              </span>
+              <input
+                type="text"
+                name="txSearch"
+                [ngModel]="searchTerm()"
+                (ngModelChange)="searchTerm.set($event)"
+                placeholder="Buscar concepto, nota, subcuenta o destino..."
+                class="w-full bg-surface-bright border border-outline-variant focus:border-primary outline-none rounded-lg text-xs text-on-surface pl-10 pr-8 py-2.5" />
+              @if (searchTerm()) {
+                <button
+                  type="button"
+                  (click)="searchTerm.set('')"
+                  title="Borrar búsqueda"
+                  class="absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary cursor-pointer">
+                  <span class="material-symbols-outlined text-base">close</span>
+                </button>
+              }
+            </div>
+
+            <!-- Filtro Subcuenta -->
+            <div class="xl:col-span-2">
+              <select
+                name="txSubFilter"
+                [ngModel]="selectedSubAccountFilter()"
+                (ngModelChange)="selectedSubAccountFilter.set($event)"
+                class="w-full bg-surface-bright border border-outline-variant focus:border-primary outline-none rounded-lg text-xs text-on-surface px-3 py-2.5 cursor-pointer">
+                <option value="ALL">Todas las subcuentas</option>
+                @for (sub of subAccounts(); track sub.id) {
+                  <option [value]="sub.id">{{ sub.name }}</option>
+                }
+              </select>
+            </div>
+
+            <!-- Filtro Categoría -->
+            <div class="xl:col-span-2">
+              <select
+                name="txCatFilter"
+                [ngModel]="selectedCategoryFilter()"
+                (ngModelChange)="selectedCategoryFilter.set($event)"
+                class="w-full bg-surface-bright border border-outline-variant focus:border-primary outline-none rounded-lg text-xs text-on-surface px-3 py-2.5 cursor-pointer">
+                <option value="ALL">Todas las categorías</option>
+                <option value="INCOME">Ingresos</option>
+                <option value="DEBIT">Gastos Débito</option>
+                <option value="CREDIT">Gastos Crédito</option>
+                <option value="PAYMENT">Pago a Tarjeta</option>
+                <option value="P2P">Transferencias Kyro</option>
+                <option value="KYROBOX">KyroBox</option>
+              </select>
+            </div>
+
+            <!-- Filtro Período -->
+            <div class="xl:col-span-2">
+              <select
+                name="txPeriodFilter"
+                [ngModel]="selectedPeriodFilter()"
+                (ngModelChange)="selectedPeriodFilter.set($event)"
+                class="w-full bg-surface-bright border border-outline-variant focus:border-primary outline-none rounded-lg text-xs text-on-surface px-3 py-2.5 cursor-pointer">
+                <option value="ALL">Todo el historial</option>
+                <option value="TODAY">Hoy</option>
+                <option value="7D">Últimos 7 días</option>
+                <option value="MONTH">Este mes</option>
+              </select>
+            </div>
+
+            <!-- Selector filas por página + Limpiar -->
+            <div class="xl:col-span-2 flex items-center gap-2">
+              <select
+                name="txRowsPerPage"
+                [ngModel]="rowsPerPage()"
+                (ngModelChange)="onRowsPerPageChange($event)"
+                title="Movimientos por página"
+                class="flex-1 bg-surface-bright border border-outline-variant focus:border-primary outline-none rounded-lg text-xs text-on-surface px-3 py-2.5 cursor-pointer">
+                <option [ngValue]="5">5 / pág</option>
+                <option [ngValue]="10">10 / pág</option>
+                <option [ngValue]="15">15 / pág</option>
+                <option [ngValue]="25">25 / pág</option>
+              </select>
+
+              @if (hasActiveFilters()) {
+                <button
+                  type="button"
+                  (click)="clearTableFilters()"
+                  title="Limpiar filtros"
+                  class="px-3 py-2.5 rounded-lg border border-primary/50 text-primary hover:bg-primary/10 transition-colors cursor-pointer inline-flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-base">filter_alt_off</span>
+                </button>
+              }
+            </div>
+          </div>
         </div>
 
         <div class="overflow-x-auto">
           <p-table
-            [value]="transactions()"
+            [value]="filteredTransactions()"
             class="w-full text-left border-collapse"
             [paginator]="true"
-            [rows]="5"
+            [rows]="rowsPerPage()"
             [showCurrentPageReport]="true"
             [sortOrder]="-1"
             sortField="transactionDate"
@@ -479,20 +593,35 @@
             <ng-template #header>
               <tr class="bg-surface-bright border-b border-outline-variant">
                 <th class="text-xs text-on-surface-variant px-6 py-4 font-semibold uppercase tracking-wider">Subcuenta</th>
-                <th class="text-xs text-on-surface-variant px-6 py-4 font-semibold uppercase tracking-wider">Concepto</th>
+                <th pSortableColumn="concept" class="text-xs text-on-surface-variant px-6 py-4 font-semibold uppercase tracking-wider cursor-pointer hover:text-primary transition-colors">
+                  Concepto <p-sortIcon field="concept" />
+                </th>
                 <th class="text-xs text-on-surface-variant px-6 py-4 font-semibold uppercase tracking-wider text-center">Categoría</th>
-                <th class="text-xs text-on-surface-variant px-6 py-4 font-semibold uppercase tracking-wider text-center">Fecha</th>
-                <th class="text-xs text-on-surface-variant px-6 py-4 font-semibold uppercase tracking-wider text-center">Monto</th>
+                <th pSortableColumn="transactionDate" class="text-xs text-on-surface-variant px-6 py-4 font-semibold uppercase tracking-wider text-center cursor-pointer hover:text-primary transition-colors">
+                  Fecha <p-sortIcon field="transactionDate" />
+                </th>
+                <th pSortableColumn="amount" class="text-xs text-on-surface-variant px-6 py-4 font-semibold uppercase tracking-wider text-center cursor-pointer hover:text-primary transition-colors">
+                  Monto <p-sortIcon field="amount" />
+                </th>
                 <th class="text-xs text-on-surface-variant px-6 py-4 font-semibold uppercase tracking-wider text-center">Acciones</th>
               </tr>
             </ng-template>
             <ng-template #body let-tx>
               <tr class="hover:bg-surface-variant transition-colors group border-b border-outline-variant/50">
-                <td class="px-6 py-4 text-on-surface font-medium whitespace-nowrap">
+                <td class="px-6 py-4 text-on-surface font-medium whitespace-nowrap uppercase text-xs">
                   {{ tx.subAccount?.name || 'Cuenta Principal' }}
                 </td>
                 <td class="px-6 py-4">
-                  <p class="text-sm text-on-surface">{{ tx.concept }}</p>
+                  <div class="flex items-center gap-1.5">
+                    <p class="text-sm text-on-surface font-medium">{{ tx.concept }}</p>
+                    @if (tx.description) {
+                      <span
+                        title="Tiene notas / descripción"
+                        class="material-symbols-outlined text-xs text-on-surface-variant">
+                        notes
+                      </span>
+                    }
+                  </div>
                   @if (tx.destinationLabel) {
                     <p class="text-[11px] text-on-surface-variant truncate max-w-xs">{{ tx.destinationLabel }}</p>
                   }
@@ -502,6 +631,11 @@
                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-xs bg-purple-500/15 text-purple-300 border border-purple-500/35">
                       <span class="material-symbols-outlined text-xs">savings</span>
                       KyroBox
+                    </span>
+                  } @else if (isP2PReceivedTransaction(tx)) {
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-xs bg-cyan-500/15 text-cyan-300 border border-cyan-500/35">
+                      <span class="material-symbols-outlined text-xs">swap_horiz</span>
+                      Transferencia
                     </span>
                   } @else if (tx.type === TransactionType.EXPENSE && tx.isCreditCard) {
                     <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs bg-primary-container text-on-primary-container border border-primary/20">
@@ -521,8 +655,10 @@
                     </span>
                   }
                 </td>
-                <td class="px-6 py-4 text-on-surface-variant whitespace-nowrap text-center">{{ tx.transactionDate | date }}</td>
-                <td class="px-6 py-4 font-semibold text-center">
+                <td class="px-6 py-4 text-on-surface-variant whitespace-nowrap text-center text-xs">
+                  {{ tx.transactionDate | date:'dd MMM y, HH:mm' }}
+                </td>
+                <td class="px-6 py-4 font-semibold text-center whitespace-nowrap">
                   @if (tx.type === TransactionType.INCOME) {
                     <span class="text-secondary">
                       +{{ tx.amount | currency:'MXN' }}
@@ -538,22 +674,58 @@
                   }
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-center">
-                  @if (isKyroBoxTransaction(tx)) {
+                  <div class="inline-flex items-center justify-center gap-1.5">
+                    <!-- Ver detalle / descripción -->
                     <button
                       type="button"
-                      (click)="selectSection('kyroboxes')"
-                      title="Gestionar desde KyroBoxes"
-                      class="bg-transparent border border-outline-variant text-on-surface-variant text-xs px-3 py-1.5 rounded hover:border-primary hover:text-primary transition-all inline-flex items-center gap-1 cursor-pointer">
-                      <span class="material-symbols-outlined" style="font-size: 16px;">open_in_new</span>
-                      Box
+                      (click)="openTransactionDetail(tx)"
+                      title="Ver detalle y descripción"
+                      class="bg-transparent border border-outline-variant text-on-surface-variant text-sm px-2.5 py-1.5 rounded hover:border-cyan-400 hover:text-cyan-400 transition-all inline-flex items-center cursor-pointer">
+                      <span class="material-symbols-outlined" style="font-size: 18px;">visibility</span>
+                    </button>
+
+                    @if (isKyroBoxTransaction(tx)) {
+                      <button
+                        type="button"
+                        (click)="selectSection('kyroboxes')"
+                        title="Gestionar desde KyroBoxes"
+                        class="bg-transparent border border-outline-variant text-on-surface-variant text-xs px-2.5 py-1.5 rounded hover:border-primary hover:text-primary transition-all inline-flex items-center gap-1 cursor-pointer">
+                        <span class="material-symbols-outlined" style="font-size: 16px;">open_in_new</span>
+                        Box
+                      </button>
+                    } @else if (!isP2PReceivedTransaction(tx)) {
+                      <button
+                        type="button"
+                        (click)="editTransaction(tx)"
+                        title="Editar movimiento"
+                        class="bg-transparent border border-primary text-primary text-sm px-2.5 py-1.5 rounded shadow-sm hover:bg-primary/10 transition-all inline-flex items-center cursor-pointer">
+                        <span class="material-symbols-outlined" style="font-size: 18px;">edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        (click)="deleteTransaction(tx)"
+                        title="Eliminar movimiento"
+                        class="bg-transparent border border-primary text-primary text-sm px-2.5 py-1.5 rounded shadow-sm hover:bg-primary/10 transition-all inline-flex items-center cursor-pointer">
+                        <span class="material-symbols-outlined" style="font-size: 18px;">delete</span>
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+              <tr>
+                <td colspan="6" class="px-6 py-10 text-center text-sm text-on-surface-variant">
+                  @if (hasActiveFilters()) {
+                    No hay movimientos que coincidan con los filtros seleccionados.
+                    <button
+                      type="button"
+                      (click)="clearTableFilters()"
+                      class="ml-2 text-primary font-bold hover:underline cursor-pointer">
+                      Limpiar filtros
                     </button>
                   } @else {
-                    <button type="button" (click)="editTransaction(tx)" class="bg-transparent border border-primary text-primary text-sm px-3 py-1.5 rounded shadow-sm hover:bg-primary/10 transition-all ml-2 inline-flex items-center gap-2 cursor-pointer">
-                      <span class="material-symbols-outlined" style="font-size: 18px;">edit</span>
-                    </button>
-                    <button type="button" (click)="deleteTransaction(tx)" class="bg-transparent border border-primary text-primary text-sm px-3 py-1.5 rounded shadow-sm hover:bg-primary/10 transition-all ml-2 inline-flex items-center gap-2 cursor-pointer">
-                      <span class="material-symbols-outlined" style="font-size: 18px;">delete</span>
-                    </button>
+                    Aún no tienes movimientos registrados.
                   }
                 </td>
               </tr>
@@ -621,4 +793,105 @@
     [card]="selectedDashboardCard()"
     (cardUpdated)="onDashboardCardUpdated($event)">
   </app-card-details-modal>
+
+  <!-- Modal: Detalle completo de la transacción -->
+  <p-dialog
+    [(visible)]="isDetailModalVisible"
+    (onHide)="closeTransactionDetail()"
+    [modal]="true"
+    [draggable]="false"
+    [showHeader]="false"
+    [style]="{ width: '100%', maxWidth: '520px' }"
+    styleClass="bg-surface border border-outline-variant shadow-2xl rounded-2xl overflow-hidden p-0 m-4">
+    @if (selectedTransactionDetail(); as tx) {
+      <div class="bg-background p-6 md:p-8 space-y-5">
+        <div class="flex items-start justify-between gap-3 border-b border-outline-variant pb-4">
+          <div class="min-w-0">
+            <span class="text-xs font-mono-tech uppercase tracking-widest text-primary">
+              Kyro // Comprobante de Movimiento
+            </span>
+            <h3 class="text-xl font-bold text-on-surface mt-1 break-words" style="font-family: 'Hanken Grotesk', sans-serif;">
+              {{ tx.concept }}
+            </h3>
+          </div>
+          <button
+            type="button"
+            (click)="closeTransactionDetail()"
+            class="w-9 h-9 rounded-full hover:bg-surface-variant flex items-center justify-center text-on-surface-variant hover:text-on-surface cursor-pointer shrink-0">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+
+        <!-- Monto destacado -->
+        <div class="rounded-xl bg-surface border border-outline-variant p-4 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-on-surface-variant">Monto registrado</p>
+            <p
+              class="text-2xl font-bold mt-0.5 font-mono-tech"
+              [ngClass]="tx.type === TransactionType.INCOME ? 'text-secondary' : tx.type === TransactionType.PAYMENT ? 'text-amber-400' : 'text-primary'">
+              {{ tx.type === TransactionType.INCOME ? '+' : '-' }}{{ tx.amount | currency:'MXN' }}
+            </p>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-bold uppercase border border-outline-variant bg-surface-variant text-on-surface">
+            {{ isKyroBoxTransaction(tx) ? 'KyroBox' : isP2PReceivedTransaction(tx) ? 'Transferencia Kyro' : tx.type === TransactionType.INCOME ? 'Ingreso' : tx.type === TransactionType.PAYMENT ? 'Pago Tarjeta' : tx.isCreditCard ? (tx.cardLabel || 'Crédito') : 'Débito' }}
+          </span>
+        </div>
+
+        <!-- Ficha técnica -->
+        <div class="space-y-3 text-sm">
+          <div class="flex justify-between gap-4 py-2 border-b border-outline-variant/50">
+            <span class="text-on-surface-variant">Subcuenta</span>
+            <span class="font-bold text-on-surface uppercase">{{ tx.subAccount?.name || 'Cuenta Principal' }}</span>
+          </div>
+          <div class="flex justify-between gap-4 py-2 border-b border-outline-variant/50">
+            <span class="text-on-surface-variant">Fecha y hora</span>
+            <span class="font-mono-tech text-on-surface">{{ tx.transactionDate | date:'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+          @if (tx.cardLabel) {
+            <div class="flex justify-between gap-4 py-2 border-b border-outline-variant/50">
+              <span class="text-on-surface-variant">Instrumento</span>
+              <span class="text-on-surface font-medium">{{ tx.cardLabel }}</span>
+            </div>
+          }
+          @if (tx.destinationLabel || tx.destinationAccount) {
+            <div class="flex justify-between gap-4 py-2 border-b border-outline-variant/50">
+              <span class="text-on-surface-variant">Destino / Contraparte</span>
+              <div class="text-right">
+                @if (tx.destinationLabel) {
+                  <p class="text-on-surface font-medium">{{ tx.destinationLabel }}</p>
+                }
+                @if (tx.destinationAccount) {
+                  <p class="text-xs font-mono-tech text-on-surface-variant">{{ tx.destinationAccount }}</p>
+                }
+              </div>
+            </div>
+          }
+          <div class="pt-1 space-y-1.5">
+            <p class="text-xs uppercase tracking-wider text-on-surface-variant font-semibold">Descripción / Notas</p>
+            <div class="rounded-lg bg-surface border border-outline-variant p-3.5 text-sm text-on-surface leading-relaxed">
+              {{ tx.description?.trim() || 'Sin descripción adicional registrada para este movimiento.' }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-outline-variant">
+          @if (!isLockedTransaction(tx)) {
+            <button
+              type="button"
+              (click)="closeTransactionDetail(); editTransaction(tx)"
+              class="px-4 py-2 rounded-lg border border-primary text-primary text-xs font-bold uppercase tracking-wider hover:bg-primary/10 transition-colors cursor-pointer">
+              Editar
+            </button>
+          }
+          <button
+            type="button"
+            (click)="closeTransactionDetail()"
+            class="px-5 py-2 rounded-lg bg-surface-variant border border-outline-variant text-on-surface text-xs font-bold uppercase tracking-wider hover:border-primary cursor-pointer">
+            Cerrar
+          </button>
+        </div>
+      </div>
+    }
+  </p-dialog>
 </main>

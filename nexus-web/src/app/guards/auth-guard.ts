@@ -1,18 +1,21 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import {AuthService} from '../services/auth';
+import { map } from 'rxjs/operators';
+import { AuthService } from '../services/auth';
 
-export const authGuard: CanActivateFn = (route, state) => {
+export const authGuard: CanActivateFn = () => {
   const router = inject(Router);
   const authService = inject(AuthService);
 
-  //leer la sesion desde el signal
-  const hasSession = authService.isLoggedIn();
-
-  if (hasSession) {
+  if (authService.isLoggedIn()) {
     return true;
   }
 
-  //Si no esta logueado o la sesion no esta activa, lo mandamos al login
-  return router.createUrlTree(['/login']);
+  return authService
+    .checkSession()
+    .pipe(
+      map((isAuthenticated) =>
+        isAuthenticated ? true : router.createUrlTree(['/login']),
+      ),
+    );
 };

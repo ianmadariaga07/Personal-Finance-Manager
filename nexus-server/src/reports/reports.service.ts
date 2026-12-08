@@ -59,7 +59,7 @@ export class ReportsService {
       totalReal += real;
       totalDebt += debt;
       summary.addRow({
-        name: account.name,
+        name: this.sanitizeExcelCell(account.name),
         realBalance: real,
         creditCardDebt: debt,
         total: real + debt,
@@ -67,7 +67,7 @@ export class ReportsService {
     });
 
     const totalRow = summary.addRow({
-      name: 'TOTAL',
+      name: this.sanitizeExcelCell('TOTAL'),
       realBalance: totalReal,
       creditCardDebt: totalDebt,
       total: totalReal + totalDebt,
@@ -94,12 +94,12 @@ export class ReportsService {
     transactions.forEach((tx) => {
       history.addRow({
         date: new Date(tx.transactionDate),
-        subAccount: tx.subAccount?.name ?? '',
-        concept: tx.concept,
+        subAccount: this.sanitizeExcelCell(tx.subAccount?.name ?? ''),
+        concept: this.sanitizeExcelCell(tx.concept),
         type: TYPE_LABELS[tx.type] ?? tx.type,
         isCreditCard: tx.isCreditCard ? 'Sí' : 'No',
         amount: Number(tx.amount),
-        description: tx.description ?? '',
+        description: this.sanitizeExcelCell(tx.description ?? ''),
       });
     });
 
@@ -109,5 +109,10 @@ export class ReportsService {
 
     const data = await workbook.xlsx.writeBuffer();
     return Buffer.from(data);
+  }
+
+  private sanitizeExcelCell(value?: string | null): string {
+    const text = String(value ?? '');
+    return /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
   }
 }

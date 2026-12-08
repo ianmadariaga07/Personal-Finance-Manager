@@ -1,6 +1,8 @@
 import { Component, OnInit, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { Dialog } from 'primeng/dialog';
 
 import {
   Transaction,
@@ -36,13 +38,24 @@ import { PrimeNG } from 'primeng/config';
 import { MessageService } from 'primeng/api';
 
 type NavSection = 'dashboard' | 'cards' | 'kyroboxes' | 'analytics' | 'calendar';
+type CategoryFilter =
+  | 'ALL'
+  | 'INCOME'
+  | 'DEBIT'
+  | 'CREDIT'
+  | 'PAYMENT'
+  | 'KYROBOX'
+  | 'P2P';
+type PeriodFilter = 'ALL' | 'TODAY' | '7D' | 'MONTH';
 
 @Component({
   selector: 'app-transaction-list',
   standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
     TableModule,
+    Dialog,
     ConfirmDeleteTransaction,
     TransactionModal,
     SettingsModal,
@@ -55,6 +68,7 @@ type NavSection = 'dashboard' | 'cards' | 'kyroboxes' | 'analytics' | 'calendar'
   templateUrl: './transaction-list.html',
   styleUrl: './transaction-list.css',
 })
+
 export class TransactionList implements OnInit {
   public transactions = signal<Transaction[]>([]);
   public subAccounts = signal<SubAccount[]>([]);
@@ -109,6 +123,15 @@ export class TransactionList implements OnInit {
   private router = inject(Router);
   private primeng = inject(PrimeNG);
   protected readonly TransactionType = TransactionType;
+
+  // Filtros, paginación y modal de detalle de la tabla
+  public searchTerm = signal<string>('');
+  public selectedSubAccountFilter = signal<string>('ALL');
+  public selectedCategoryFilter = signal<CategoryFilter>('ALL');
+  public selectedPeriodFilter = signal<PeriodFilter>('ALL');
+  public rowsPerPage = signal<number>(10);
+  public isDetailModalVisible = signal<boolean>(false);
+  public selectedTransactionDetail = signal<Transaction | null>(null);
 
   ngOnInit() {
     this.loadCurrentUser();
@@ -174,6 +197,146 @@ export class TransactionList implements OnInit {
     return tx.cardLabel === 'KyroBox';
   }
 
+  public isP2PReceivedTransaction(tx: Transaction): boolean {
+    return tx.cardLabel === 'Transferencia Kyro';
+  }
+
+  public isLockedTransaction(tx: Transaction): boolean {
+    return this.isKyroBoxTransaction(tx) || this.isP2PReceivedTransaction(tx);
+  }
+
+  public hasActiveFilters = computed(() => {
+    return (
+      this.searchTerm().trim().length > 0 ||
+      this.selectedSubAccountFilter() !== 'ALL' ||
+      this.selectedCategoryFilter() !== 'ALL' ||
+      this.selectedPeriodFilter() !== 'ALL'
+    );
+  });
+
+  public filteredTransactions = computed(() => {
+    const query = this.searchTerm().trim().toLowerCase();
+    const subId = this.selectedSubAccountFilter();
+    const category = this.selectedCategoryFilter();
+    const period = this.selectedPeriodFilter();
+    const now = new Date();
+
+    return this.transactions().filter((tx) => {
+      if (subId !== 'ALL' && tx.subAccount?.id !== subId) {
+        return false;
+      }
+
+      if (category !== 'ALL') {
+        const isBox = this.isKyroBoxTransaction(tx);
+        const isP2P = this.isP2PReceivedTransaction(tx);
+        if (category === 'KYROBOX' && !isBox) return false;
+        if (category === 'P2P' && !isP2P) return false;
+        if (
+          category === 'INCOME' &&
+          (tx.type !== TransactionType.INCOME || isBox || isP2P)
+        ) {
+          return false;
+        }
+        if (
+          category === 'DEBIT' &&
+          (tx.type !== TransactionType.EXPENSE || tx.isCreditCard || isBox)
+        ) {
+          return false;
+        }
+        if (
+          category === 'CREDIT' &&
+          (tx.type !== TransactionType.EXPENSE || !tx.isCreditCard || isBox)
+        ) {
+          return false;
+        }
+        if (category === 'PAYMENT' && tx.type !== TransactionType.PAYMENT) {
+          return false;
+        }
+      }
+
+      if (period !== 'ALL') {
+        const txDate = new Date(tx.transactionDate);
+        if (Number.isNaN(txDate.getTime())) return false;
+
+        if (period === 'TODAY') {
+          if (
+            txDate.getFullYear() !== now.getFullYear() ||
+            txDate.getMonth() !== now.getMonth() ||
+            txDate.getDate() !== now.getDate()
+          ) {
+            return false;
+          }
+        } else if (period === '7D') {
+          const sevenDaysAgo = new Date(now);
+          sevenDaysAgo.setDate(now.getDate() - 7);
+          sevenDaysAgo.setHours(0, 0, 0, 0);
+          if (txDate < sevenDaysAgo) return false;
+        } else if (period === 'MONTH') {
+          if (
+            txDate.getFullYear() !== now.getFullYear() ||
+            txDate.getMonth() !== now.getMonth()
+          ) {
+            return false;
+          }
+        }
+      }
+
+      if (query) {
+        const haystack = [
+          tx.concept,
+          tx.description,
+          tx.subAccount?.name,
+          tx.destinationLabel,
+          tx.destinationAccount,
+          tx.cardLabel,
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+
+        if (!haystack.includes(query)) return false;
+      }
+
+      return true;
+    });
+  });
+
+  public filteredIncomeTotal = computed(() =>
+    this.filteredTransactions()
+      .filter((tx) => tx.type === TransactionType.INCOME)
+      .reduce((acc, tx) => acc + Number(tx.amount), 0),
+  );
+
+  public filteredExpenseTotal = computed(() =>
+    this.filteredTransactions()
+      .filter((tx) => tx.type === TransactionType.EXPENSE)
+      .reduce((acc, tx) => acc + Number(tx.amount), 0),
+  );
+
+  public clearTableFilters() {
+    this.searchTerm.set('');
+    this.selectedSubAccountFilter.set('ALL');
+    this.selectedCategoryFilter.set('ALL');
+    this.selectedPeriodFilter.set('ALL');
+  }
+
+  public onRowsPerPageChange(value: number | string) {
+    const parsed = Number(value);
+    if ([5, 10, 15, 25].includes(parsed)) {
+      this.rowsPerPage.set(parsed);
+    }
+  }
+
+  public openTransactionDetail(tx: Transaction) {
+    this.selectedTransactionDetail.set(tx);
+    this.isDetailModalVisible.set(true);
+  }
+
+  public closeTransactionDetail() {
+    this.isDetailModalVisible.set(false);
+    this.selectedTransactionDetail.set(null);
+  }
+
   public selectSection(section: NavSection, openNewCredit = false) {
     this.openNewCreditInCards.set(openNewCredit);
     this.activeSection.set(section);
@@ -237,13 +400,13 @@ export class TransactionList implements OnInit {
   }
 
   public deleteTransaction(tx: Transaction) {
-    if (this.isKyroBoxTransaction(tx) || !tx.id) return;
+    if (this.isLockedTransaction(tx) || !tx.id) return;
     this.idDelete = tx.id;
     this.isTransactionDelete.set(true);
   }
 
   protected editTransaction(tx: Transaction) {
-    if (this.isKyroBoxTransaction(tx)) return;
+    if (this.isLockedTransaction(tx)) return;
     this.isTransactionEdit.set(tx);
     this.isTransactionVisible.set(true);
   }
