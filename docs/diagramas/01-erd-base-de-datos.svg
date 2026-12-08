@@ -1,0 +1,239 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1444 982" width="1444" height="982">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#8e8e98"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#FF004D"/>
+    </marker>
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#00FFFF"/>
+    </marker>
+    <marker id="dot-red" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6">
+      <circle cx="4" cy="4" r="3" fill="#FF004D"/>
+    </marker>
+    <marker id="dot-gray" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6">
+      <circle cx="4" cy="4" r="3" fill="#8e8e98"/>
+    </marker>
+  </defs>
+
+  <rect width="1444" height="982" fill="#09090b"/>
+  <text x="48" y="54" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700">Diagrama Entidad-Relación</text>
+
+<line x1="536" y1="214" x2="444" y2="214" stroke="#8e8e98" stroke-width="1.6" marker-start="url(#dot-red)" marker-end="url(#arrow)"/>
+<g>
+      <rect x="469.0" y="204.0" width="38" height="20" rx="5" fill="#09090b" stroke="#3f3f46" stroke-width="1"/>
+      <text x="488.0" y="217.8" text-anchor="middle" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">1:N</text>
+    </g>
+<line x1="896" y1="214" x2="988" y2="214" stroke="#8e8e98" stroke-width="1.6" marker-start="url(#dot-red)" marker-end="url(#arrow)"/>
+<g>
+      <rect x="925.0" y="204.0" width="38" height="20" rx="5" fill="#09090b" stroke="#3f3f46" stroke-width="1"/>
+      <text x="944.0" y="217.8" text-anchor="middle" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">1:N</text>
+    </g>
+<line x1="716.0" y1="418" x2="716.0" y2="496" stroke="#8e8e98" stroke-width="1.6" marker-start="url(#dot-red)" marker-end="url(#arrow)"/>
+<g>
+      <rect x="697.0" y="449.0" width="38" height="20" rx="5" fill="#09090b" stroke="#3f3f46" stroke-width="1"/>
+      <text x="716.0" y="462.8" text-anchor="middle" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">1:N</text>
+    </g>
+<path d="M 536 374 H 496 Q 488 374 488 382 V 666 Q 488 674 480 674 H 444" stroke="#8e8e98" stroke-width="1.6" fill="none" marker-start="url(#dot-red)" marker-end="url(#arrow)"/>
+<g>
+      <rect x="469.0" y="514.0" width="38" height="20" rx="5" fill="#09090b" stroke="#3f3f46" stroke-width="1"/>
+      <text x="488.0" y="527.8" text-anchor="middle" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">1:N</text>
+    </g>
+<line x1="896" y1="614.0" x2="988" y2="614.0" stroke="#8e8e98" stroke-width="1.6" marker-start="url(#dot-gray)" marker-end="url(#arrow)"/>
+<g>
+      <rect x="925.0" y="604.0" width="38" height="20" rx="5" fill="#09090b" stroke="#3f3f46" stroke-width="1"/>
+      <text x="944.0" y="617.8" text-anchor="middle" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">1:N</text>
+    </g>
+<g>
+<rect x="48" y="86" width="392" height="462" rx="10" fill="#18181f" stroke="#3f3f46" stroke-width="1.3"/>
+<path d="M 58 86.8 H 430 Q 439.2 86.8 439.2 96 V 128 H 48.8 V 96 Q 48.8 86.8 58 86.8 Z" fill="#22222c"/>
+<line x1="48" y1="128" x2="440" y2="128" stroke="#2c2c36" stroke-width="1"/>
+<text x="64" y="112" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">cards</text>
+<rect x="62" y="140" width="26" height="16" rx="4" fill="#FF004D" fill-opacity="0.18"/>
+<text x="75" y="152" text-anchor="middle" fill="#FF004D" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">PK</text>
+<text x="96" y="152" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">id</text>
+<text x="424" y="152" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">uuid</text>
+<rect x="62" y="166" width="26" height="16" rx="4" fill="#272733" stroke="#3f3f46" stroke-width="0.8"/>
+<text x="75" y="178" text-anchor="middle" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">FK</text>
+<text x="96" y="178" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">userId</text>
+<text x="424" y="178" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">uuid</text>
+<text x="96" y="204" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">category</text>
+<text x="424" y="204" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">enum</text>
+<text x="96" y="218" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">DEBIT | CREDIT | VIRTUAL</text>
+<text x="96" y="248" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">tier</text>
+<text x="424" y="248" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">enum</text>
+<text x="96" y="262" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">DEBIT | KyroRed | KyroGold</text>
+<text x="96" y="278" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">KyroPlatinium | KyroBlack | VIRTUAL</text>
+<text x="96" y="308" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">productName</text>
+<text x="424" y="308" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">varchar(80)</text>
+<text x="96" y="334" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">cardNumber</text>
+<text x="424" y="334" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">varchar(16)</text>
+<text x="96" y="360" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">clabe</text>
+<text x="424" y="360" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">varchar(18)</text>
+<text x="96" y="386" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">expirationDate</text>
+<text x="424" y="386" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">varchar(5)</text>
+<text x="96" y="412" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">holderName</text>
+<text x="424" y="412" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">varchar(100)</text>
+<text x="96" y="438" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">creditLimit</text>
+<text x="424" y="438" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">decimal(12,2)</text>
+<text x="96" y="464" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">usedBalance</text>
+<text x="424" y="464" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">decimal(12,2)</text>
+<text x="96" y="490" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">balance</text>
+<text x="424" y="490" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">decimal(12,2)</text>
+<line x1="62" y1="514" x2="426" y2="514" stroke="#2c2c36" stroke-width="1"/>
+<text x="64" y="534" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2">createdAt, deletedAt</text>
+<text x="424" y="534" text-anchor="end" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2">timestamp</text>
+</g>
+<g>
+<rect x="536" y="86" width="360" height="332" rx="10" fill="#18181f" stroke="#FF004D" stroke-width="1.6"/>
+<path d="M 546 86.8 H 886 Q 895.2 86.8 895.2 96 V 128 H 536.8 V 96 Q 536.8 86.8 546 86.8 Z" fill="#22222c"/>
+<line x1="536" y1="128" x2="896" y2="128" stroke="#2c2c36" stroke-width="1"/>
+<text x="552" y="112" fill="#FF004D" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">users</text>
+<rect x="550" y="140" width="26" height="16" rx="4" fill="#FF004D" fill-opacity="0.18"/>
+<text x="563" y="152" text-anchor="middle" fill="#FF004D" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">PK</text>
+<text x="584" y="152" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">id</text>
+<text x="880" y="152" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">uuid</text>
+<text x="584" y="178" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">name</text>
+<text x="880" y="178" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">varchar(20)</text>
+<text x="584" y="204" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">lastName</text>
+<text x="880" y="204" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">varchar(40)</text>
+<text x="584" y="230" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">nickname</text>
+<text x="880" y="230" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">varchar(50)</text>
+<rect x="550" y="244" width="26" height="16" rx="4" fill="#272733" stroke="#3f3f46" stroke-width="0.8"/>
+<text x="563" y="256" text-anchor="middle" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">UQ</text>
+<text x="584" y="256" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">email</text>
+<text x="880" y="256" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">varchar</text>
+<text x="584" y="282" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">password</text>
+<text x="880" y="282" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">varchar (Argon2)</text>
+<text x="584" y="308" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">avatarUrl</text>
+<text x="880" y="308" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">text</text>
+<text x="584" y="334" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">isActive</text>
+<text x="880" y="334" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">boolean</text>
+<text x="584" y="360" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">roles</text>
+<text x="880" y="360" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">text[]</text>
+<line x1="550" y1="384" x2="882" y2="384" stroke="#2c2c36" stroke-width="1"/>
+<text x="552" y="404" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2">createdAt, updatedAt, deletedAt</text>
+<text x="880" y="404" text-anchor="end" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2">timestamp</text>
+</g>
+<g>
+<rect x="992" y="86" width="404" height="376" rx="10" fill="#18181f" stroke="#3f3f46" stroke-width="1.3"/>
+<path d="M 1002 86.8 H 1386 Q 1395.2 86.8 1395.2 96 V 128 H 992.8 V 96 Q 992.8 86.8 1002 86.8 Z" fill="#22222c"/>
+<line x1="992" y1="128" x2="1396" y2="128" stroke="#2c2c36" stroke-width="1"/>
+<text x="1008" y="112" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">kyro_boxes</text>
+<rect x="1006" y="140" width="26" height="16" rx="4" fill="#FF004D" fill-opacity="0.18"/>
+<text x="1019" y="152" text-anchor="middle" fill="#FF004D" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">PK</text>
+<text x="1040" y="152" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">id</text>
+<text x="1380" y="152" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">uuid</text>
+<rect x="1006" y="166" width="26" height="16" rx="4" fill="#272733" stroke="#3f3f46" stroke-width="0.8"/>
+<text x="1019" y="178" text-anchor="middle" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">FK</text>
+<text x="1040" y="178" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">userId</text>
+<text x="1380" y="178" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">uuid</text>
+<text x="1040" y="204" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">name</text>
+<text x="1380" y="204" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">varchar(60)</text>
+<text x="1040" y="230" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">type</text>
+<text x="1380" y="230" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">enum</text>
+<text x="1040" y="244" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">TURBO | NORMAL</text>
+<text x="1040" y="274" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">balance</text>
+<text x="1380" y="274" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">decimal(12,2)</text>
+<text x="1040" y="300" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">baseRate</text>
+<text x="1380" y="300" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">decimal(5,2)</text>
+<text x="1040" y="326" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">annualRate</text>
+<text x="1380" y="326" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">decimal(5,2)</text>
+<text x="1040" y="352" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">freezeMonths</text>
+<text x="1380" y="352" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">int</text>
+<text x="1040" y="378" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">frozenUntil</text>
+<text x="1380" y="378" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">timestamp</text>
+<text x="1040" y="404" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">investedAt</text>
+<text x="1380" y="404" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">timestamp</text>
+<line x1="1006" y1="428" x2="1382" y2="428" stroke="#2c2c36" stroke-width="1"/>
+<text x="1008" y="448" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2">createdAt, updatedAt, deletedAt</text>
+<text x="1380" y="448" text-anchor="end" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2">timestamp</text>
+</g>
+<g>
+<rect x="48" y="592" width="392" height="254" rx="10" fill="#18181f" stroke="#3f3f46" stroke-width="1.3"/>
+<path d="M 58 592.8 H 430 Q 439.2 592.8 439.2 602 V 634 H 48.8 V 602 Q 48.8 592.8 58 592.8 Z" fill="#22222c"/>
+<line x1="48" y1="634" x2="440" y2="634" stroke="#2c2c36" stroke-width="1"/>
+<text x="64" y="618" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">contacts</text>
+<rect x="62" y="646" width="26" height="16" rx="4" fill="#FF004D" fill-opacity="0.18"/>
+<text x="75" y="658" text-anchor="middle" fill="#FF004D" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">PK</text>
+<text x="96" y="658" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">id</text>
+<text x="424" y="658" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">uuid</text>
+<rect x="62" y="672" width="26" height="16" rx="4" fill="#272733" stroke="#3f3f46" stroke-width="0.8"/>
+<text x="75" y="684" text-anchor="middle" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">FK</text>
+<text x="96" y="684" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">userId</text>
+<text x="424" y="684" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">uuid</text>
+<text x="96" y="710" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">alias</text>
+<text x="424" y="710" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">varchar(60)</text>
+<text x="96" y="736" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">beneficiaryName</text>
+<text x="424" y="736" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">varchar(100)</text>
+<text x="96" y="762" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">accountNumber</text>
+<text x="424" y="762" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">varchar(16)</text>
+<text x="96" y="788" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">clabe</text>
+<text x="424" y="788" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">varchar(18)</text>
+<line x1="62" y1="812" x2="426" y2="812" stroke="#2c2c36" stroke-width="1"/>
+<text x="64" y="832" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2">createdAt</text>
+<text x="424" y="832" text-anchor="end" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2">timestamp</text>
+</g>
+<g>
+<rect x="536" y="500" width="360" height="228" rx="10" fill="#18181f" stroke="#3f3f46" stroke-width="1.3"/>
+<path d="M 546 500.8 H 886 Q 895.2 500.8 895.2 510 V 542 H 536.8 V 510 Q 536.8 500.8 546 500.8 Z" fill="#22222c"/>
+<line x1="536" y1="542" x2="896" y2="542" stroke="#2c2c36" stroke-width="1"/>
+<text x="552" y="526" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">sub_accounts</text>
+<rect x="550" y="554" width="26" height="16" rx="4" fill="#FF004D" fill-opacity="0.18"/>
+<text x="563" y="566" text-anchor="middle" fill="#FF004D" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">PK</text>
+<text x="584" y="566" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">id</text>
+<text x="880" y="566" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">uuid</text>
+<rect x="550" y="580" width="26" height="16" rx="4" fill="#272733" stroke="#3f3f46" stroke-width="0.8"/>
+<text x="563" y="592" text-anchor="middle" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">FK</text>
+<text x="584" y="592" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">userId</text>
+<text x="880" y="592" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">uuid</text>
+<text x="584" y="618" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">name</text>
+<text x="880" y="618" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">varchar(40)</text>
+<text x="584" y="644" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">realBalance</text>
+<text x="880" y="644" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">decimal(10,2)</text>
+<text x="584" y="670" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">creditCardDebt</text>
+<text x="880" y="670" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">decimal(10,2)</text>
+<line x1="550" y1="694" x2="882" y2="694" stroke="#2c2c36" stroke-width="1"/>
+<text x="552" y="714" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2">createdAt, updatedAt, deletedAt</text>
+<text x="880" y="714" text-anchor="end" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2">timestamp</text>
+</g>
+<g>
+<rect x="992" y="506" width="404" height="428" rx="10" fill="#18181f" stroke="#3f3f46" stroke-width="1.3"/>
+<path d="M 1002 506.8 H 1386 Q 1395.2 506.8 1395.2 516 V 548 H 992.8 V 516 Q 992.8 506.8 1002 506.8 Z" fill="#22222c"/>
+<line x1="992" y1="548" x2="1396" y2="548" stroke="#2c2c36" stroke-width="1"/>
+<text x="1008" y="532" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700">transactions</text>
+<rect x="1006" y="560" width="26" height="16" rx="4" fill="#FF004D" fill-opacity="0.18"/>
+<text x="1019" y="572" text-anchor="middle" fill="#FF004D" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">PK</text>
+<text x="1040" y="572" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">id</text>
+<text x="1380" y="572" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">uuid</text>
+<rect x="1006" y="586" width="26" height="16" rx="4" fill="#272733" stroke="#3f3f46" stroke-width="0.8"/>
+<text x="1019" y="598" text-anchor="middle" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">FK</text>
+<text x="1040" y="598" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">subAccountId</text>
+<text x="1380" y="598" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">uuid</text>
+<text x="1040" y="624" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">amount</text>
+<text x="1380" y="624" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">decimal(10,2)</text>
+<text x="1040" y="650" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">type</text>
+<text x="1380" y="650" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">enum</text>
+<text x="1040" y="664" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">INCOME | EXPENSE | PAYMENT</text>
+<text x="1040" y="694" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">isCreditCard</text>
+<text x="1380" y="694" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">boolean</text>
+<text x="1040" y="720" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">concept</text>
+<text x="1380" y="720" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">varchar(64)</text>
+<text x="1040" y="746" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">description</text>
+<text x="1380" y="746" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">text</text>
+<text x="1040" y="772" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">cardId</text>
+<text x="1380" y="772" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">uuid</text>
+<text x="1040" y="798" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">cardLabel</text>
+<text x="1380" y="798" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">varchar(80)</text>
+<text x="1040" y="824" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">destinationAccount</text>
+<text x="1380" y="824" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">varchar(40)</text>
+<text x="1040" y="850" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">destinationLabel</text>
+<text x="1380" y="850" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">varchar(120)</text>
+<text x="1040" y="876" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">transactionDate</text>
+<text x="1380" y="876" text-anchor="end" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11">timestamp (index)</text>
+<line x1="1006" y1="900" x2="1382" y2="900" stroke="#2c2c36" stroke-width="1"/>
+<text x="1008" y="920" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2">createdAt, updatedAt, deletedAt</text>
+<text x="1380" y="920" text-anchor="end" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2">timestamp</text>
+</g>
+</svg>

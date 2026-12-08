@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 770" width="1480" height="770">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#8e8e98"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#FF004D"/>
+    </marker>
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#00FFFF"/>
+    </marker>
+    <marker id="dot-red" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6">
+      <circle cx="4" cy="4" r="3" fill="#FF004D"/>
+    </marker>
+    <marker id="dot-gray" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6">
+      <circle cx="4" cy="4" r="3" fill="#8e8e98"/>
+    </marker>
+  </defs>
+
+  <rect width="1480" height="770" fill="#09090b"/>
+  <text x="48" y="54" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700">Arquitectura de Componentes del Monorepo</text>
+
+<g>
+          <rect x="48" y="102" width="576" height="514" rx="12" fill="#18181f" fill-opacity="0.38" stroke="#3f3f46" stroke-width="1.3"/>
+          <rect x="64" y="91" width="174" height="22" rx="5" fill="#09090b" stroke="#3f3f46" stroke-width="1"/>
+          <text x="151.0" y="105.8" text-anchor="middle" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">nexus-web/ (Angular 21)</text>
+        </g>
+<g>
+          <rect x="856" y="102" width="576" height="514" rx="12" fill="#18181f" fill-opacity="0.38" stroke="#3f3f46" stroke-width="1.3"/>
+          <rect x="872" y="91" width="167" height="22" rx="5" fill="#09090b" stroke="#3f3f46" stroke-width="1"/>
+          <text x="955.5" y="105.8" text-anchor="middle" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">nexus-server/ (NestJS)</text>
+        </g>
+<g>
+<rect x="68" y="130" width="536" height="168" rx="9" fill="#18181f" stroke="#3f3f46" stroke-width="1.2"/>
+<path d="M 77 130.8 H 595 Q 603.2 130.8 603.2 139 V 164 H 68.8 V 139 Q 68.8 130.8 77 130.8 Z" fill="#22222c"/>
+<line x1="68" y1="164" x2="604" y2="164" stroke="#2c2c36" stroke-width="1"/>
+<text x="82" y="152" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700">src/app/components/</text>
+<text x="82" y="185" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.6">landing-page/ · login/ · register/</text>
+<text x="82" y="204" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.6">transaction-list/  (Dashboard, filtros, paginación, detalle)</text>
+<text x="82" y="223" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.6">cards-view/        (Tarjetas Débito/Crédito + Subcuentas)</text>
+<text x="82" y="242" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.6">kyro-boxes/        (BoxTurbo, cajas normales, congelación)</text>
+<text x="82" y="261" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.6">analytics/         (Flujo mensual, método y Top 5 gastos)</text>
+<text x="82" y="280" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.6">Modales            (transaction, settings, card-details, delete)</text>
+</g>
+<g>
+<rect x="68" y="316" width="536" height="114" rx="9" fill="#18181f" stroke="#3f3f46" stroke-width="1.2"/>
+<path d="M 77 316.8 H 595 Q 603.2 316.8 603.2 325 V 350 H 68.8 V 325 Q 68.8 316.8 77 316.8 Z" fill="#22222c"/>
+<line x1="68" y1="350" x2="604" y2="350" stroke="#2c2c36" stroke-width="1"/>
+<text x="82" y="338" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700">guards/ · interceptors/ · directives/ · utils/</text>
+<text x="82" y="371" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.6">auth-guard.ts              → Valida sesión /users/me (F5)</text>
+<text x="82" y="390" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.6">auth-interceptor.ts        → Inyecta withCredentials: true</text>
+<text x="82" y="409" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.6">currency-format.directive  → Formateo MXN en formularios</text>
+</g>
+<g>
+<rect x="68" y="448" width="536" height="148" rx="9" fill="#18181f" stroke="#3f3f46" stroke-width="1.2"/>
+<path d="M 77 448.8 H 595 Q 603.2 448.8 603.2 457 V 482 H 68.8 V 457 Q 68.8 448.8 77 448.8 Z" fill="#22222c"/>
+<line x1="68" y1="482" x2="604" y2="482" stroke="#2c2c36" stroke-width="1"/>
+<text x="82" y="470" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700">services/ · interfaces/ · vercel.json</text>
+<text x="82" y="503" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.6">auth · user · transaction · sub-account · card</text>
+<text x="82" y="522" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.6">kyro-box · contact · report (Blob .xlsx) · theme</text>
+<text x="82" y="541" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.6">environments/              → prod: &#x27;/api&#x27; | dev: localhost:3000</text>
+<text x="82" y="560" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.6">vercel.json                → Rewrite /api/* → Render API</text>
+<text x="82" y="579" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.6">main.ts                    → @vercel/analytics (inject)</text>
+</g>
+<g>
+      <rect x="668" y="278" width="144" height="162" rx="10" fill="#18181f" stroke="#FF004D" stroke-width="1.5"/>
+      <text x="740" y="308" text-anchor="middle" fill="#FF004D" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">API REST</text>
+      <text x="740" y="330" text-anchor="middle" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700">HTTPS / JSON</text>
+      <line x1="686" y1="344" x2="794" y2="344" stroke="#2c2c36" stroke-width="1"/>
+      <text x="740" y="366" text-anchor="middle" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">Prefijo /api</text>
+      <text x="740" y="388" text-anchor="middle" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">Cookie HttpOnly</text>
+      <text x="740" y="410" text-anchor="middle" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">access_token</text>
+      <text x="740" y="428" text-anchor="middle" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">DTO Validation</text>
+    </g>
+<line x1="628" y1="359" x2="664" y2="359" stroke="#FF004D" stroke-width="1.7" marker-start="url(#arrow-red)" marker-end="url(#arrow-red)"/>
+<line x1="816" y1="359" x2="852" y2="359" stroke="#FF004D" stroke-width="1.7" marker-start="url(#arrow-red)" marker-end="url(#arrow-red)"/>
+<g>
+<rect x="876" y="130" width="536" height="118" rx="9" fill="#18181f" stroke="#3f3f46" stroke-width="1.2"/>
+<path d="M 885 130.8 H 1403 Q 1411.2 130.8 1411.2 139 V 164 H 876.8 V 139 Q 876.8 130.8 885 130.8 Z" fill="#22222c"/>
+<line x1="876" y1="164" x2="1412" y2="164" stroke="#2c2c36" stroke-width="1"/>
+<text x="890" y="152" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700">main.ts &amp; app.module.ts</text>
+<text x="890" y="185" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.6">trust proxy (1) · límite payload 5mb (avatares Base64)</text>
+<text x="890" y="204" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.6">ValidationPipe global (whitelist + forbidNonWhitelisted)</text>
+<text x="890" y="223" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.6">cookie-parser · CORS dinámico · TypeORM + Neon TLS</text>
+</g>
+<g>
+<rect x="876" y="266" width="536" height="206" rx="9" fill="#18181f" stroke="#3f3f46" stroke-width="1.2"/>
+<path d="M 885 266.8 H 1403 Q 1411.2 266.8 1411.2 275 V 300 H 876.8 V 275 Q 876.8 266.8 885 266.8 Z" fill="#22222c"/>
+<line x1="876" y1="300" x2="1412" y2="300" stroke="#2c2c36" stroke-width="1"/>
+<text x="890" y="288" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700">src/*/ Controllers &amp; Services (9 Módulos)</text>
+<text x="890" y="321" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.6">auth/         → JwtStrategy, Argon2, Login, Register, Reset 15m</text>
+<text x="890" y="340" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.6">users/        → /me, /me/profile, cierre OWASP A01 (IDOR)</text>
+<text x="890" y="359" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.6">sub-accounts/ → CRUD, renombrado y transferencia / descarte</text>
+<text x="890" y="378" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.6">transactions/ → Motor ACID, TDC obligatoria y P2P</text>
+<text x="890" y="397" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.6">cards/        → Generador Luhn/CLABE + card-sync.utils.ts</text>
+<text x="890" y="416" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.6">kyro-boxes/   → BoxTurbo (15-17%), Normales (7-9%), penal. 10%</text>
+<text x="890" y="435" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.6">contacts/ · reports/ (ExcelJS) · mail/ (Brevo 443 + SMTP)</text>
+</g>
+<g>
+<rect x="876" y="490" width="536" height="106" rx="9" fill="#18181f" stroke="#3f3f46" stroke-width="1.2"/>
+<path d="M 885 490.8 H 1403 Q 1411.2 490.8 1411.2 499 V 524 H 876.8 V 499 Q 876.8 490.8 885 490.8 Z" fill="#22222c"/>
+<line x1="876" y1="524" x2="1412" y2="524" stroke="#2c2c36" stroke-width="1"/>
+<text x="890" y="512" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700">src/*/entities/ · dto/ · common/</text>
+<text x="890" y="545" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.6">6 Entidades TypeORM (UUID v4 + soft delete)</text>
+<text x="890" y="564" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.6">DTOs con class-validator · number.utils.ts (round2)</text>
+</g>
+<g>
+          <rect x="48" y="646" width="1384" height="86" rx="12" fill="#18181f" fill-opacity="0.38" stroke="#3f3f46" stroke-width="1.3"/>
+          <rect x="64" y="635" width="140" height="22" rx="5" fill="#09090b" stroke="#3f3f46" stroke-width="1"/>
+          <text x="134.0" y="649.8" text-anchor="middle" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">PRUEBAS Y QA</text>
+        </g>
+<g>
+      <rect x="68" y="668" width="656" height="46" rx="8" fill="#18181f" stroke="#3f3f46" stroke-width="1.1"/>
+      <text x="84" y="688" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700">k6/</text>
+      <text x="122" y="688" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.8">smoke-test.js · login-load.js · transactions-stress.js (+ reportes HTML)</text>
+      <text x="84" y="705" fill="#80808c" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5">Pruebas de humo, carga y estrés sobre endpoints críticos</text>
+
+      <rect x="756" y="668" width="656" height="46" rx="8" fill="#18181f" stroke="#3f3f46" stroke-width="1.1"/>
+      <text x="772" y="688" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700">postman/</text>
+      <text x="846" y="688" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.8">KyriesRoom API.postman_collection.json (20/20 Passed)</text>
+      <text x="772" y="705" fill="#80808c" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5">Pruebas funcionales E2E + validaciones negativas OWASP (401 y 403)</text>
+    </g>
+</svg>

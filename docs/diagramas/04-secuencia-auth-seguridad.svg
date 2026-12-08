@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 964" width="1480" height="964">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#8e8e98"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#FF004D"/>
+    </marker>
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#00FFFF"/>
+    </marker>
+    <marker id="dot-red" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6">
+      <circle cx="4" cy="4" r="3" fill="#FF004D"/>
+    </marker>
+    <marker id="dot-gray" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6">
+      <circle cx="4" cy="4" r="3" fill="#8e8e98"/>
+    </marker>
+  </defs>
+
+  <rect width="1480" height="964" fill="#09090b"/>
+  <text x="48" y="54" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700">Secuencia: Autenticación, Sesión F5 y Recuperación de Acceso</text>
+
+<g>
+              <rect x="56" y="152" width="1080" height="218" rx="8" fill="#18181f" fill-opacity="0.28" stroke="#3f3f46" stroke-opacity="0.7" stroke-width="1.3"/>
+              <rect x="68" y="142" width="243" height="20" rx="5" fill="#09090b" stroke="#3f3f46" stroke-width="1"/>
+              <text x="189.5" y="155.5" text-anchor="middle" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">1. LOGIN (ARGON2 + COOKIE HTTPONLY)</text>
+            </g>
+<g>
+              <rect x="56" y="394" width="780" height="154" rx="8" fill="#18181f" fill-opacity="0.28" stroke="#3f3f46" stroke-opacity="0.7" stroke-width="1.3"/>
+              <rect x="68" y="384" width="287" height="20" rx="5" fill="#09090b" stroke="#3f3f46" stroke-width="1"/>
+              <text x="211.5" y="397.5" text-anchor="middle" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">2. PERSISTENCIA DE SESIÓN AL RECARGAR (F5)</text>
+            </g>
+<g>
+              <rect x="56" y="574" width="1368" height="294" rx="8" fill="#FF004D" fill-opacity="0.05" stroke="#FF004D" stroke-opacity="0.7" stroke-width="1.3"/>
+              <rect x="68" y="564" width="351" height="20" rx="5" fill="#09090b" stroke="#FF004D" stroke-width="1"/>
+              <text x="243.5" y="577.5" text-anchor="middle" fill="#FF004D" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">3. RECUPERACIÓN DE CONTRASEÑA (TOKEN ÚNICO · 15 MIN)</text>
+            </g>
+<line x1="136.0" y1="134" x2="136.0" y2="892" stroke="#3f3f46" stroke-width="1.4" stroke-dasharray="5,5"/>
+<g>
+          <rect x="48.0" y="84" width="176" height="50" rx="9" fill="#18181f" stroke="#3f3f46" stroke-width="1.4"/>
+          <text x="136.0" y="106" text-anchor="middle" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">Angular 21</text>
+          <text x="136.0" y="123" text-anchor="middle" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">Login / Rutas</text>
+        </g>
+<rect x="48.0" y="892" width="176" height="28" rx="6" fill="#18181f" stroke="#3f3f46" stroke-width="1"/>
+          <text x="136.0" y="910" text-anchor="middle" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">Angular 21</text>
+<line x1="438.0" y1="134" x2="438.0" y2="892" stroke="#3f3f46" stroke-width="1.4" stroke-dasharray="5,5"/>
+<g>
+          <rect x="350.0" y="84" width="176" height="50" rx="9" fill="#18181f" stroke="#3f3f46" stroke-width="1.4"/>
+          <text x="438.0" y="106" text-anchor="middle" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">authGuard</text>
+          <text x="438.0" y="123" text-anchor="middle" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">withCredentials</text>
+        </g>
+<rect x="350.0" y="892" width="176" height="28" rx="6" fill="#18181f" stroke="#3f3f46" stroke-width="1"/>
+          <text x="438.0" y="910" text-anchor="middle" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">authGuard</text>
+<line x1="740.0" y1="134" x2="740.0" y2="892" stroke="#3f3f46" stroke-width="1.4" stroke-dasharray="5,5"/>
+<g>
+          <rect x="652.0" y="84" width="176" height="50" rx="9" fill="#18181f" stroke="#FF004D" stroke-width="1.4"/>
+          <text x="740.0" y="106" text-anchor="middle" fill="#FF004D" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">Auth / Users API</text>
+          <text x="740.0" y="123" text-anchor="middle" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">NestJS + Passport</text>
+        </g>
+<rect x="652.0" y="892" width="176" height="28" rx="6" fill="#18181f" stroke="#3f3f46" stroke-width="1"/>
+          <text x="740.0" y="910" text-anchor="middle" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">Auth / Users API</text>
+<line x1="1042.0" y1="134" x2="1042.0" y2="892" stroke="#3f3f46" stroke-width="1.4" stroke-dasharray="5,5"/>
+<g>
+          <rect x="954.0" y="84" width="176" height="50" rx="9" fill="#18181f" stroke="#3f3f46" stroke-width="1.4"/>
+          <text x="1042.0" y="106" text-anchor="middle" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">PostgreSQL</text>
+          <text x="1042.0" y="123" text-anchor="middle" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">Tabla users</text>
+        </g>
+<rect x="954.0" y="892" width="176" height="28" rx="6" fill="#18181f" stroke="#3f3f46" stroke-width="1"/>
+          <text x="1042.0" y="910" text-anchor="middle" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">PostgreSQL</text>
+<line x1="1344.0" y1="134" x2="1344.0" y2="892" stroke="#3f3f46" stroke-width="1.4" stroke-dasharray="5,5"/>
+<g>
+          <rect x="1256.0" y="84" width="176" height="50" rx="9" fill="#18181f" stroke="#3f3f46" stroke-width="1.4"/>
+          <text x="1344.0" y="106" text-anchor="middle" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700">MailService</text>
+          <text x="1344.0" y="123" text-anchor="middle" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">Brevo / SMTP</text>
+        </g>
+<rect x="1256.0" y="892" width="176" height="28" rx="6" fill="#18181f" stroke="#3f3f46" stroke-width="1"/>
+          <text x="1344.0" y="910" text-anchor="middle" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600">MailService</text>
+<line x1="136.0" y1="198" x2="735.0" y2="198" stroke="#8e8e98" stroke-width="1.7" marker-end="url(#arrow)"/>
+<rect x="306.0" y="175" width="264" height="20" rx="5" fill="#09090b" fill-opacity="0.96"/>
+<circle cx="317.0" cy="185" r="9" fill="#272733"/>
+<text x="317.0" y="188.5" text-anchor="middle" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">1</text>
+<text x="331.0" y="189" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.2">POST /api/auth/login { email, password }</text>
+<line x1="740.0" y1="240" x2="1037.0" y2="240" stroke="#8e8e98" stroke-width="1.7" marker-end="url(#arrow)"/>
+<rect x="771.0" y="217" width="240" height="20" rx="5" fill="#09090b" fill-opacity="0.96"/>
+<circle cx="782.0" cy="227" r="9" fill="#272733"/>
+<text x="782.0" y="230.5" text-anchor="middle" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">2</text>
+<text x="796.0" y="231" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.2">SELECT id, email, password (Argon2)</text>
+<path d="M 740.0 276 H 794.0 V 300 H 745.0" stroke="#FF004D" stroke-width="1.7" fill="none" marker-end="url(#arrow-red)"/>
+<rect x="748.0" y="253" width="259" height="20" rx="5" fill="#09090b" fill-opacity="0.96"/>
+<circle cx="759.0" cy="263" r="9" fill="#FF004D"/>
+<text x="759.0" y="266.5" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">3</text>
+<text x="773.0" y="267" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.2">argon2.verify() + firma JWT (sub, email)</text>
+<line x1="740.0" y1="344" x2="141.0" y2="344" stroke="#FF004D" stroke-width="1.7" stroke-dasharray="5,4" marker-end="url(#arrow-red)"/>
+<rect x="253.0" y="321" width="370" height="20" rx="5" fill="#09090b" fill-opacity="0.96"/>
+<circle cx="264.0" cy="331" r="9" fill="#FF004D"/>
+<text x="264.0" y="334.5" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">4</text>
+<text x="278.0" y="335" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.2">201 OK + Set-Cookie: access_token (HttpOnly, Secure, 24h)</text>
+<line x1="136.0" y1="440" x2="433.0" y2="440" stroke="#8e8e98" stroke-width="1.7" marker-end="url(#arrow)"/>
+<rect x="192.0" y="417" width="190" height="20" rx="5" fill="#09090b" fill-opacity="0.96"/>
+<circle cx="203.0" cy="427" r="9" fill="#272733"/>
+<text x="203.0" y="430.5" text-anchor="middle" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">5</text>
+<text x="217.0" y="431" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.2">Recarga F5 en /transactions</text>
+<line x1="438.0" y1="484" x2="735.0" y2="484" stroke="#8e8e98" stroke-width="1.7" marker-end="url(#arrow)"/>
+<rect x="479.0" y="461" width="220" height="20" rx="5" fill="#09090b" fill-opacity="0.96"/>
+<circle cx="490.0" cy="471" r="9" fill="#272733"/>
+<text x="490.0" y="474.5" text-anchor="middle" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">6</text>
+<text x="504.0" y="475" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.2">GET /api/users/me (envía Cookie)</text>
+<line x1="740.0" y1="526" x2="443.0" y2="526" stroke="#8e8e98" stroke-width="1.7" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<rect x="471.5" y="503" width="235" height="20" rx="5" fill="#09090b" fill-opacity="0.96"/>
+<circle cx="482.5" cy="513" r="9" fill="#272733"/>
+<text x="482.5" y="516.5" text-anchor="middle" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">7</text>
+<text x="496.5" y="517" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.2">200 OK (sesión válida) · 401 (/login)</text>
+<line x1="136.0" y1="622" x2="735.0" y2="622" stroke="#8e8e98" stroke-width="1.7" marker-end="url(#arrow)"/>
+<rect x="304.5" y="599" width="267" height="20" rx="5" fill="#09090b" fill-opacity="0.96"/>
+<circle cx="315.5" cy="609" r="9" fill="#272733"/>
+<text x="315.5" y="612.5" text-anchor="middle" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">8</text>
+<text x="329.5" y="613" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.2">POST /api/auth/forgot-password { email }</text>
+<line x1="740.0" y1="666" x2="1037.0" y2="666" stroke="#FF004D" stroke-width="1.7" marker-end="url(#arrow-red)"/>
+<rect x="767.5" y="643" width="247" height="20" rx="5" fill="#09090b" fill-opacity="0.96"/>
+<circle cx="778.5" cy="653" r="9" fill="#FF004D"/>
+<text x="778.5" y="656.5" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">9</text>
+<text x="792.5" y="657" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.2">Firma JWT (JWT_SECRET + hash, 15m)</text>
+<line x1="740.0" y1="710" x2="1339.0" y2="710" stroke="#8e8e98" stroke-width="1.7" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<rect x="896.0" y="687" width="292" height="20" rx="5" fill="#09090b" fill-opacity="0.96"/>
+<circle cx="907.0" cy="697" r="9" fill="#272733"/>
+<text x="907.0" y="700.5" text-anchor="middle" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">10</text>
+<text x="921.0" y="701" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.2">Envía enlace /login?resetToken=... (asíncrono)</text>
+<line x1="136.0" y1="756" x2="735.0" y2="756" stroke="#8e8e98" stroke-width="1.7" marker-end="url(#arrow)"/>
+<rect x="265.5" y="733" width="345" height="20" rx="5" fill="#09090b" fill-opacity="0.96"/>
+<circle cx="276.5" cy="743" r="9" fill="#272733"/>
+<text x="276.5" y="746.5" text-anchor="middle" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">11</text>
+<text x="290.5" y="747" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.2">POST /api/auth/reset-password { token, newPassword }</text>
+<line x1="740.0" y1="800" x2="1037.0" y2="800" stroke="#FF004D" stroke-width="1.7" marker-end="url(#arrow-red)"/>
+<rect x="782.5" y="777" width="217" height="20" rx="5" fill="#09090b" fill-opacity="0.96"/>
+<circle cx="793.5" cy="787" r="9" fill="#FF004D"/>
+<text x="793.5" y="790.5" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">12</text>
+<text x="807.5" y="791" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.2">Verifica JWT → UPDATE password</text>
+<line x1="740.0" y1="844" x2="141.0" y2="844" stroke="#FF004D" stroke-width="1.7" stroke-dasharray="5,4" marker-end="url(#arrow-red)"/>
+<rect x="268.5" y="821" width="339" height="20" rx="5" fill="#09090b" fill-opacity="0.96"/>
+<circle cx="279.5" cy="831" r="9" fill="#FF004D"/>
+<text x="279.5" y="834.5" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700">13</text>
+<text x="293.5" y="835" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.2">200 OK (el nuevo hash invalida el token de inmediato)</text>
+</svg>

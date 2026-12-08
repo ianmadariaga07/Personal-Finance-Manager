@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 680" width="1480" height="680">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#8e8e98"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#FF004D"/>
+    </marker>
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#00FFFF"/>
+    </marker>
+    <marker id="dot-red" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6">
+      <circle cx="4" cy="4" r="3" fill="#FF004D"/>
+    </marker>
+    <marker id="dot-gray" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6">
+      <circle cx="4" cy="4" r="3" fill="#8e8e98"/>
+    </marker>
+  </defs>
+
+  <rect width="1480" height="680" fill="#09090b"/>
+  <text x="48" y="54" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700">Arquitectura y Despliegue en la Nube</text>
+
+<g>
+          <rect x="48" y="104" width="246" height="492" rx="12" fill="#18181f" fill-opacity="0.45" stroke="#3f3f46" stroke-width="1.3" stroke-dasharray="5,4"/>
+          <rect x="64" y="93" width="110" height="22" rx="5" fill="#09090b" stroke="#3f3f46" stroke-width="1"/>
+          <text x="119.0" y="107.8" text-anchor="middle" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">CLIENTE</text>
+        </g>
+<g>
+          <rect x="366" y="104" width="304" height="492" rx="12" fill="#18181f" fill-opacity="0.45" stroke="#3f3f46" stroke-width="1.3" stroke-dasharray="5,4"/>
+          <rect x="382" y="93" width="110" height="22" rx="5" fill="#09090b" stroke="#3f3f46" stroke-width="1"/>
+          <text x="437.0" y="107.8" text-anchor="middle" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">VERCEL</text>
+        </g>
+<g>
+          <rect x="746" y="104" width="314" height="492" rx="12" fill="#18181f" fill-opacity="0.45" stroke="#FF004D" stroke-width="1.3" stroke-dasharray="5,4"/>
+          <rect x="762" y="93" width="110" height="22" rx="5" fill="#09090b" stroke="#FF004D" stroke-width="1"/>
+          <text x="817.0" y="107.8" text-anchor="middle" fill="#FF004D" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">RENDER</text>
+        </g>
+<g>
+          <rect x="1136" y="104" width="296" height="492" rx="12" fill="#18181f" fill-opacity="0.45" stroke="#3f3f46" stroke-width="1.3" stroke-dasharray="5,4"/>
+          <rect x="1152" y="93" width="112" height="22" rx="5" fill="#09090b" stroke="#3f3f46" stroke-width="1"/>
+          <text x="1208.0" y="107.8" text-anchor="middle" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">DATOS Y CORREO</text>
+        </g>
+<g>
+<rect x="66" y="138" width="210" height="152" rx="10" fill="#18181f" stroke="#3f3f46" stroke-width="1.2"/>
+<path d="M 76 138.8 H 266 Q 275.2 138.8 275.2 148 V 176 H 66.8 V 148 Q 66.8 138.8 76 138.8 Z" fill="#22222c"/>
+<line x1="66" y1="176" x2="276" y2="176" stroke="#2c2c36" stroke-width="1"/>
+<text x="80" y="162" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Navegador Web / Móvil</text>
+<text x="80" y="198" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">Chrome, Brave, Safari</text>
+<text x="80" y="218" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">Modo normal e incógnito</text>
+<text x="80" y="238" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">Cookie HttpOnly First-Party</text>
+<text x="80" y="258" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">authGuard + authInterceptor</text>
+</g>
+<g>
+<rect x="66" y="444" width="210" height="126" rx="10" fill="#18181f" stroke="#3f3f46" stroke-width="1.2"/>
+<path d="M 76 444.8 H 266 Q 275.2 444.8 275.2 454 V 482 H 66.8 V 454 Q 66.8 444.8 76 444.8 Z" fill="#22222c"/>
+<line x1="66" y1="482" x2="276" y2="482" stroke="#2c2c36" stroke-width="1"/>
+<text x="80" y="468" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Pruebas QA</text>
+<text x="80" y="504" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">Postman (20/20 E2E)</text>
+<text x="80" y="524" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">k6 (Smoke, Load, Stress)</text>
+<text x="80" y="544" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">Reportes HTML en repo</text>
+</g>
+<g>
+<rect x="384" y="138" width="268" height="136" rx="10" fill="#18181f" stroke="#3f3f46" stroke-width="1.2"/>
+<path d="M 394 138.8 H 642 Q 651.2 138.8 651.2 148 V 176 H 384.8 V 148 Q 384.8 138.8 394 138.8 Z" fill="#22222c"/>
+<line x1="384" y1="176" x2="652" y2="176" stroke="#2c2c36" stroke-width="1"/>
+<text x="398" y="162" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Angular 21 SPA</text>
+<text x="398" y="198" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">Standalone + Signals</text>
+<text x="398" y="218" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">Tailwind CSS + PrimeNG</text>
+<text x="398" y="238" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">Dashboard, Analítica, Boxes</text>
+<text x="398" y="258" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">nexus-web</text>
+</g>
+<g>
+<rect x="384" y="298" width="268" height="126" rx="10" fill="#18181f" stroke="#FF004D" stroke-width="1.5"/>
+<path d="M 394 298.8 H 642 Q 651.2 298.8 651.2 308 V 336 H 384.8 V 308 Q 384.8 298.8 394 298.8 Z" fill="#22222c"/>
+<line x1="384" y1="336" x2="652" y2="336" stroke="#2c2c36" stroke-width="1"/>
+<text x="398" y="322" fill="#FF004D" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Reverse Proxy</text>
+<text x="638" y="321" text-anchor="end" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">/api/*</text>
+<text x="398" y="358" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">vercel.json: /api/* → Render</text>
+<text x="398" y="378" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">Cookie First-Party (sin 401)</text>
+<text x="398" y="398" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">Oculta origen cross-site</text>
+</g>
+<g>
+<rect x="384" y="448" width="268" height="122" rx="10" fill="#18181f" stroke="#3f3f46" stroke-width="1.2"/>
+<path d="M 394 448.8 H 642 Q 651.2 448.8 651.2 458 V 486 H 384.8 V 458 Q 384.8 448.8 394 448.8 Z" fill="#22222c"/>
+<line x1="384" y1="486" x2="652" y2="486" stroke="#2c2c36" stroke-width="1"/>
+<text x="398" y="472" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Web Analytics</text>
+<text x="398" y="508" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">@vercel/analytics</text>
+<text x="398" y="528" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">Telemetría de rutas</text>
+<text x="398" y="548" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">Tráfico en producción</text>
+</g>
+<g>
+<rect x="764" y="138" width="278" height="118" rx="10" fill="#18181f" stroke="#3f3f46" stroke-width="1.2"/>
+<path d="M 774 138.8 H 1032 Q 1041.2 138.8 1041.2 148 V 176 H 764.8 V 148 Q 764.8 138.8 774 138.8 Z" fill="#22222c"/>
+<line x1="764" y1="176" x2="1042" y2="176" stroke="#2c2c36" stroke-width="1"/>
+<text x="778" y="162" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Gateway NestJS</text>
+<text x="1028" y="161" text-anchor="end" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">nexus-server</text>
+<text x="778" y="198" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">trust proxy + cookie-parser</text>
+<text x="778" y="218" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">ValidationPipe + CORS</text>
+<text x="778" y="238" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">Passport JWT (Cookie)</text>
+</g>
+<g>
+<rect x="764" y="276" width="278" height="148" rx="10" fill="#18181f" stroke="#3f3f46" stroke-width="1.2"/>
+<path d="M 774 276.8 H 1032 Q 1041.2 276.8 1041.2 286 V 314 H 764.8 V 286 Q 764.8 276.8 774 276.8 Z" fill="#22222c"/>
+<line x1="764" y1="314" x2="1042" y2="314" stroke="#2c2c36" stroke-width="1"/>
+<text x="778" y="300" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">API REST (9 Módulos)</text>
+<text x="778" y="336" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">Auth, Users, SubAccounts</text>
+<text x="778" y="356" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">Transactions (ACID + P2P)</text>
+<text x="778" y="376" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">Cards, KyroBoxes, Contacts</text>
+<text x="778" y="396" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">Reports (ExcelJS seguro)</text>
+</g>
+<g>
+<rect x="764" y="444" width="278" height="126" rx="10" fill="#18181f" stroke="#3f3f46" stroke-width="1.2"/>
+<path d="M 774 444.8 H 1032 Q 1041.2 444.8 1041.2 454 V 482 H 764.8 V 454 Q 764.8 444.8 774 444.8 Z" fill="#22222c"/>
+<line x1="764" y1="482" x2="1042" y2="482" stroke="#2c2c36" stroke-width="1"/>
+<text x="778" y="468" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">MailService (Dual)</text>
+<text x="778" y="504" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">Producción: Brevo API (443)</text>
+<text x="778" y="524" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">Local: SMTP (465 / 587)</text>
+<text x="778" y="544" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">Omite correos @test.com</text>
+</g>
+<g>
+<rect x="1154" y="138" width="260" height="152" rx="10" fill="#18181f" stroke="#3f3f46" stroke-width="1.2"/>
+<path d="M 1164 138.8 H 1404 Q 1413.2 138.8 1413.2 148 V 176 H 1154.8 V 148 Q 1154.8 138.8 1164 138.8 Z" fill="#22222c"/>
+<line x1="1154" y1="176" x2="1414" y2="176" stroke="#2c2c36" stroke-width="1"/>
+<text x="1168" y="162" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Neon PostgreSQL</text>
+<text x="1400" y="161" text-anchor="end" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">DB</text>
+<text x="1168" y="198" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">Conexión cifrada TLS</text>
+<text x="1168" y="218" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">6 tablas (UUID + Soft Delete)</text>
+<text x="1168" y="238" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">Transacciones ACID</text>
+<text x="1168" y="258" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">Avatares Base64</text>
+</g>
+<g>
+<rect x="1154" y="318" width="260" height="118" rx="10" fill="#18181f" stroke="#FF004D" stroke-width="1.5"/>
+<path d="M 1164 318.8 H 1404 Q 1413.2 318.8 1413.2 328 V 356 H 1154.8 V 328 Q 1154.8 318.8 1164 318.8 Z" fill="#22222c"/>
+<line x1="1154" y1="356" x2="1414" y2="356" stroke="#2c2c36" stroke-width="1"/>
+<text x="1168" y="342" fill="#FF004D" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Brevo API</text>
+<text x="1400" y="341" text-anchor="end" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">PROD</text>
+<text x="1168" y="378" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">api.brevo.com/v3/smtp/email</text>
+<text x="1168" y="398" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">Puerto 443 HTTPS</text>
+<text x="1168" y="418" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">Alertas y reset a Inbox</text>
+</g>
+<g>
+<rect x="1154" y="462" width="260" height="108" rx="10" fill="#18181f" stroke="#3f3f46" stroke-width="1.2"/>
+<path d="M 1164 462.8 H 1404 Q 1413.2 462.8 1413.2 472 V 500 H 1154.8 V 472 Q 1154.8 462.8 1164 462.8 Z" fill="#22222c"/>
+<line x1="1154" y1="500" x2="1414" y2="500" stroke="#2c2c36" stroke-width="1"/>
+<text x="1168" y="486" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Servidor SMTP</text>
+<text x="1400" y="485" text-anchor="end" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">LOCAL</text>
+<text x="1168" y="522" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">Gmail / SMTP institucional</text>
+<text x="1168" y="542" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">Activo sin BREVO_API_KEY</text>
+</g>
+<line x1="276" y1="204" x2="380" y2="204" stroke="#8e8e98" stroke-width="1.6" marker-end="url(#arrow)"/>
+<g>
+      <rect x="306.5" y="174.0" width="47" height="20" rx="5" fill="#09090b" stroke="#3f3f46" stroke-width="1"/>
+      <text x="330.0" y="187.8" text-anchor="middle" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">HTTPS</text>
+    </g>
+<path d="M 276 254 H 322 Q 330 254 330 262 V 353 Q 330 361 338 361 H 380" stroke="#FF004D" stroke-width="1.7" fill="none" marker-end="url(#arrow-red)"/>
+<g>
+      <rect x="303.5" y="300.0" width="53" height="20" rx="5" fill="#09090b" stroke="#FF004D" stroke-width="1"/>
+      <text x="330.0" y="313.8" text-anchor="middle" fill="#FF004D" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">/api/*</text>
+    </g>
+<path d="M 652 361 H 700 Q 708 361 708 353 V 205 Q 708 197 716 197 H 760" stroke="#FF004D" stroke-width="1.7" fill="none" marker-end="url(#arrow-red)"/>
+<g>
+      <rect x="684.5" y="269.0" width="47" height="20" rx="5" fill="#09090b" stroke="#FF004D" stroke-width="1"/>
+      <text x="708.0" y="282.8" text-anchor="middle" fill="#FF004D" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">Proxy</text>
+    </g>
+<line x1="903" y1="256" x2="903" y2="272" stroke="#8e8e98" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="903" y1="424" x2="903" y2="440" stroke="#8e8e98" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M 1042 340 H 1090 Q 1098 340 1098 332 V 222 Q 1098 214 1106 214 H 1150" stroke="#8e8e98" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
+<g>
+      <rect x="1079.0" y="266.0" width="38" height="20" rx="5" fill="#09090b" stroke="#3f3f46" stroke-width="1"/>
+      <text x="1098.0" y="279.8" text-anchor="middle" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">TLS</text>
+    </g>
+<path d="M 1042 486 H 1090 Q 1098 486 1098 478 V 385 Q 1098 377 1106 377 H 1150" stroke="#FF004D" stroke-width="1.7" fill="none" marker-end="url(#arrow-red)"/>
+<g>
+      <rect x="1079.0" y="420.0" width="38" height="20" rx="5" fill="#09090b" stroke="#FF004D" stroke-width="1"/>
+      <text x="1098.0" y="433.8" text-anchor="middle" fill="#FF004D" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">443</text>
+    </g>
+<line x1="1042" y1="518" x2="1150" y2="518" stroke="#8e8e98" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+<g>
+      <rect x="1077.5" y="508.0" width="41" height="20" rx="5" fill="#09090b" stroke="#3f3f46" stroke-width="1"/>
+      <text x="1098.0" y="521.8" text-anchor="middle" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">SMTP</text>
+    </g>
+<path d="M 171 570 V 620 Q 171 628 179 628 H 895 Q 903 628 903 620 V 600" stroke="#8e8e98" stroke-width="1.5" stroke-dasharray="5,4" fill="none" marker-end="url(#arrow)"/>
+<g>
+      <rect x="450.0" y="618.0" width="174" height="20" rx="5" fill="#09090b" stroke="#3f3f46" stroke-width="1"/>
+      <text x="537.0" y="631.8" text-anchor="middle" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">Pruebas directas API REST</text>
+    </g>
+</svg>

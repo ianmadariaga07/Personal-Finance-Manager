@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 760" width="1480" height="760">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#8e8e98"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#FF004D"/>
+    </marker>
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#00FFFF"/>
+    </marker>
+    <marker id="dot-red" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6">
+      <circle cx="4" cy="4" r="3" fill="#FF004D"/>
+    </marker>
+    <marker id="dot-gray" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6">
+      <circle cx="4" cy="4" r="3" fill="#8e8e98"/>
+    </marker>
+  </defs>
+
+  <rect width="1480" height="760" fill="#09090b"/>
+  <text x="48" y="54" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700">Motor Contable: Total App vs. Total Real</text>
+
+<g>
+      <rect x="48" y="88" width="1384" height="84" rx="10" fill="#18181f" stroke="#FF004D" stroke-width="1.5"/>
+      <text x="740" y="124" text-anchor="middle" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18" font-weight="700">Total App (Banco)  =  Total Real (Liquidez Libre)  +  Deuda TDC</text>
+      <text x="740" y="152" text-anchor="middle" fill="#b4b4be" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5">Patrimonio Neto  =  Σ sub_accounts.realBalance  +  Σ kyro_boxes.balance</text>
+    </g>
+<g>
+<rect x="48" y="200" width="442" height="250" rx="10" fill="#18181f" stroke="#3f3f46" stroke-width="1.3"/>
+<path d="M 58 200.8 H 480 Q 489.2 200.8 489.2 210 V 242 H 48.8 V 210 Q 48.8 200.8 58 200.8 Z" fill="#22222c"/>
+<line x1="48" y1="242" x2="490" y2="242" stroke="#2c2c36" stroke-width="1"/>
+<text x="64" y="226" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700">Ingreso a Subcuenta</text>
+<text x="474" y="225" text-anchor="end" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">INCOME</text>
+<text x="64" y="268" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">• Suma el monto a sub_accounts.realBalance.</text>
+<text x="64" y="290" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">• Sincroniza saldo en Kyro Débito (Total App).</text>
+<text x="64" y="312" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">• Contabiliza como ingreso en Analítica y Tabla.</text>
+<text x="64" y="334" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">• Envía alerta de correo asíncrona.</text>
+<line x1="62" y1="394" x2="476" y2="394" stroke="#2c2c36" stroke-width="1"/>
+<rect x="64.0" y="404" width="132.7" height="32" rx="6" fill="#272733" stroke="#2c2c36" stroke-opacity="0.7" stroke-width="1"/>
+<text x="130.3" y="416" text-anchor="middle" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">Total Real</text>
+<text x="130.3" y="430" text-anchor="middle" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">+monto</text>
+<rect x="202.7" y="404" width="132.7" height="32" rx="6" fill="#272733" stroke="#2c2c36" stroke-opacity="0.7" stroke-width="1"/>
+<text x="269.0" y="416" text-anchor="middle" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">Total App</text>
+<text x="269.0" y="430" text-anchor="middle" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">+monto</text>
+<rect x="341.3" y="404" width="132.7" height="32" rx="6" fill="#272733" stroke="#2c2c36" stroke-opacity="0.7" stroke-width="1"/>
+<text x="407.7" y="416" text-anchor="middle" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">Deuda TDC</text>
+<text x="407.7" y="430" text-anchor="middle" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">Sin cambio</text>
+</g>
+<g>
+<rect x="519" y="200" width="442" height="250" rx="10" fill="#18181f" stroke="#3f3f46" stroke-width="1.3"/>
+<path d="M 529 200.8 H 951 Q 960.2 200.8 960.2 210 V 242 H 519.8 V 210 Q 519.8 200.8 529 200.8 Z" fill="#22222c"/>
+<line x1="519" y1="242" x2="961" y2="242" stroke="#2c2c36" stroke-width="1"/>
+<text x="535" y="226" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700">Gasto Débito y P2P</text>
+<text x="945" y="225" text-anchor="end" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">EXPENSE · DÉBITO</text>
+<text x="535" y="268" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">• Descuenta el monto de sub_accounts.realBalance.</text>
+<text x="535" y="290" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">• Sincroniza saldo en Kyro Débito (Total App).</text>
+<text x="535" y="312" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">• Si destino es cuenta/CLABE Kyro, abona INCOME</text>
+<text x="535" y="334" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">• atómico al receptor en la misma transacción.</text>
+<line x1="533" y1="394" x2="947" y2="394" stroke="#2c2c36" stroke-width="1"/>
+<rect x="535.0" y="404" width="132.7" height="32" rx="6" fill="#272733" stroke="#FF004D" stroke-opacity="0.7" stroke-width="1"/>
+<text x="601.3" y="416" text-anchor="middle" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">Total Real</text>
+<text x="601.3" y="430" text-anchor="middle" fill="#FF004D" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">-monto</text>
+<rect x="673.7" y="404" width="132.7" height="32" rx="6" fill="#272733" stroke="#FF004D" stroke-opacity="0.7" stroke-width="1"/>
+<text x="740.0" y="416" text-anchor="middle" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">Total App</text>
+<text x="740.0" y="430" text-anchor="middle" fill="#FF004D" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">-monto</text>
+<rect x="812.3" y="404" width="132.7" height="32" rx="6" fill="#272733" stroke="#2c2c36" stroke-opacity="0.7" stroke-width="1"/>
+<text x="878.7" y="416" text-anchor="middle" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">Deuda TDC</text>
+<text x="878.7" y="430" text-anchor="middle" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">Sin cambio</text>
+</g>
+<g>
+<rect x="990" y="200" width="442" height="250" rx="10" fill="#18181f" stroke="#FF004D" stroke-width="1.3"/>
+<path d="M 1000 200.8 H 1422 Q 1431.2 200.8 1431.2 210 V 242 H 990.8 V 210 Q 990.8 200.8 1000 200.8 Z" fill="#22222c"/>
+<line x1="990" y1="242" x2="1432" y2="242" stroke="#2c2c36" stroke-width="1"/>
+<text x="1006" y="226" fill="#FF004D" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700">Gasto con Tarjeta de Crédito</text>
+<text x="1416" y="225" text-anchor="end" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">EXPENSE · CRÉDITO</text>
+<text x="1006" y="268" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">• Exige TDC tramitada y cupo disponible suficiente.</text>
+<text x="1006" y="290" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">• Aparta liquidez al instante: realBalance -= monto.</text>
+<text x="1006" y="312" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">• Incrementa deuda: creditCardDebt += monto.</text>
+<text x="1006" y="334" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">• Total App no cambia; elimina ilusión de liquidez.</text>
+<line x1="1004" y1="394" x2="1418" y2="394" stroke="#2c2c36" stroke-width="1"/>
+<rect x="1006.0" y="404" width="132.7" height="32" rx="6" fill="#272733" stroke="#FF004D" stroke-opacity="0.7" stroke-width="1"/>
+<text x="1072.3" y="416" text-anchor="middle" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">Total Real</text>
+<text x="1072.3" y="430" text-anchor="middle" fill="#FF004D" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">-monto</text>
+<rect x="1144.7" y="404" width="132.7" height="32" rx="6" fill="#272733" stroke="#2c2c36" stroke-opacity="0.7" stroke-width="1"/>
+<text x="1211.0" y="416" text-anchor="middle" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">Total App</text>
+<text x="1211.0" y="430" text-anchor="middle" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">Sin cambio</text>
+<rect x="1283.3" y="404" width="132.7" height="32" rx="6" fill="#272733" stroke="#FF004D" stroke-opacity="0.7" stroke-width="1"/>
+<text x="1349.7" y="416" text-anchor="middle" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">Deuda TDC</text>
+<text x="1349.7" y="430" text-anchor="middle" fill="#FF004D" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">+monto</text>
+</g>
+<g>
+<rect x="48" y="478" width="442" height="250" rx="10" fill="#18181f" stroke="#3f3f46" stroke-width="1.3"/>
+<path d="M 58 478.8 H 480 Q 489.2 478.8 489.2 488 V 520 H 48.8 V 488 Q 48.8 478.8 58 478.8 Z" fill="#22222c"/>
+<line x1="48" y1="520" x2="490" y2="520" stroke="#2c2c36" stroke-width="1"/>
+<text x="64" y="504" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700">Pago a Tarjeta de Crédito</text>
+<text x="474" y="503" text-anchor="end" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">PAYMENT</text>
+<text x="64" y="546" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">• Valida que el pago no supere la deuda actual.</text>
+<text x="64" y="568" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">• Reduce creditCardDebt -= monto.</text>
+<text x="64" y="590" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">• No vuelve a descontar realBalance (ya apartado).</text>
+<text x="64" y="612" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">• Excluido de gastos en Analítica (sin duplicar).</text>
+<line x1="62" y1="672" x2="476" y2="672" stroke="#2c2c36" stroke-width="1"/>
+<rect x="64.0" y="682" width="132.7" height="32" rx="6" fill="#272733" stroke="#2c2c36" stroke-opacity="0.7" stroke-width="1"/>
+<text x="130.3" y="694" text-anchor="middle" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">Total Real</text>
+<text x="130.3" y="708" text-anchor="middle" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">Sin cambio</text>
+<rect x="202.7" y="682" width="132.7" height="32" rx="6" fill="#272733" stroke="#2c2c36" stroke-opacity="0.7" stroke-width="1"/>
+<text x="269.0" y="694" text-anchor="middle" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">Total App</text>
+<text x="269.0" y="708" text-anchor="middle" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">-monto</text>
+<rect x="341.3" y="682" width="132.7" height="32" rx="6" fill="#272733" stroke="#2c2c36" stroke-opacity="0.7" stroke-width="1"/>
+<text x="407.7" y="694" text-anchor="middle" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">Deuda TDC</text>
+<text x="407.7" y="708" text-anchor="middle" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">-monto</text>
+</g>
+<g>
+<rect x="519" y="478" width="442" height="250" rx="10" fill="#18181f" stroke="#3f3f46" stroke-width="1.3"/>
+<path d="M 529 478.8 H 951 Q 960.2 478.8 960.2 488 V 520 H 519.8 V 488 Q 519.8 478.8 529 478.8 Z" fill="#22222c"/>
+<line x1="519" y1="520" x2="961" y2="520" stroke="#2c2c36" stroke-width="1"/>
+<text x="535" y="504" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700">Inversión y Retiro en Cajas</text>
+<text x="945" y="503" text-anchor="end" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">KYROBOXES</text>
+<text x="535" y="546" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">• Depósito: realBalance ↓ y kyro_box.balance ↑.</text>
+<text x="535" y="568" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">• Retiro: kyro_box.balance ↓ y realBalance ↑.</text>
+<text x="535" y="590" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">• Retiro anticipado congelado: penalización 10%.</text>
+<text x="535" y="612" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">• Excluido de ingresos y gastos en Analítica.</text>
+<line x1="533" y1="672" x2="947" y2="672" stroke="#2c2c36" stroke-width="1"/>
+<rect x="535.0" y="682" width="132.7" height="32" rx="6" fill="#272733" stroke="#2c2c36" stroke-opacity="0.7" stroke-width="1"/>
+<text x="601.3" y="694" text-anchor="middle" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">Total Real</text>
+<text x="601.3" y="708" text-anchor="middle" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">↓ dep / ↑ ret</text>
+<rect x="673.7" y="682" width="132.7" height="32" rx="6" fill="#272733" stroke="#2c2c36" stroke-opacity="0.7" stroke-width="1"/>
+<text x="740.0" y="694" text-anchor="middle" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">Total App</text>
+<text x="740.0" y="708" text-anchor="middle" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">↓ dep / ↑ ret</text>
+<rect x="812.3" y="682" width="132.7" height="32" rx="6" fill="#272733" stroke="#2c2c36" stroke-opacity="0.7" stroke-width="1"/>
+<text x="878.7" y="694" text-anchor="middle" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">Deuda TDC</text>
+<text x="878.7" y="708" text-anchor="middle" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">Sin cambio</text>
+</g>
+<g>
+<rect x="990" y="478" width="442" height="250" rx="10" fill="#18181f" stroke="#3f3f46" stroke-width="1.3"/>
+<path d="M 1000 478.8 H 1422 Q 1431.2 478.8 1431.2 488 V 520 H 990.8 V 488 Q 990.8 478.8 1000 478.8 Z" fill="#22222c"/>
+<line x1="990" y1="520" x2="1432" y2="520" stroke="#2c2c36" stroke-width="1"/>
+<text x="1006" y="504" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" font-weight="700">Cierre Seguro de Subcuenta</text>
+<text x="1416" y="503" text-anchor="end" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">DELETE SUBACCOUNT</text>
+<text x="1006" y="546" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">• Exige conservar al menos 1 subcuenta activa.</text>
+<text x="1006" y="568" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">• Transferir: mueve saldo, deuda e historial.</text>
+<text x="1006" y="590" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">• Descartar: bloqueado si creditCardDebt &gt; 0.</text>
+<text x="1006" y="612" fill="#b4b4be" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5">• Sincroniza tarjetas tras confirmar operación.</text>
+<line x1="1004" y1="672" x2="1418" y2="672" stroke="#2c2c36" stroke-width="1"/>
+<rect x="1006.0" y="682" width="132.7" height="32" rx="6" fill="#272733" stroke="#2c2c36" stroke-opacity="0.7" stroke-width="1"/>
+<text x="1072.3" y="694" text-anchor="middle" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">Total Real</text>
+<text x="1072.3" y="708" text-anchor="middle" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">Conserva / 0</text>
+<rect x="1144.7" y="682" width="132.7" height="32" rx="6" fill="#272733" stroke="#2c2c36" stroke-opacity="0.7" stroke-width="1"/>
+<text x="1211.0" y="694" text-anchor="middle" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">Total App</text>
+<text x="1211.0" y="708" text-anchor="middle" fill="#fafafa" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">Conserva / ↓</text>
+<rect x="1283.3" y="682" width="132.7" height="32" rx="6" fill="#272733" stroke="#FF004D" stroke-opacity="0.7" stroke-width="1"/>
+<text x="1349.7" y="694" text-anchor="middle" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9">Deuda TDC</text>
+<text x="1349.7" y="708" text-anchor="middle" fill="#FF004D" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">Protegida</text>
+</g>
+</svg>

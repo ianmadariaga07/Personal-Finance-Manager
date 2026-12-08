@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 876" width="1480" height="876">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#8e8e98"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#FF004D"/>
+    </marker>
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#00FFFF"/>
+    </marker>
+    <marker id="dot-red" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6">
+      <circle cx="4" cy="4" r="3" fill="#FF004D"/>
+    </marker>
+    <marker id="dot-gray" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6">
+      <circle cx="4" cy="4" r="3" fill="#8e8e98"/>
+    </marker>
+  </defs>
+
+  <rect width="1480" height="876" fill="#09090b"/>
+  <text x="48" y="54" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700">Diagrama de Casos de Uso</text>
+
+<rect x="210" y="92" width="1060" height="736" rx="14" fill="#18181f" fill-opacity="0.32" stroke="#3f3f46" stroke-width="1.4"/>
+    <rect x="230" y="81" width="134" height="22" rx="5" fill="#09090b" stroke="#FF004D" stroke-width="1"/>
+    <text x="297" y="96" text-anchor="middle" fill="#FF004D" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">SISTEMA KYRO</text>
+<rect x="238" y="120" width="480" height="314" rx="10" fill="#09090b" fill-opacity="0.55" stroke="#2c2c36" stroke-width="1.1"/>
+<text x="252" y="142" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">ACCESO Y PERFIL</text>
+<rect x="762" y="120" width="480" height="314" rx="10" fill="#09090b" fill-opacity="0.55" stroke="#2c2c36" stroke-width="1.1"/>
+<text x="776" y="142" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">SUBCUENTAS, TARJETAS Y CONTACTOS</text>
+<rect x="238" y="482" width="480" height="316" rx="10" fill="#09090b" fill-opacity="0.55" stroke="#2c2c36" stroke-width="1.1"/>
+<text x="252" y="504" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">TRANSACCIONES Y REPORTES</text>
+<rect x="762" y="482" width="480" height="316" rx="10" fill="#09090b" fill-opacity="0.55" stroke="#2c2c36" stroke-width="1.1"/>
+<text x="776" y="504" fill="#80808c" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">KYROBOXES, ANALÍTICA Y ALERTAS</text>
+<g>
+          <circle cx="102" cy="200" r="15" fill="#18181f" stroke="#b4b4be" stroke-width="2"/>
+          <line x1="102" y1="215" x2="102" y2="248" stroke="#b4b4be" stroke-width="2"/>
+          <line x1="82" y1="226" x2="122" y2="226" stroke="#b4b4be" stroke-width="2"/>
+          <line x1="102" y1="248" x2="86" y2="274" stroke="#b4b4be" stroke-width="2"/>
+          <line x1="102" y1="248" x2="118" y2="274" stroke="#b4b4be" stroke-width="2"/>
+          <text x="102" y="296" text-anchor="middle" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Visitante</text>
+        </g>
+<g>
+          <circle cx="102" cy="536" r="15" fill="#18181f" stroke="#FF004D" stroke-width="2"/>
+          <line x1="102" y1="551" x2="102" y2="584" stroke="#FF004D" stroke-width="2"/>
+          <line x1="82" y1="562" x2="122" y2="562" stroke="#FF004D" stroke-width="2"/>
+          <line x1="102" y1="584" x2="86" y2="610" stroke="#FF004D" stroke-width="2"/>
+          <line x1="102" y1="584" x2="118" y2="610" stroke="#FF004D" stroke-width="2"/>
+          <text x="102" y="632" text-anchor="middle" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Usuario Kyro</text>
+        </g>
+<g>
+          <circle cx="1378" cy="226" r="15" fill="#18181f" stroke="#b4b4be" stroke-width="2"/>
+          <line x1="1378" y1="241" x2="1378" y2="274" stroke="#b4b4be" stroke-width="2"/>
+          <line x1="1358" y1="252" x2="1398" y2="252" stroke="#b4b4be" stroke-width="2"/>
+          <line x1="1378" y1="274" x2="1362" y2="300" stroke="#b4b4be" stroke-width="2"/>
+          <line x1="1378" y1="274" x2="1394" y2="300" stroke="#b4b4be" stroke-width="2"/>
+          <text x="1378" y="322" text-anchor="middle" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Servicio de Correo</text>
+        </g>
+<g>
+          <circle cx="1378" cy="536" r="15" fill="#18181f" stroke="#b4b4be" stroke-width="2"/>
+          <line x1="1378" y1="551" x2="1378" y2="584" stroke="#b4b4be" stroke-width="2"/>
+          <line x1="1358" y1="562" x2="1398" y2="562" stroke="#b4b4be" stroke-width="2"/>
+          <line x1="1378" y1="584" x2="1362" y2="610" stroke="#b4b4be" stroke-width="2"/>
+          <line x1="1378" y1="584" x2="1394" y2="610" stroke="#b4b4be" stroke-width="2"/>
+          <text x="1378" y="632" text-anchor="middle" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="700">Receptor Kyro</text>
+        </g>
+<line x1="124" y1="224" x2="262" y2="182" stroke="#8e8e98" stroke-width="1.4"/>
+<line x1="124" y1="224" x2="262" y2="246" stroke="#8e8e98" stroke-width="1.4"/>
+<path d="M 124 210 H 192 V 108 H 594 V 191" stroke="#8e8e98" stroke-width="1.3" fill="none"/>
+<line x1="124" y1="560" x2="186" y2="560" stroke="#8e8e98" stroke-width="1.5"/>
+<line x1="186" y1="246" x2="186" y2="746" stroke="#8e8e98" stroke-width="1.4"/>
+<line x1="186" y1="246" x2="262" y2="246" stroke="#8e8e98" stroke-width="1.4"/>
+<line x1="186" y1="316" x2="262" y2="316" stroke="#8e8e98" stroke-width="1.4"/>
+<line x1="186" y1="382" x2="262" y2="382" stroke="#8e8e98" stroke-width="1.4"/>
+<line x1="186" y1="536" x2="260" y2="536" stroke="#8e8e98" stroke-width="1.4"/>
+<line x1="186" y1="606" x2="260" y2="606" stroke="#8e8e98" stroke-width="1.4"/>
+<line x1="186" y1="676" x2="260" y2="676" stroke="#8e8e98" stroke-width="1.4"/>
+<line x1="186" y1="746" x2="260" y2="746" stroke="#8e8e98" stroke-width="1.4"/>
+<path d="M 186 462 H 742" stroke="#8e8e98" stroke-width="1.4" fill="none"/>
+<line x1="742" y1="182" x2="742" y2="636" stroke="#8e8e98" stroke-width="1.4"/>
+<line x1="742" y1="182" x2="784" y2="182" stroke="#8e8e98" stroke-width="1.4"/>
+<line x1="742" y1="248" x2="784" y2="248" stroke="#8e8e98" stroke-width="1.4"/>
+<line x1="742" y1="314" x2="784" y2="314" stroke="#8e8e98" stroke-width="1.4"/>
+<line x1="742" y1="380" x2="784" y2="380" stroke="#8e8e98" stroke-width="1.4"/>
+<line x1="742" y1="540" x2="784" y2="540" stroke="#8e8e98" stroke-width="1.4"/>
+<line x1="742" y1="636" x2="784" y2="636" stroke="#8e8e98" stroke-width="1.4"/>
+<line x1="992" y1="182" x2="1026" y2="182" stroke="#8e8e98" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+<line x1="468" y1="536" x2="502" y2="536" stroke="#FF004D" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arrow-red)"/>
+<line x1="992" y1="540" x2="1026" y2="540" stroke="#8e8e98" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+<path d="M 426 555 V 576 H 590 V 742 H 892" stroke="#FF004D" stroke-width="1.4" stroke-dasharray="5,4" fill="none" marker-end="url(#arrow-red)"/>
+<g>
+      <rect x="706.0" y="732.0" width="72" height="20" rx="5" fill="#09090b" stroke="#FF004D" stroke-width="1"/>
+      <text x="742.0" y="745.8" text-anchor="middle" fill="#FF004D" font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">«include»</text>
+    </g>
+<path d="M 1356 240 H 1296 V 108 H 632 V 191" stroke="#8e8e98" stroke-width="1.4" fill="none"/>
+<path d="M 1356 262 H 1296 V 742 H 1124" stroke="#8e8e98" stroke-width="1.4" fill="none"/>
+<path d="M 1356 560 H 1318 V 448 H 602 V 513" stroke="#FF004D" stroke-width="1.5" fill="none"/>
+<g>
+          <ellipse cx="364" cy="182" rx="102" ry="23" fill="#18181f" stroke="#3f3f46" stroke-width="1.3"/>
+          <text x="364" y="186" text-anchor="middle" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">Registrar cuenta</text>
+        </g>
+<g>
+          <ellipse cx="364" cy="246" rx="102" ry="23" fill="#18181f" stroke="#3f3f46" stroke-width="1.3"/>
+          <text x="364" y="250" text-anchor="middle" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">Iniciar / cerrar sesión</text>
+        </g>
+<g>
+          <ellipse cx="594" cy="214" rx="104" ry="23" fill="#18181f" stroke="#3f3f46" stroke-width="1.3"/>
+          <text x="594" y="218" text-anchor="middle" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">Recuperar contraseña</text>
+        </g>
+<g>
+          <ellipse cx="364" cy="316" rx="102" ry="23" fill="#18181f" stroke="#3f3f46" stroke-width="1.3"/>
+          <text x="364" y="320" text-anchor="middle" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">Editar perfil y avatar</text>
+        </g>
+<g>
+          <ellipse cx="364" cy="382" rx="102" ry="23" fill="#18181f" stroke="#3f3f46" stroke-width="1.3"/>
+          <text x="364" y="386" text-anchor="middle" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">Cambiar credenciales</text>
+        </g>
+<g>
+          <ellipse cx="888" cy="182" rx="104" ry="23" fill="#18181f" stroke="#3f3f46" stroke-width="1.3"/>
+          <text x="888" y="186" text-anchor="middle" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">Gestionar subcuentas</text>
+        </g>
+<g>
+          <ellipse cx="1126" cy="182" rx="96" ry="23" fill="#18181f" stroke="#3f3f46" stroke-width="1.3"/>
+          <text x="1126" y="186" text-anchor="middle" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">Transferir / descartar</text>
+        </g>
+<g>
+          <ellipse cx="888" cy="248" rx="104" ry="23" fill="#18181f" stroke="#3f3f46" stroke-width="1.3"/>
+          <text x="888" y="252" text-anchor="middle" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">Tramitar y ajustar TDC</text>
+        </g>
+<g>
+          <ellipse cx="888" cy="314" rx="104" ry="23" fill="#18181f" stroke="#3f3f46" stroke-width="1.3"/>
+          <text x="888" y="318" text-anchor="middle" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">Consultar tarjetas</text>
+        </g>
+<g>
+          <ellipse cx="888" cy="380" rx="104" ry="23" fill="#18181f" stroke="#3f3f46" stroke-width="1.3"/>
+          <text x="888" y="384" text-anchor="middle" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">Gestionar contactos</text>
+        </g>
+<g>
+          <ellipse cx="364" cy="536" rx="104" ry="23" fill="#18181f" stroke="#FF004D" stroke-width="1.3"/>
+          <text x="364" y="540" text-anchor="middle" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">Registrar movimiento</text>
+        </g>
+<g>
+          <ellipse cx="602" cy="536" rx="96" ry="23" fill="#18181f" stroke="#3f3f46" stroke-width="1.3"/>
+          <text x="602" y="540" text-anchor="middle" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">Transferencia P2P</text>
+        </g>
+<g>
+          <ellipse cx="364" cy="606" rx="104" ry="23" fill="#18181f" stroke="#3f3f46" stroke-width="1.3"/>
+          <text x="364" y="610" text-anchor="middle" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">Editar / anular mov.</text>
+        </g>
+<g>
+          <ellipse cx="364" cy="676" rx="104" ry="23" fill="#18181f" stroke="#3f3f46" stroke-width="1.3"/>
+          <text x="364" y="680" text-anchor="middle" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">Filtrar y ver detalle</text>
+        </g>
+<g>
+          <ellipse cx="364" cy="746" rx="104" ry="23" fill="#18181f" stroke="#3f3f46" stroke-width="1.3"/>
+          <text x="364" y="750" text-anchor="middle" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">Exportar reporte Excel</text>
+        </g>
+<g>
+          <ellipse cx="888" cy="540" rx="104" ry="23" fill="#18181f" stroke="#3f3f46" stroke-width="1.3"/>
+          <text x="888" y="544" text-anchor="middle" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">Depositar / retirar Box</text>
+        </g>
+<g>
+          <ellipse cx="1126" cy="540" rx="96" ry="23" fill="#18181f" stroke="#3f3f46" stroke-width="1.3"/>
+          <text x="1126" y="544" text-anchor="middle" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">Congelar a plazo fijo</text>
+        </g>
+<g>
+          <ellipse cx="888" cy="636" rx="104" ry="23" fill="#18181f" stroke="#3f3f46" stroke-width="1.3"/>
+          <text x="888" y="640" text-anchor="middle" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">Consultar analítica</text>
+        </g>
+<g>
+          <ellipse cx="1010" cy="742" rx="114" ry="23" fill="#18181f" stroke="#3f3f46" stroke-width="1.3"/>
+          <text x="1010" y="746" text-anchor="middle" fill="#fafafa" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600">Enviar notificación correo</text>
+        </g>
+</svg>
