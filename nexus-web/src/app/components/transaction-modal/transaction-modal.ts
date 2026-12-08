@@ -88,6 +88,7 @@ export class TransactionModal implements OnInit, OnChanges {
   public thirdPartyAlias = signal<string>('');
 
   public isEditMode = computed(() => Boolean(this.transactionData?.id));
+  public hasCreditCard = computed<boolean>(() => Boolean(this.creditCard()));
 
   public selectedSubAccount = computed<SubAccount | null>(() => {
     const id = this.selectedSubAccountId();
@@ -247,6 +248,13 @@ export class TransactionModal implements OnInit, OnChanges {
     if (!hasSub || !hasConcept || !Number.isFinite(amount) || amount <= 0) {
       return false;
     }
+    if (
+      this.activeTab() === 'EXPENSE' &&
+      this.expenseMethod() === 'credit' &&
+      !this.hasCreditCard()
+    ) {
+      return false;
+    }
     if (this.creditLimitExceeded() || this.paymentExceedsDebt()) {
       return false;
     }
@@ -258,7 +266,6 @@ export class TransactionModal implements OnInit, OnChanges {
 
   ngOnInit() {
     this.subAccounts.set(this.subAccountList ?? []);
-    this.loadAuxiliaryData();
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -371,6 +378,15 @@ export class TransactionModal implements OnInit, OnChanges {
   }
 
   public selectExpenseMethod(method: ExpenseMethod) {
+    if (method === 'credit' && !this.hasCreditCard()) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Sin tarjeta de crédito',
+        detail:
+          'Primero tramita tu Tarjeta de Crédito en la sección "Tarjetas y Subcuentas".',
+      });
+      return;
+    }
     this.expenseMethod.set(method);
   }
 

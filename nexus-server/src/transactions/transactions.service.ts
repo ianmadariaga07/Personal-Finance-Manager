@@ -34,6 +34,12 @@ export class TransactionsService {
       private readonly mailService: MailService,
   ) {}
 
+  private buildFullName(user?: User | null): string {
+    if (!user) return 'Usuario Kyro';
+    const full = `${user.name ?? ''} ${user.lastName ?? ''}`.trim();
+    return full || user.nickname || user.email || 'Usuario Kyro';
+  }
+
   private async resolveTargetSubAccount(
       manager: EntityManager,
       userId: string,
@@ -76,17 +82,19 @@ export class TransactionsService {
     return saved;
   }
 
-  private async validateCreditLimitIfActive(
+  private async requireActiveCreditCardAndValidateLimit(
       manager: EntityManager,
       userId: string,
       additionalDebt: number,
-  ): Promise<Card | null> {
+  ): Promise<Card> {
     const creditCard = await manager.getRepository(Card).findOne({
       where: { user: { id: userId }, category: CardCategory.CREDIT },
     });
 
     if (!creditCard) {
-      return null;
+      throw new BadRequestException(
+          'Debes tramitar tu Tarjeta de Crédito Kyro en "Tarjetas y Subcuentas" antes de registrar gastos con crédito.',
+      );
     }
 
     const allSubAccounts = await manager.getRepository(SubAccount).find({
@@ -114,7 +122,6 @@ export class TransactionsService {
       type: TransactionType,
       isCreditCard?: boolean,
   ): boolean {
-    //solo un EXPENSE puede marcarse con tarjeta de credito
     return type === TransactionType.EXPENSE ? Boolean(isCreditCard) : false;
   }
 
@@ -130,7 +137,6 @@ export class TransactionsService {
     if (type === TransactionType.INCOME) {
       subAccount.realBalance = round2(currentReal + amount);
     } else if (type === TransactionType.EXPENSE) {
-      //se permite saldo negativo
       subAccount.realBalance = round2(currentReal - amount);
       if (isCreditCard) {
         subAccount.creditCardDebt = round2(currentDebt + amount);
@@ -179,6 +185,11 @@ export class TransactionsService {
         createTransactionDto.isCreditCard,
     );
 
+    const rawDestDigits =
+        createTransactionDto.type === TransactionType.EXPENSE
+            ? createTransactionDto.destinationAccount?.replace(/\D/g, '') || null
+            : null;
+
     const result = await this.dataSource.transaction(async (manager) => {
       const txRepo = manager.getRepository(Transaction);
       const subRepo = manager.getRepository(SubAccount);
@@ -192,7 +203,7 @@ export class TransactionsService {
 
       let resolvedCard: Card | null = null;
       if (createTransactionDto.type === TransactionType.EXPENSE && isCreditCard) {
-        resolvedCard = await this.validateCreditLimitIfActive(
+        resolvedCard = await this.requireActiveCreditCardAndValidateLimit(
             manager,
             userId,
             amount,
@@ -207,14 +218,45 @@ export class TransactionsService {
         });
       }
 
+      // Verificar si la cuenta destino pertenece a otro usuario de Kyro (transferencia P2P)
+      let destKyroCard: Card | null = null;
+      if (rawDestDigits) {
+        destKyroCard = await cardRepo.findOne({
+          where: [{ cardNumber: rawDestDigits }, { clabe: rawDestDigits }],
+          relations: ['user'],
+        });
+
+        if (destKyroCard) {
+          if (destKyroCard.user.id === userId) {
+            throw new BadRequestException(
+                'No puedes transferir dinero a tu propia cuenta o tarjeta Kyro.',
+            );
+          }
+          if (destKyroCard.category !== CardCategory.DEBIT) {
+            throw new BadRequestException(
+                'Solo puedes transferir a una Tarjeta de Débito o CLABE Kyro válida.',
+            );
+          }
+        }
+      }
+
       this.applyBalanceRule(
           createTransactionDto.type,
           isCreditCard,
           subAccount,
           amount,
       );
-
       await subRepo.save(subAccount);
+
+      const txDate = createTransactionDto.transactionDate
+          ? new Date(createTransactionDto.transactionDate)
+          : new Date();
+
+      const resolvedDestLabel =
+          createTransactionDto.type === TransactionType.EXPENSE
+              ? createTransactionDto.destinationLabel?.trim() ||
+              (destKyroCard ? this.buildFullName(destKyroCard.user) : null)
+              : null;
 
       const transaction = txRepo.create({
         amount,
@@ -222,33 +264,75 @@ export class TransactionsService {
         isCreditCard,
         concept: createTransactionDto.concept.trim(),
         description: createTransactionDto.description?.trim() || undefined,
-        transactionDate: createTransactionDto.transactionDate
-            ? new Date(createTransactionDto.transactionDate)
-            : new Date(),
+        transactionDate: txDate,
         cardId: resolvedCard?.id ?? null,
-        cardLabel: resolvedCard?.productName ?? (isCreditCard ? 'Tarjeta de Crédito' : 'Kyro Débito'),
-        destinationAccount:
-            createTransactionDto.type === TransactionType.EXPENSE
-                ? createTransactionDto.destinationAccount?.trim() || null
-                : null,
-        destinationLabel:
-            createTransactionDto.type === TransactionType.EXPENSE
-                ? createTransactionDto.destinationLabel?.trim() || null
-                : null,
+        cardLabel:
+            resolvedCard?.productName ??
+            (isCreditCard ? 'Tarjeta de Crédito' : 'Kyro Débito'),
+        destinationAccount: rawDestDigits,
+        destinationLabel: resolvedDestLabel,
         subAccount,
       });
 
       const saved = await txRepo.save(transaction);
       await syncUserCardsFromSubAccounts(manager, userId);
 
+      // Si el destino es una cuenta Kyro, abonar al destinatario en la misma transacción ACID
+      let recipientAlert: {
+        owner: User;
+        transaction: Transaction;
+        subAccountName: string;
+      } | null = null;
+
+      if (destKyroCard?.user) {
+        const recipientUser = destKyroCard.user;
+        const recipientSub = await this.resolveTargetSubAccount(
+            manager,
+            recipientUser.id,
+        );
+
+        recipientSub.realBalance = round2(
+            Number(recipientSub.realBalance) + amount,
+        );
+        await subRepo.save(recipientSub);
+
+        const senderName = this.buildFullName(subAccount.user);
+        const extraDesc = createTransactionDto.description?.trim();
+        const incomingTx = txRepo.create({
+          amount,
+          type: TransactionType.INCOME,
+          isCreditCard: false,
+          concept: `Transferencia de ${senderName}`.slice(0, 64),
+          description: extraDesc
+              ? `Concepto: ${createTransactionDto.concept.trim()} · ${extraDesc}`
+              : `Concepto: ${createTransactionDto.concept.trim()}`,
+          transactionDate: txDate,
+          cardId: destKyroCard.id,
+          cardLabel: 'Transferencia Kyro',
+          destinationAccount: null,
+          destinationLabel: `De: ${senderName}`,
+          subAccount: recipientSub,
+        });
+
+        const savedIncoming = await txRepo.save(incomingTx);
+        await syncUserCardsFromSubAccounts(manager, recipientUser.id);
+
+        recipientAlert = {
+          owner: recipientUser,
+          transaction: savedIncoming,
+          subAccountName: recipientSub.name,
+        };
+      }
+
       return {
         transaction: saved,
         owner: subAccount.user,
         subAccountName: subAccount.name,
+        recipientAlert,
       };
     });
 
-    //notificacion por correo en segundo plano, sin bloquear la respuesta HTTP
+    // Notificación al emisor en segundo plano
     const owner = result.owner;
     if (owner?.email) {
       void this.mailService
@@ -266,6 +350,29 @@ export class TransactionsService {
           .catch((error: unknown) => {
             this.logger.error(
                 `No se pudo enviar la alerta de movimiento de la transacción ${result.transaction.id}`,
+                error instanceof Error ? error.stack : String(error),
+            );
+          });
+    }
+
+    // Notificación al destinatario en segundo plano si fue transferencia P2P Kyro
+    if (result.recipientAlert?.owner?.email) {
+      const rec = result.recipientAlert;
+      void this.mailService
+          .sendTransactionAlert({
+            to: rec.owner.email,
+            recipientName: rec.owner.name || rec.owner.email,
+            amount,
+            type: rec.transaction.type as TransactionTypeValue,
+            concept: rec.transaction.concept,
+            description: rec.transaction.description,
+            subAccountName: rec.subAccountName,
+            transactionDate: rec.transaction.transactionDate ?? new Date(),
+            isCreditCard: false,
+          })
+          .catch((error: unknown) => {
+            this.logger.error(
+                `No se pudo enviar la alerta al destinatario de la transferencia ${rec.transaction.id}`,
                 error instanceof Error ? error.stack : String(error),
             );
           });
@@ -332,12 +439,16 @@ export class TransactionsService {
         );
       }
 
+      if (transaction.cardLabel === 'Transferencia Kyro') {
+        throw new BadRequestException(
+            'Las transferencias recibidas de otra cuenta Kyro no pueden editarse manualmente',
+        );
+      }
+
       const originalSubAccount = transaction.subAccount;
-      //revertir el impacto previo en la subcuenta original
       this.revertBalanceRule(transaction, originalSubAccount);
       await subRepo.save(originalSubAccount);
 
-      //resolver nuevos valores validados
       const nextType = updateTransactionDto.type ?? transaction.type;
       const nextIsCreditCard = this.normalizeIsCreditCard(
           nextType,
@@ -371,10 +482,9 @@ export class TransactionsService {
         targetSubAccount = found;
       }
 
-      //validar limite de credito si aplica
       let resolvedCard: Card | null = null;
       if (nextType === TransactionType.EXPENSE && nextIsCreditCard) {
-        resolvedCard = await this.validateCreditLimitIfActive(
+        resolvedCard = await this.requireActiveCreditCardAndValidateLimit(
             manager,
             userId,
             nextAmount,
@@ -389,7 +499,6 @@ export class TransactionsService {
         });
       }
 
-      //aplicar el nuevo impacto y guardar
       this.applyBalanceRule(
           nextType,
           nextIsCreditCard,
@@ -421,7 +530,7 @@ export class TransactionsService {
       if (nextType === TransactionType.EXPENSE) {
         if (updateTransactionDto.destinationAccount !== undefined) {
           transaction.destinationAccount =
-              updateTransactionDto.destinationAccount.trim() || null;
+              updateTransactionDto.destinationAccount.replace(/\D/g, '') || null;
         }
         if (updateTransactionDto.destinationLabel !== undefined) {
           transaction.destinationLabel =
@@ -457,6 +566,12 @@ export class TransactionsService {
       if (transaction.cardLabel === 'KyroBox') {
         throw new BadRequestException(
             'Los movimientos de KyroBox no se eliminan manualmente; retira o deposita desde la pestaña de KyroBoxes',
+        );
+      }
+
+      if (transaction.cardLabel === 'Transferencia Kyro') {
+        throw new BadRequestException(
+            'Las transferencias recibidas de otra cuenta Kyro no pueden eliminarse manualmente',
         );
       }
 

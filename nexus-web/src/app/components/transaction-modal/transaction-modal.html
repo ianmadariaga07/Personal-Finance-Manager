@@ -162,15 +162,22 @@
               <button
                 type="button"
                 (click)="selectExpenseMethod('credit')"
-                class="p-4 rounded-xl border text-left transition-all cursor-pointer flex items-start gap-3"
-                [ngClass]="expenseMethod() === 'credit'
-                  ? 'bg-primary-container/25 border-primary ring-1 ring-primary/40'
-                  : 'bg-surface border-outline-variant hover:border-primary/50'">
+                [disabled]="!hasCreditCard()"
+                class="p-4 rounded-xl border text-left transition-all flex items-start gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
+                [ngClass]="!hasCreditCard()
+                  ? 'bg-surface/60 border-outline-variant'
+                  : expenseMethod() === 'credit'
+                    ? 'bg-primary-container/25 border-primary ring-1 ring-primary/40 cursor-pointer'
+                    : 'bg-surface border-outline-variant hover:border-primary/50 cursor-pointer'">
                 <span class="material-symbols-outlined text-primary mt-0.5">credit_card</span>
                 <div class="min-w-0 flex-1">
-                  <p class="text-sm font-bold text-on-surface">{{ creditCard()?.productName || 'Tarjeta de Crédito' }}</p>
+                  <p class="text-sm font-bold text-on-surface">
+                    {{ creditCard()?.productName || 'Tarjeta de Crédito' }}
+                  </p>
                   <p class="text-[11px] text-on-surface-variant mt-0.5">
-                    @if (effectiveAvailableCredit() !== null) {
+                    @if (!hasCreditCard()) {
+                      Tramita primero tu tarjeta en <strong>Tarjetas y Subcuentas</strong> para habilitar gastos a crédito.
+                    } @else if (effectiveAvailableCredit() !== null) {
                       Crédito disponible: <strong class="text-on-surface">{{ effectiveAvailableCredit() | currency:'MXN' }}</strong>
                     } @else {
                       Aparta el monto del Total Real y lo suma a tu Deuda de Crédito.

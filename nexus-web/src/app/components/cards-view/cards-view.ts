@@ -101,6 +101,10 @@ export class CardsView implements OnInit {
   // Modal de confirmación para eliminar subcuenta
   public deleteSubAccountModalVisible = signal(false);
   public subAccountToDelete = signal<SubAccount | null>(null);
+  // Modal para renombrar subcuenta
+  public editSubAccountModalVisible = signal(false);
+  public subAccountToEdit = signal<SubAccount | null>(null);
+  public editSubAccountName = signal('');
 
   public subAccountForm = this.fb.group({
     name: this.fb.nonNullable.control('', [
@@ -304,6 +308,48 @@ export class CardsView implements OnInit {
           this.showError('Error al crear subcuenta', err);
         },
       });
+  }
+
+  public openEditSubAccount(account: SubAccount, event: Event) {
+    event.stopPropagation();
+    this.subAccountToEdit.set(account);
+    this.editSubAccountName.set(account.name ?? '');
+    this.editSubAccountModalVisible.set(true);
+  }
+
+  public submitEditSubAccount() {
+    const account = this.subAccountToEdit();
+    if (!account?.id || this.isSubmitting()) return;
+
+    const name = this.editSubAccountName().trim();
+    if (name.length < 2 || name.length > 40) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Nombre inválido',
+        detail: 'El nombre de la subcuenta debe tener entre 2 y 40 caracteres.',
+      });
+      return;
+    }
+
+    this.isSubmitting.set(true);
+    this.subAccountService.updateSubAccount(account.id, { name }).subscribe({
+      next: (updated) => {
+        this.isSubmitting.set(false);
+        this.editSubAccountModalVisible.set(false);
+        this.subAccountToEdit.set(null);
+        this.loadData();
+        this.cardsChanged.emit();
+        this.messageService.add({
+          severity: 'success',
+          summary: 'Subcuenta actualizada',
+          detail: `Nombre actualizado a "${updated.name}".`,
+        });
+      },
+      error: (err: HttpErrorResponse) => {
+        this.isSubmitting.set(false);
+        this.showError('No se pudo renombrar la subcuenta', err);
+      },
+    });
   }
 
   public requestDeleteSubAccount(account: SubAccount, event: Event) {
